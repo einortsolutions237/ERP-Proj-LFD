@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminAuth, getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-import { ROLES, isBranchLocked } from '@/lib/auth/permissions'
+import { ROLES, isBranchLocked, canAssignRole } from '@/lib/auth/permissions'
 
 // Fields a caller is ever allowed to change via this endpoint. branchId, uid,
 // createdBy, createdAt are immutable/derived server-side and must never be
@@ -42,6 +42,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ st
     }
     if (body.role === 'super_admin' && existing.role !== 'super_admin') {
       return NextResponse.json({ error: 'super_admin cannot be assigned through this endpoint' }, { status: 403 })
+    }
+    // C-1: you may never change your OWN role through this endpoint
+    // (self-escalation), regardless of who you are. Non-role self-edits (name,
+    // contact, etc.) are unaffected. This is broader than the super_admin-only
+    // self guard above and complements it.
+    if (user.uid === staffId && 'role' in body && body.role !== undefined) {
+      return NextResponse.json({ error: 'You cannot change your own role' }, { status: 403 })
+    }
+    // C-1: an assigner may only grant a role within their authority. Runs only
+    // when the role actually changes — editing other fields of a higher-ranked
+    // account stays governed by the existing capability + super_admin guards.
+    if ('role' in body && body.role !== undefined && body.role !== existing.role && !canAssignRole(user.role, body.role)) {
+      return NextResponse.json({ error: 'You are not permitted to assign this role' }, { status: 403 })
     }
 
     if ('baseSalary' in body && body.baseSalary !== null && body.baseSalary !== undefined) {
