@@ -3,7 +3,7 @@ import { getAdminAuth, getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { randomBytes } from 'node:crypto'
-import { ROLES, isBranchLocked } from '@/lib/auth/permissions'
+import { ROLES, isBranchLocked, canAssignRole } from '@/lib/auth/permissions'
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
@@ -36,6 +36,12 @@ export async function POST(request: Request) {
     }
     if (!ROLES.includes(body.role)) {
       return NextResponse.json({ error: 'Invalid role' }, { status: 400 })
+    }
+    // C-1: an assigner may only create a role within their authority. Keyed on
+    // the actor's role identity (not a capability) so a Phase 39 override can
+    // never widen this. super_admin is already rejected above.
+    if (!canAssignRole(user.role, body.role)) {
+      return NextResponse.json({ error: 'You are not permitted to assign this role' }, { status: 403 })
     }
     if (!isNonEmptyString(body.name)) {
       return NextResponse.json({ error: 'name is required' }, { status: 400 })
