@@ -27,19 +27,19 @@ service cloud.firestore {
       allow write: if false; // all writes go through Admin SDK via /api/branches
     }
     match /suppliers/{supplierId} {
-      allow read: if request.auth != null;
+      allow read: if false; // H-5 (Phase 43): closed — supplier data must never be client-readable; all access via Admin SDK /api/suppliers
       allow write: if false; // all writes go through Admin SDK via /api/suppliers
     }
     match /products/{productId} {
-      allow read: if request.auth != null;
+      allow read: if false; // H-5 (Phase 43): closed — product data must never be client-readable; all access via Admin SDK /api/products
       allow write: if false; // all writes go through Admin SDK via /api/products
     }
     match /services/{serviceId} {
-      allow read: if request.auth != null;
+      allow read: if false; // H-5 (Phase 43): closed — service data must never be client-readable; all access via Admin SDK /api/services
       allow write: if false; // all writes go through Admin SDK via /api/services
     }
     match /settings/{key} {
-      allow read: if request.auth != null;
+      allow read: if false; // H-5 (Phase 43): closed — settings data must never be client-readable; all access via Admin SDK /api/settings
       allow write: if false; // all writes go through Admin SDK via /api/settings
     }
     match /rateLimits/{key} {
@@ -61,7 +61,7 @@ service cloud.firestore {
       allow write: if false; // all writes go through Admin SDK via /api/sales
     }
     match /customers/{customerId} {
-      allow read: if request.auth != null;
+      allow read: if false; // H-5 (Phase 43): closed — customer/patient PII must never be client-readable; all access via Admin SDK /api/customers
       allow write: if false; // all writes go through Admin SDK via /api/customers
     }
     match /leaveRequests/{requestId} {
