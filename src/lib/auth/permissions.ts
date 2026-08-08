@@ -422,11 +422,16 @@ export function isBranchLocked(role: RoleId): boolean {
 // note, the staff routes' role-literal guards must never become capability
 // checks — doing so would let a Phase 39 override re-open the escalation this
 // closes. Because POST returns the new account's temp password to its creator,
-// "assign role R" effectively means "gain R's capabilities," so an assigner
-// must never create a role that escalates them past their own ceiling (clinical
-// wall, financial authoring, audit/settings, account provisioning) or mint an
-// oversight peer/higher. super_admin is blocked separately and unconditionally
-// in both routes and never appears as an assignable target here.
+// "assign role R" effectively means "gain R's capabilities." The invariant this
+// map actually enforces is narrower than a full no-escalation guarantee: an
+// assigner may never mint an oversight peer/higher or an account-provisioning
+// role (admin/hr_admin/it_admin), and super_admin is blocked separately and
+// unconditionally in both routes and never appears as an assignable target here.
+// ACCEPTED RESIDUAL (confirmed at go-ahead): general_manager CAN self-provision
+// clinical/finance roles (doctor/finance_admin/lab_staff) and thereby reach
+// their authoring capabilities — clinical wall, financial authoring — which
+// general_manager lacks directly. This is inherent to who provisions clinicians
+// and finance staff, and was accepted rather than treated as a leak.
 // See the plan doc's "Design decision to confirm at go-ahead" table for the
 // per-cell rationale behind this membership.
 export const ASSIGNABLE_ROLES: Record<RoleId, RoleId[]> = {
@@ -447,5 +452,5 @@ export const ASSIGNABLE_ROLES: Record<RoleId, RoleId[]> = {
 }
 
 export function canAssignRole(actorRole: RoleId, targetRole: RoleId): boolean {
-  return ASSIGNABLE_ROLES[actorRole].includes(targetRole)
+  return (ASSIGNABLE_ROLES[actorRole] ?? []).includes(targetRole)
 }

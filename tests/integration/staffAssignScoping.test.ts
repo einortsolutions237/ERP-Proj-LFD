@@ -76,14 +76,12 @@ function patchRequest(body: unknown) {
 describe('PATCH /api/staff/[staffId] — role-assignment authority + self-role-edit (C-1)', () => {
   let branchA: string
   let hrAdminCookie: string
-  let hrAdminSelf: { uid: string; sessionCookie: string }
 
   beforeAll(async () => {
     await resetEmulator()
     branchA = (await seedBranch('Patch Assign Branch A')).id
     const hr = await seedStaff({ role: 'hr_admin', branchId: branchA, email: 'hr-patch@test.local' })
     hrAdminCookie = hr.sessionCookie
-    hrAdminSelf = hr
   })
 
   it('hr_admin CANNOT promote another account to general_manager', async () => {
@@ -103,16 +101,36 @@ describe('PATCH /api/staff/[staffId] — role-assignment authority + self-role-e
   })
 
   it('no actor may change their OWN role, even to an otherwise in-authority role', async () => {
-    // hr_admin -> branch_manager would pass canAssignRole, but self-edit is blocked.
-    const res = await withSession(hrAdminSelf.sessionCookie, () =>
-      patchStaff(patchRequest({ role: 'branch_manager' }), { params: Promise.resolve({ staffId: hrAdminSelf.uid }) })
+    // Own separately-seeded self account (Minor 5) — no order-dependence on a
+    // shared fixture. hr_admin -> branch_manager would pass canAssignRole, but
+    // self-role-CHANGE is blocked.
+    const self = await seedStaff({ role: 'hr_admin', branchId: branchA, email: 'hr-self-rolechange@test.local' })
+    const res = await withSession(self.sessionCookie, () =>
+      patchStaff(patchRequest({ role: 'branch_manager' }), { params: Promise.resolve({ staffId: self.uid }) })
     )
     expect(res.status).toBe(403)
   })
 
   it('editing a non-role field on your own account still works (self-edit only blocks role changes)', async () => {
-    const res = await withSession(hrAdminSelf.sessionCookie, () =>
-      patchStaff(patchRequest({ name: 'HR Renamed Self' }), { params: Promise.resolve({ staffId: hrAdminSelf.uid }) })
+    // Own separately-seeded self account (Minor 5).
+    const self = await seedStaff({ role: 'hr_admin', branchId: branchA, email: 'hr-self-nonrole@test.local' })
+    const res = await withSession(self.sessionCookie, () =>
+      patchStaff(patchRequest({ name: 'HR Renamed Self' }), { params: Promise.resolve({ staffId: self.uid }) })
+    )
+    expect(res.status).toBe(200)
+  })
+
+  it('a FULL StaffForm-shaped self-edit with role present AND unchanged succeeds (Fix 1 regression)', async () => {
+    // This is the exact body shape StaffForm.tsx produces: `role` is always
+    // present in the payload even when only name/contact changed. Before Fix 1
+    // this 403'd every legitimate self profile edit; a same-value role write is
+    // a no-op, not an escalation, so it must return 200.
+    const self = await seedStaff({ role: 'hr_admin', branchId: branchA, email: 'hr-self-fullpayload@test.local' })
+    const res = await withSession(self.sessionCookie, () =>
+      patchStaff(
+        patchRequest({ role: 'hr_admin', name: 'HR Self Full Payload', contact: { phone: '111', address: 'A' } }),
+        { params: Promise.resolve({ staffId: self.uid }) }
+      )
     )
     expect(res.status).toBe(200)
   })

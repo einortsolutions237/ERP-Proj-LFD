@@ -43,11 +43,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ st
     if (body.role === 'super_admin' && existing.role !== 'super_admin') {
       return NextResponse.json({ error: 'super_admin cannot be assigned through this endpoint' }, { status: 403 })
     }
-    // C-1: you may never change your OWN role through this endpoint
-    // (self-escalation), regardless of who you are. Non-role self-edits (name,
-    // contact, etc.) are unaffected. This is broader than the super_admin-only
-    // self guard above and complements it.
-    if (user.uid === staffId && 'role' in body && body.role !== undefined) {
+    // C-1: you may never CHANGE your OWN role through this endpoint
+    // (self-escalation), regardless of who you are. Fires only on an actual
+    // role change — StaffForm sends `role` unconditionally even on a name/
+    // contact-only self-edit, and a same-value write is a no-op, never an
+    // escalation. Non-role self-edits (name, contact, etc.) are unaffected.
+    // This is broader than the super_admin-only self guard above and
+    // complements it.
+    if (user.uid === staffId && 'role' in body && body.role !== undefined && body.role !== existing.role) {
       return NextResponse.json({ error: 'You cannot change your own role' }, { status: 403 })
     }
     // C-1: an assigner may only grant a role within their authority. Runs only

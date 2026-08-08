@@ -10,14 +10,14 @@ import Alert from '@/components/ui/Alert'
 
 // super_admin is structurally absent from this list — not filtered out at
 // validation time, but never present for the <select> to render as an option.
-const ASSIGNABLE_ROLES = ROLES.filter((r) => r !== 'super_admin')
+const SELECTABLE_ROLE_OPTIONS = ROLES.filter((r) => r !== 'super_admin')
 
 // Only used when a super_admin actor is editing a DIFFERENT super_admin
 // account — see Phase 38.6 Task 6. 'super_admin' must be a real, present
 // <option> in this one case so the <select>'s current value always
 // matches a real option (never silently defaults to something else and
 // gets submitted as an accidental demotion).
-const ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET: RoleId[] = ['super_admin', ...ASSIGNABLE_ROLES]
+const ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET: RoleId[] = ['super_admin', ...SELECTABLE_ROLE_OPTIONS]
 
 // Display-only — humanizes the raw role enum ("branch_manager" ->
 // "Branch Manager") for the <option> label; the submitted value is still the
@@ -41,7 +41,7 @@ export default function StaffForm({ mode, staffId, initial, viewerRole, viewerUi
   const router = useRouter()
   const [name, setName] = useState(initial?.name ?? '')
   const [email, setEmail] = useState(initial?.email ?? '')
-  const [role, setRole] = useState<RoleId>((initial?.role as RoleId) ?? ASSIGNABLE_ROLES[0])
+  const [role, setRole] = useState<RoleId>((initial?.role as RoleId) ?? SELECTABLE_ROLE_OPTIONS[0])
   const [department, setDepartment] = useState(initial?.department ?? '')
   const [phone, setPhone] = useState(initial?.contact?.phone ?? '')
   const [address, setAddress] = useState(initial?.contact?.address ?? '')
@@ -198,7 +198,7 @@ export default function StaffForm({ mode, staffId, initial, viewerRole, viewerUi
               onChange={(e) => setRole(e.target.value as RoleId)}
               className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
             >
-              {(canEditSuperAdminTarget ? ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET : ASSIGNABLE_ROLES).map((r) => (
+              {(canEditSuperAdminTarget ? ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET : SELECTABLE_ROLE_OPTIONS).map((r) => (
                 <option key={r} value={r}>
                   {r === 'super_admin' ? 'super_admin (current — no change)' : humanizeRole(r)}
                 </option>

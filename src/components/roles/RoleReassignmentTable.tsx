@@ -8,14 +8,14 @@ import Alert from '@/components/ui/Alert'
 // Same list StaffForm uses — super_admin is structurally absent, never an
 // option a caller can select into. This is the third place this exact
 // exclusion appears (staff create form, staff edit form, and here).
-const ASSIGNABLE_ROLES = ROLES.filter((r) => r !== 'super_admin')
+const SELECTABLE_ROLE_OPTIONS = ROLES.filter((r) => r !== 'super_admin')
 
 // Mirrors StaffForm.tsx's identical constant (Phase 38.6 Task 6) — only used
 // when a super_admin actor is reassigning a DIFFERENT super_admin's role.
 // 'super_admin' must be a real, present <option> in this one case so the
 // <select>'s current value always matches a real option (never silently
 // defaults to the first option and gets submitted as an accidental demotion).
-const ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET: RoleId[] = ['super_admin', ...ASSIGNABLE_ROLES]
+const ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET: RoleId[] = ['super_admin', ...SELECTABLE_ROLE_OPTIONS]
 
 // Display-only — same humanizeRole every other role-displaying component in
 // this app duplicates locally (StaffTable, StaffForm, NavShell, messaging) —
@@ -123,7 +123,7 @@ export default function RoleReassignmentTable({
                             onChange={(e) => handleRoleChange(row, e.target.value as RoleId)}
                             className="rounded-lg border border-mist bg-paper px-2 py-1 text-ink focus:border-marine disabled:opacity-50"
                           >
-                            {(canEditThisRow ? ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET : ASSIGNABLE_ROLES).map((r) => (
+                            {(canEditThisRow ? ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET : SELECTABLE_ROLE_OPTIONS).map((r) => (
                               <option key={r} value={r}>
                                 {r === 'super_admin' ? 'super_admin (current — no change)' : humanizeRole(r)}
                               </option>

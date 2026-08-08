@@ -43,6 +43,6 @@ describe('H-5: org-wide client reads are closed', () => {
 
   it('the client Firebase SDK no longer exposes getFirebaseDb (no client Firestore read path)', () => {
     expect(clientSrc).not.toContain('getFirebaseDb')
-    expect(clientSrc).not.toContain("from 'firebase/firestore'")
+    expect(clientSrc).not.toMatch(/firebase\/firestore/)
   })
 })
