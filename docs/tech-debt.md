@@ -175,3 +175,17 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 **Proposed enhancement:** run `npx @next/codemod@canary middleware-to-proxy .` (or the equivalent manual rename) in a dedicated task, then re-run the full verification suite (`tsc`, `eslint`, `npm test`, `npm run build`) to confirm the migration is behavior-preserving before merging — `middleware.ts` gates authentication/session logic in this app, so this is not a mechanical rename to wave through without the same review rigor as any other change touching the auth path.
 
 **Constraints for the fix (per project decision):** should happen before Next.js actually removes the `middleware` convention in a later major version, not urgently — today it's a warning, not a breaking failure. Whichever phase does this should treat it with the same Opus-tier review rigor this project already applies to auth-path changes, since `middleware.ts` is exactly that.
+
+## TD-12: Staff/roles UI role pickers not narrowed to the actor's assignable set (C-1's UI layer)
+
+**Deferred to:** Not scheduled — flagged during Phase 43's final whole-branch review, 2026-08-08, as a deliberate scope boundary of that phase's C-1 fix.
+
+**Found during:** Phase 43 (Pre-Production Blockers), final whole-branch review.
+
+**Current state:** Phase 43 closed C-1 (role-assignment privilege escalation) at the server layer — `POST /api/staff` and `PATCH /api/staff/[staffId]` now reject any role outside the actor's `ASSIGNABLE_ROLES[user.role]` set (a hardcoded role-identity map in `src/lib/auth/permissions.ts`). But the two UI role pickers were not narrowed to match: `src/components/staff/StaffForm.tsx` and `src/components/roles/RoleReassignmentTable.tsx` each still build their `<select>` options from `SELECTABLE_ROLE_OPTIONS = ROLES.filter(r => r !== 'super_admin')` — every non-super_admin role, viewer-agnostic. Consequence: an `hr_admin` creating staff still sees `doctor`/`general_manager`/`finance_admin` in the dropdown, fills the whole form, and only learns on submit (via a generic "You are not permitted to assign this role") that the pick was invalid. Server enforcement is correct and complete — this is a UX gap and an incomplete UI layer of this project's stated three-layer (UI/server/rules) model, not a security hole (an out-of-authority pick yields a clean 403). The *name-collision* half of the whole-branch finding (the local constant previously named `ASSIGNABLE_ROLES`, colliding with the new exported authority map) was fixed in-phase via the rename to `SELECTABLE_ROLE_OPTIONS`.
+
+**Why not fixed now:** UI narrowing was out of Phase 43's server-side scope (C-1 + H-5), needs the acting viewer's role threaded into both components, and — as a UI change touching the create/edit-staff and roles surfaces — deserves its own review rather than being folded into a security-remediation phase's fix wave.
+
+**Proposed enhancement:** filter each picker's options via `ASSIGNABLE_ROLES[viewerRole]` (adding a `viewerRole` prop where needed), so a viewer only ever sees roles they can actually assign — closing the UI layer of the three-layer model for role assignment, the same way `StaffForm.tsx`/`RoleReassignmentTable.tsx` already gate the super_admin-edit case by viewer identity.
+
+**Constraints for the fix (per project decision):** must not weaken or duplicate the server-side `canAssignRole` check — the UI narrowing is a convenience/consistency layer on top of the authoritative server guard, never a replacement for it.
