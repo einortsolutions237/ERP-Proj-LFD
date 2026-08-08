@@ -414,3 +414,38 @@ export const BRANCH_LOCKED_ROLES: RoleId[] = ['branch_manager', 'cashier', 'inve
 export function isBranchLocked(role: RoleId): boolean {
   return BRANCH_LOCKED_ROLES.includes(role)
 }
+
+// --- Phase 43 (C-1): role-assignment authority ---
+// Who may ASSIGN which role via POST/PATCH /api/staff. This is a ROLE-IDENTITY
+// authority map, NOT a capability check, and is hardcoded the same way the
+// super_admin-literal guards are. Per CLAUDE.md's Phase 39 escalation-boundary
+// note, the staff routes' role-literal guards must never become capability
+// checks — doing so would let a Phase 39 override re-open the escalation this
+// closes. Because POST returns the new account's temp password to its creator,
+// "assign role R" effectively means "gain R's capabilities," so an assigner
+// must never create a role that escalates them past their own ceiling (clinical
+// wall, financial authoring, audit/settings, account provisioning) or mint an
+// oversight peer/higher. super_admin is blocked separately and unconditionally
+// in both routes and never appears as an assignable target here.
+// See the plan doc's "Design decision to confirm at go-ahead" table for the
+// per-cell rationale behind this membership.
+export const ASSIGNABLE_ROLES: Record<RoleId, RoleId[]> = {
+  super_admin: ['admin', 'general_manager', 'branch_manager', 'hr_admin', 'finance_admin', 'it_admin', 'cashier', 'doctor', 'medical_secretary', 'protocol', 'inventory_manager', 'nurse', 'lab_staff'],
+  general_manager: ['branch_manager', 'finance_admin', 'cashier', 'inventory_manager', 'doctor', 'medical_secretary', 'protocol', 'nurse', 'lab_staff'],
+  admin: ['it_admin', 'cashier', 'inventory_manager'],
+  hr_admin: ['branch_manager', 'cashier', 'inventory_manager'],
+  branch_manager: [],
+  finance_admin: [],
+  it_admin: [],
+  cashier: [],
+  doctor: [],
+  medical_secretary: [],
+  protocol: [],
+  inventory_manager: [],
+  nurse: [],
+  lab_staff: [],
+}
+
+export function canAssignRole(actorRole: RoleId, targetRole: RoleId): boolean {
+  return ASSIGNABLE_ROLES[actorRole].includes(targetRole)
+}
