@@ -75,6 +75,10 @@ export async function POST(request: Request) {
         // write is issued — the read below establishes the current quantity
         // so we can guard against a negative result before touching anything.
         const stockSnap = await tx.get(stockRef)
+        const productSnap = await tx.get(db.collection('products').doc(productId))
+        const branchSnap = await tx.get(db.collection('branches').doc(branchId))
+        if (!productSnap.exists) throw new AuthError('productId does not reference an existing product', 400)
+        if (!branchSnap.exists) throw new AuthError('branchId does not reference an existing branch', 400)
         const currentQuantity = (stockSnap.data()?.quantity as number | undefined) ?? 0
         const resultingQuantity = currentQuantity + quantityDelta
         if (resultingQuantity < 0) {

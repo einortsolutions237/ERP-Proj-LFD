@@ -72,6 +72,12 @@ export async function POST(request: Request) {
         // together below.
         const sourceSnap = await tx.get(sourceStockRef)
         const destSnap = await tx.get(destStockRef)
+        const productSnap = await tx.get(db.collection('products').doc(productId))
+        const sourceBranchSnap = await tx.get(db.collection('branches').doc(sourceBranchId))
+        const destBranchSnap = await tx.get(db.collection('branches').doc(destBranchId))
+        if (!productSnap.exists) throw new AuthError('productId does not reference an existing product', 400)
+        if (!sourceBranchSnap.exists) throw new AuthError('sourceBranchId does not reference an existing branch', 400)
+        if (!destBranchSnap.exists) throw new AuthError('destBranchId does not reference an existing branch', 400)
 
         const sourceQuantity = (sourceSnap.data()?.quantity as number | undefined) ?? 0
         const resultingSourceQuantity = sourceQuantity - quantity
