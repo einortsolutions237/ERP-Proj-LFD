@@ -1,4 +1,4 @@
-export type PendingDeliveryStatus = 'pending' | 'fulfilled'
+export type PendingDeliveryStatus = 'pending' | 'fulfilled' | 'cancelled'
 
 export interface PendingDelivery {
   id: string

@@ -9,9 +9,10 @@ export interface PendingDeliveriesSectionProps {
   deliveries: PendingDeliveryRow[]
 }
 
-const STATUS_TONE: Record<PendingDeliveryRow['status'], 'warning' | 'success'> = {
+const STATUS_TONE: Record<PendingDeliveryRow['status'], 'warning' | 'success' | 'neutral'> = {
   pending: 'warning',
   fulfilled: 'success',
+  cancelled: 'neutral',
 }
 
 export default function PendingDeliveriesSection({ deliveries }: PendingDeliveriesSectionProps) {
