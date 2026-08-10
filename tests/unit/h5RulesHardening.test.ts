@@ -46,3 +46,14 @@ describe('H-5: org-wide client reads are closed', () => {
     expect(clientSrc).not.toMatch(/firebase\/firestore/)
   })
 })
+
+describe('M-1: saleIdempotency companion collection is fully closed', () => {
+  it('saleIdempotency read AND write are both closed (Admin SDK only)', () => {
+    const block = matchBlock(rules, 'saleIdempotency')
+    // Combined `allow read, write: if false` closes both read and write.
+    expect(block).toMatch(/allow read,\s*write:\s*if false/)
+    // Defensive: no open form for either verb.
+    expect(block).not.toMatch(/allow read[^;]*if request\.auth/)
+    expect(block).not.toMatch(/allow write[^;]*if request\.auth/)
+  })
+})

@@ -5,6 +5,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
 import { normalizeCartLines, type RawCartLine } from '@/lib/pos/normalize-cart'
+import { saleIdempotencyDocId } from '@/lib/idempotency'
 import type { SaleLineItem } from '@/lib/types/sale'
 
 const PAYMENT_METHODS = ['cash', 'mtn_momo', 'orange_money'] as const
@@ -128,18 +129,22 @@ export async function POST(request: Request) {
         // Idempotency check first, before any other read — a replayed
         // request (the offline sync queue retrying after a lost response)
         // must short-circuit here rather than re-resolving prices/stock/
-        // backorders a second time. tx.get() on a Query (not just a
-        // DocumentReference) is already an established pattern in this
-        // codebase — see api/sales/[id]/void/route.ts's stockMovements
-        // lookup.
+        // backorders a second time. This reads a DIRECT DocumentReference
+        // in the saleIdempotency companion collection, not a query (M-1):
+        // tx.get() on a specific DocumentReference locks that key inside the
+        // transaction even when the doc does not yet exist, so two concurrent
+        // replays cannot both see "empty" and both commit a duplicate sale —
+        // a tx.get() on a Query cannot lock a not-yet-existing document. The
+        // key is claimed with tx.create() in the WRITES block below.
+        let idemRef: FirebaseFirestore.DocumentReference | null = null
         if (clientIdempotencyKey) {
-          const existingSnap = await tx.get(
-            db.collection('sales').where('clientIdempotencyKey', '==', clientIdempotencyKey).limit(1)
-          )
-          if (!existingSnap.empty) {
-            const existing = existingSnap.docs[0]
-            const data = existing.data()
-            return { existing: true, id: existing.id, subtotal: data.subtotal as number, total: data.total as number }
+          idemRef = db.collection('saleIdempotency').doc(saleIdempotencyDocId(clientIdempotencyKey))
+          const idemSnap = await tx.get(idemRef)
+          if (idemSnap.exists) {
+            const existingSaleId = idemSnap.data()!.saleId as string
+            const existingSaleSnap = await tx.get(db.collection('sales').doc(existingSaleId))
+            const data = existingSaleSnap.data()!
+            return { existing: true, id: existingSaleId, subtotal: data.subtotal as number, total: data.total as number }
           }
         }
 
@@ -230,6 +235,14 @@ export async function POST(request: Request) {
           voidReason: null,
           createdAt: new Date(),
         })
+
+        if (idemRef) {
+          // tx.create (not tx.set) so a redundant claim fails loudly. Combined
+          // with the read-lock on idemRef above, two concurrent replays cannot
+          // both create: the second conflicts on commit, retries, reads the
+          // now-existing companion doc, and returns the existing sale.
+          tx.create(idemRef, { saleId: saleRef.id, clientIdempotencyKey, createdAt: new Date() })
+        }
 
         for (const pl of normalized.productLines) {
           const quantityTaken = quantityTakenMap.get(pl.itemId)!
