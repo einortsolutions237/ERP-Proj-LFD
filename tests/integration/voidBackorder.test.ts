@@ -1,0 +1,160 @@
+import { describe, it, expect, beforeAll } from 'vitest'
+import { mockNextHeaders, withSession } from '../setup/mockSession'
+
+mockNextHeaders()
+
+// Imported after mockNextHeaders() registers the vi.mock (Vitest hoists vi.mock).
+import { POST as postSale } from '@/app/api/sales/route'
+import { POST as postFulfill } from '@/app/api/pending-deliveries/[id]/fulfill/route'
+import { POST as postVoid } from '@/app/api/sales/[id]/void/route'
+import { getAdminFirestore } from '@/lib/firebase/admin'
+import { resetEmulator, seedBranch, seedStaff, seedProduct, seedProductStock, seedCustomer } from '../setup/fixtures'
+
+describe('POST /api/sales/[id]/void — cancels pending deliveries + reverses fulfilment (H-3a)', () => {
+  let branchId: string
+  let adminCookie: string
+  let customerId: string
+
+  beforeAll(async () => {
+    await resetEmulator()
+    const branch = await seedBranch('Test Branch')
+    branchId = branch.id
+    const admin = await seedStaff({ role: 'super_admin', branchId, email: 'sa@test.local' })
+    adminCookie = admin.sessionCookie
+    const customer = await seedCustomer({ name: 'Backorder Customer', phone: '+000222444' })
+    customerId = customer.id
+  })
+
+  function saleRequest(body: unknown) {
+    return new Request('http://localhost/api/sales', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  }
+
+  function fulfillRequest() {
+    return new Request('http://localhost/api/pending-deliveries/x/fulfill', { method: 'POST' })
+  }
+
+  function voidRequest(reason: string) {
+    return new Request('http://localhost/api/sales/x/void', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason }),
+    })
+  }
+
+  // Seed low stock, POST an over-quantity sale → creates a pendingDeliveries doc.
+  async function buildBackorder(input: { name: string; stock: number; quantity: number; price: number }) {
+    const db = getAdminFirestore()
+    const product = await seedProduct({ name: input.name, price: input.price })
+    await seedProductStock({ branchId, productId: product.id, quantity: input.stock })
+
+    const res = await withSession(adminCookie, () =>
+      postSale(
+        saleRequest({
+          lineItems: [{ type: 'product', itemId: product.id, quantity: input.quantity }],
+          payments: [{ method: 'cash', amount: input.price * input.quantity }],
+          customerId,
+        })
+      )
+    )
+    expect(res.status).toBe(201)
+    const saleBody = await res.json()
+
+    const pending = await db.collection('pendingDeliveries').where('saleId', '==', saleBody.id).get()
+    expect(pending.docs).toHaveLength(1)
+    const deliveryId = pending.docs[0].id
+    const quantityOwed = pending.docs[0].data().quantityOwed as number
+
+    return { productId: product.id, saleId: saleBody.id as string, deliveryId, quantityOwed }
+  }
+
+  it('voiding a sale with a still-pending delivery cancels that delivery', async () => {
+    const db = getAdminFirestore()
+    const { saleId, deliveryId } = await buildBackorder({ name: 'Pending Widget', stock: 3, quantity: 5, price: 500 })
+
+    const res = await withSession(adminCookie, () =>
+      postVoid(voidRequest('voiding a backorder'), { params: Promise.resolve({ id: saleId }) })
+    )
+    expect(res.status).toBe(200)
+
+    const delivery = await db.collection('pendingDeliveries').doc(deliveryId).get()
+    expect(delivery.data()!.status).toBe('cancelled')
+  })
+
+  it('fulfil-then-void restores stock by BOTH the sale and delivery_fulfillment quantities and writes a void movement per decrement', async () => {
+    const db = getAdminFirestore()
+    const { productId, saleId, deliveryId, quantityOwed } = await buildBackorder({
+      name: 'Fulfil-Void Widget',
+      stock: 3,
+      quantity: 5,
+      price: 500,
+    })
+
+    // Replenish enough to fulfil, then fulfil (decrements stock by quantityOwed,
+    // writes a delivery_fulfillment movement).
+    await seedProductStock({ branchId, productId, quantity: quantityOwed + 3 })
+    const fulfilRes = await withSession(adminCookie, () =>
+      postFulfill(fulfillRequest(), { params: Promise.resolve({ id: deliveryId }) })
+    )
+    expect(fulfilRes.status).toBe(200)
+
+    // Sum the absolute decrement magnitudes this sale created (sale + delivery_fulfillment).
+    const decrements = await db.collection('stockMovements').where('saleId', '==', saleId).get()
+    let expectedRestore = 0
+    for (const d of decrements.docs) {
+      const m = d.data()
+      if (m.type === 'sale' || m.type === 'delivery_fulfillment') expectedRestore += -(m.quantityDelta as number)
+    }
+
+    const stockBeforeVoid = (await db.collection('productStock').doc(`${branchId}_${productId}`).get()).data()!.quantity as number
+
+    const res = await withSession(adminCookie, () =>
+      postVoid(voidRequest('void after fulfilment'), { params: Promise.resolve({ id: saleId }) })
+    )
+    expect(res.status).toBe(200)
+
+    const stockAfterVoid = (await db.collection('productStock').doc(`${branchId}_${productId}`).get()).data()!.quantity as number
+    expect(stockAfterVoid).toBe(stockBeforeVoid + expectedRestore)
+
+    // A 'void' movement was written for each reversed decrement (sale + delivery_fulfillment = 2).
+    const voidMovements = await db.collection('stockMovements').where('saleId', '==', saleId).where('type', '==', 'void').get()
+    expect(voidMovements.docs).toHaveLength(2)
+    for (const v of voidMovements.docs) {
+      expect((v.data().quantityDelta as number)).toBeGreaterThan(0)
+    }
+  })
+
+  it('regression: voiding a normal fully-stocked sale restores stock by the sale movement only, no pending rows', async () => {
+    const db = getAdminFirestore()
+    const product = await seedProduct({ name: 'Stocked Widget', price: 1000 })
+    await seedProductStock({ branchId, productId: product.id, quantity: 10 })
+
+    const saleRes = await withSession(adminCookie, () =>
+      postSale(
+        saleRequest({ lineItems: [{ type: 'product', itemId: product.id, quantity: 2 }], payments: [{ method: 'cash', amount: 2000 }] })
+      )
+    )
+    expect(saleRes.status).toBe(201)
+    const saleBody = await saleRes.json()
+
+    const stockAfterSale = (await db.collection('productStock').doc(`${branchId}_${product.id}`).get()).data()!.quantity as number
+    expect(stockAfterSale).toBe(8)
+
+    const res = await withSession(adminCookie, () =>
+      postVoid(voidRequest('void normal sale'), { params: Promise.resolve({ id: saleBody.id }) })
+    )
+    expect(res.status).toBe(200)
+
+    const stockAfterVoid = (await db.collection('productStock').doc(`${branchId}_${product.id}`).get()).data()!.quantity as number
+    expect(stockAfterVoid).toBe(10)
+
+    const pending = await db.collection('pendingDeliveries').where('saleId', '==', saleBody.id).get()
+    expect(pending.empty).toBe(true)
+
+    const voidMovements = await db.collection('stockMovements').where('saleId', '==', saleBody.id).where('type', '==', 'void').get()
+    expect(voidMovements.docs).toHaveLength(1)
+  })
+})

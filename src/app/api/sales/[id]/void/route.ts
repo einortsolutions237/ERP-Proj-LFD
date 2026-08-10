@@ -30,9 +30,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       result = await db.runTransaction(async (tx) => {
         // ---- READS (must all happen before any writes) ----
         const saleSnap = await tx.get(saleRef)
-        const originalMovementsSnap = await tx.get(
-          db.collection('stockMovements').where('saleId', '==', id).where('type', '==', 'sale')
-        )
+        // Read ALL of this sale's stock movements (not just type:'sale') so the reversal
+        // restores the full decrement footprint — including any delivery_fulfillment
+        // movement a later backorder fulfilment wrote. Single-field where('saleId') needs
+        // no composite index. The 'void' movements themselves are filtered out in code.
+        const saleMovementsSnap = await tx.get(db.collection('stockMovements').where('saleId', '==', id))
+        // Read the sale's pending deliveries so still-pending ones can be cancelled below.
+        const pendingSnap = await tx.get(db.collection('pendingDeliveries').where('saleId', '==', id))
 
         if (!saleSnap.exists) {
           throw new AuthError('Sale not found', 404)
@@ -55,8 +59,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         })
 
         const reversalMovements: { productId: string; branchId: string; quantityDelta: number }[] = []
-        for (const movementDoc of originalMovementsSnap.docs) {
+        for (const movementDoc of saleMovementsSnap.docs) {
           const movement = movementDoc.data()
+          // Reverse only the decrement movements this sale created (its original 'sale'
+          // decrement plus any 'delivery_fulfillment' decrement); never re-reverse a prior
+          // 'void' movement. (A once-void guarantee means none exist yet, but filter defensively.)
+          if (movement.type !== 'sale' && movement.type !== 'delivery_fulfillment') continue
           const productId = movement.productId as string
           const branchId = movement.branchId as string
           const restoreQuantity = -(movement.quantityDelta as number) // original delta is negative; negate to restore
@@ -68,6 +76,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
             { merge: true }
           )
 
+          // No resultingQuantity on a void movement — a void's always-positive delta can
+          // never trip the low-stock crossing (TD-2's reasoning); onLowStock falls back
+          // gracefully when the field is absent.
           const voidMovementRef = db.collection('stockMovements').doc()
           tx.set(voidMovementRef, {
             productId,
@@ -82,6 +93,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           })
 
           reversalMovements.push({ productId, branchId, quantityDelta: restoreQuantity })
+        }
+
+        // Cancel any still-pending deliveries for this sale. A fulfilled delivery's stock
+        // was already reversed above via its delivery_fulfillment movement, so leave its
+        // status untouched.
+        for (const dDoc of pendingSnap.docs) {
+          if (dDoc.data().status === 'pending') tx.update(dDoc.ref, { status: 'cancelled' })
         }
 
         return { sale, reversalMovements }

@@ -18,5 +18,6 @@ export interface StockMovement {
   actorUid: string
   createdAt: FirebaseFirestore.Timestamp
   transferId: string | null
-  saleId: string | null   // set to the sales/{saleId} doc id only for type:'sale'; null for every other movement type
+  saleId: string | null   // set to the sales/{saleId} doc id for type 'sale', 'void', and 'delivery_fulfillment'; null for every other movement type
+  resultingQuantity: number | undefined   // productStock.quantity after this movement; written by the four decrement/adjust paths (sale/fulfillment/movement/transfer). Absent on 'void' movements and on older pre-TD-2 docs, hence `| undefined`.
 }
