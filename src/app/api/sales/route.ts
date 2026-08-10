@@ -143,8 +143,26 @@ export async function POST(request: Request) {
           if (idemSnap.exists) {
             const existingSaleId = idemSnap.data()!.saleId as string
             const existingSaleSnap = await tx.get(db.collection('sales').doc(existingSaleId))
+            if (!existingSaleSnap.exists) {
+              throw new AuthError('Idempotency record references a missing sale', 409)
+            }
             const data = existingSaleSnap.data()!
             return { existing: true, id: existingSaleId, subtotal: data.subtotal as number, total: data.total as number }
+          }
+          // Legacy fallback: keys from sales created before saleIdempotency
+          // existed have no companion doc. Safe — the sale already exists, so
+          // the query's inability to lock a not-yet-existing doc is irrelevant
+          // here; it never reopens M-1 because a genuinely-new key is locked by
+          // the idemRef read above first, before this ever runs. Remove once no
+          // pre-cutover keys can still replay (the offline queue's IndexedDB
+          // survives a deploy, so a pre-deploy key can retry post-deploy).
+          const legacySnap = await tx.get(
+            db.collection('sales').where('clientIdempotencyKey', '==', clientIdempotencyKey).limit(1)
+          )
+          if (!legacySnap.empty) {
+            const existing = legacySnap.docs[0]
+            const data = existing.data()
+            return { existing: true, id: existing.id, subtotal: data.subtotal as number, total: data.total as number }
           }
         }
 
@@ -239,8 +257,13 @@ export async function POST(request: Request) {
         if (idemRef) {
           // tx.create (not tx.set) so a redundant claim fails loudly. Combined
           // with the read-lock on idemRef above, two concurrent replays cannot
-          // both create: the second conflicts on commit, retries, reads the
-          // now-existing companion doc, and returns the existing sale.
+          // both create — and either way it stays fail-safe (never a double
+          // write): on contention the second replay ABORTs, retries, sees the
+          // now-existing companion doc on the retry, and returns the existing
+          // sale (200); if instead the create precondition surfaces as an
+          // ALREADY_EXISTS error rather than an abort-and-retry, that's a
+          // non-retryable 500 the offline queue marks needs_attention — still
+          // no duplicate sale, just surfaced as an error instead of a replay.
           tx.create(idemRef, { saleId: saleRef.id, clientIdempotencyKey, createdAt: new Date() })
         }
 
