@@ -86,6 +86,12 @@ describe('POST /api/sales/[id]/void — cancels pending deliveries + reverses fu
 
   it('fulfil-then-void restores stock by BOTH the sale and delivery_fulfillment quantities and writes a void movement per decrement', async () => {
     const db = getAdminFirestore()
+    // Trace (all one product, so both decrements target the SAME productStock doc —
+    // this is the per-doc aggregation case):
+    //   seed stock 3, sale quantity 5 → quantityTaken 3 ('sale' delta -3), quantityOwed 2, stock 0.
+    //   replenish to quantityOwed+3 = 5.
+    //   fulfil → decrements by 2 ('delivery_fulfillment' delta -2), stock 3.
+    //   void → restores 3 + 2 = 5 (the FULL original sale quantity), stock 3 + 5 = 8.
     const { productId, saleId, deliveryId, quantityOwed } = await buildBackorder({
       name: 'Fulfil-Void Widget',
       stock: 3,
@@ -101,23 +107,18 @@ describe('POST /api/sales/[id]/void — cancels pending deliveries + reverses fu
     )
     expect(fulfilRes.status).toBe(200)
 
-    // Sum the absolute decrement magnitudes this sale created (sale + delivery_fulfillment).
-    const decrements = await db.collection('stockMovements').where('saleId', '==', saleId).get()
-    let expectedRestore = 0
-    for (const d of decrements.docs) {
-      const m = d.data()
-      if (m.type === 'sale' || m.type === 'delivery_fulfillment') expectedRestore += -(m.quantityDelta as number)
-    }
-
     const stockBeforeVoid = (await db.collection('productStock').doc(`${branchId}_${productId}`).get()).data()!.quantity as number
+    expect(stockBeforeVoid).toBe(3)
 
     const res = await withSession(adminCookie, () =>
       postVoid(voidRequest('void after fulfilment'), { params: Promise.resolve({ id: saleId }) })
     )
     expect(res.status).toBe(200)
 
+    // Full original sale quantity (5) restored — proves both decrements were reversed AND
+    // that two increments to the same productStock doc composed (per-doc aggregation).
     const stockAfterVoid = (await db.collection('productStock').doc(`${branchId}_${productId}`).get()).data()!.quantity as number
-    expect(stockAfterVoid).toBe(stockBeforeVoid + expectedRestore)
+    expect(stockAfterVoid).toBe(8) // stockBeforeVoid 3 + full original quantity 5
 
     // A 'void' movement was written for each reversed decrement (sale + delivery_fulfillment = 2).
     const voidMovements = await db.collection('stockMovements').where('saleId', '==', saleId).where('type', '==', 'void').get()
@@ -125,6 +126,10 @@ describe('POST /api/sales/[id]/void — cancels pending deliveries + reverses fu
     for (const v of voidMovements.docs) {
       expect((v.data().quantityDelta as number)).toBeGreaterThan(0)
     }
+
+    // The fulfilled delivery is left alone (only still-'pending' deliveries are cancelled).
+    const delivery = await db.collection('pendingDeliveries').doc(deliveryId).get()
+    expect(delivery.data()!.status).toBe('fulfilled')
   })
 
   it('regression: voiding a normal fully-stocked sale restores stock by the sale movement only, no pending rows', async () => {

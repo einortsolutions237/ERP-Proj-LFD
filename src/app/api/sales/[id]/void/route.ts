@@ -58,7 +58,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           voidReason: reason,
         })
 
+        // A backordered product has BOTH a 'sale' and a 'delivery_fulfillment' decrement
+        // for the SAME {branchId, productId}. Aggregate the restore delta per productStock
+        // doc and issue exactly one increment per doc after the loop — never rely on two
+        // FieldValue.increment writes to the same doc in one transaction composing.
         const reversalMovements: { productId: string; branchId: string; quantityDelta: number }[] = []
+        const stockRestores = new Map<string, { branchId: string; productId: string; delta: number }>()
         for (const movementDoc of saleMovementsSnap.docs) {
           const movement = movementDoc.data()
           // Reverse only the decrement movements this sale created (its original 'sale'
@@ -69,16 +74,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           const branchId = movement.branchId as string
           const restoreQuantity = -(movement.quantityDelta as number) // original delta is negative; negate to restore
 
-          const stockRef = db.collection('productStock').doc(`${branchId}_${productId}`)
-          tx.set(
-            stockRef,
-            { branchId, productId, quantity: FieldValue.increment(restoreQuantity), updatedAt: new Date() },
-            { merge: true }
-          )
+          const key = `${branchId}_${productId}`
+          const prev = stockRestores.get(key)
+          stockRestores.set(key, { branchId, productId, delta: (prev?.delta ?? 0) + restoreQuantity })
 
           // No resultingQuantity on a void movement — a void's always-positive delta can
           // never trip the low-stock crossing (TD-2's reasoning); onLowStock falls back
-          // gracefully when the field is absent.
+          // gracefully when the field is absent. One void movement per original decrement.
           const voidMovementRef = db.collection('stockMovements').doc()
           tx.set(voidMovementRef, {
             productId,
@@ -93,6 +95,15 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           })
 
           reversalMovements.push({ productId, branchId, quantityDelta: restoreQuantity })
+        }
+
+        // Exactly one increment per unique productStock doc (aggregated above).
+        for (const { branchId, productId, delta } of stockRestores.values()) {
+          tx.set(
+            db.collection('productStock').doc(`${branchId}_${productId}`),
+            { branchId, productId, quantity: FieldValue.increment(delta), updatedAt: new Date() },
+            { merge: true }
+          )
         }
 
         // Cancel any still-pending deliveries for this sale. A fulfilled delivery's stock
