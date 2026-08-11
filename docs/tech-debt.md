@@ -189,3 +189,31 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 **Proposed enhancement:** filter each picker's options via `ASSIGNABLE_ROLES[viewerRole]` (adding a `viewerRole` prop where needed), so a viewer only ever sees roles they can actually assign — closing the UI layer of the three-layer model for role assignment, the same way `StaffForm.tsx`/`RoleReassignmentTable.tsx` already gate the super_admin-edit case by viewer identity.
 
 **Constraints for the fix (per project decision):** must not weaken or duplicate the server-side `canAssignRole` check — the UI narrowing is a convenience/consistency layer on top of the authoritative server guard, never a replacement for it.
+
+## TD-13: Legacy `clientIdempotencyKey` query fallback in the sale transaction is permanent until pre-cutover keys can no longer replay
+
+**Deferred to:** Not scheduled — introduced during Phase 44 (Transaction Integrity), 2026-08-11, as the fix for M-1's legacy-key migration gap.
+
+**Found during:** Phase 44, Task 2 (M-1) Opus review.
+
+**Current state:** M-1 replaced the sale transaction's non-atomic idempotency check (`tx.get` on a `where('clientIdempotencyKey','==',key).limit(1)` query, which cannot lock a not-yet-existing document) with a `saleIdempotency/{sha256(key)}` companion doc read via a direct `DocumentReference` `tx.get` (which locks the key even when absent) plus `tx.create`. Because sales committed *before* this cutover carry a `clientIdempotencyKey` but have no companion doc, `POST /api/sales` falls back to the original query **on any companion-doc miss** so a post-deploy replay of a pre-cutover key (the offline queue's IndexedDB survives a deploy) returns the existing sale instead of duplicating it. This fallback does not reopen M-1 — a genuinely new key is locked by the companion `idemRef` `tx.get` first, so the query is never the sole check for a new key — but it does run on *every* keyed-sale miss (including new keys), i.e. it is a permanent extra single-field query (auto-indexed) inside the sale transaction, not just a legacy-only cost. The fallback also never back-fills a companion doc for a legacy key, so a legacy key pays the query on every future replay.
+
+**Why not fixed now:** removing it prematurely would re-expose the duplicate-sale window for any pre-cutover key still resident in an offline device's IndexedDB queue.
+
+**Proposed enhancement:** remove the fallback query from `api/sales/route.ts` once it is certain no offline-queue IndexedDB can still hold a pre-`saleIdempotency` key (e.g. after a defined retention window past deploy, or after confirming all devices have synced and cleared their queues). Optionally, a one-time backfill script writing `saleIdempotency/{sha256(key)}` for every existing `sales` doc with a non-null `clientIdempotencyKey` would let the fallback be removed immediately instead.
+
+**Constraints for the fix (per project decision):** treat any change to `api/sales/route.ts`'s transaction with the same Opus-tier review rigor Phase 44 used; removing the fallback is a change to the idempotency guarantee and must be reasoned about, not waved through.
+
+## TD-14: `saleIdempotency` accumulates one doc per keyed sale with no TTL
+
+**Deferred to:** Not scheduled — flagged during Phase 44 (Transaction Integrity), 2026-08-11.
+
+**Found during:** Phase 44, Task 2 (M-1) implementation + review.
+
+**Current state:** the new `saleIdempotency` collection stores one small doc (`{ saleId, clientIdempotencyKey, createdAt }`) per keyed sale, written inside the sale transaction, and is never pruned — the same unbounded ledger-retention stance `stockMovements`/`sales` already take. At this business's transaction volume this is years of headroom, so it is not urgent.
+
+**Why not fixed now:** a companion doc must outlive any possible replay of its key; a too-aggressive TTL would re-expose the duplicate-sale window TD-13 is also about. There is no volume pressure today.
+
+**Proposed enhancement:** add a Firestore TTL policy on a `saleIdempotency` `expiresAt` field, set comfortably beyond the longest realistic offline-queue replay window, if collection size ever warrants. Natural to batch with any other retention/TTL work (e.g. the `rateLimits` TTL noted for M-9 in Phase 44.1's scope).
+
+**Constraints for the fix (per project decision):** the TTL horizon must exceed the maximum time an offline device could hold an un-synced keyed sale, or it reintroduces the exact duplicate-sale risk M-1 closed.
