@@ -123,6 +123,38 @@ describe('POST /api/pending-deliveries/[id]/fulfill — decrements stock (H-3b)'
     expect(movements.empty).toBe(true)
   })
 
+  it('over-fulfilment (partial restock < quantityOwed) is rejected 409 with stock/delivery untouched and no movement written', async () => {
+    const db = getAdminFirestore()
+    // stock 2, quantity 5 → quantityTaken 2, quantityOwed 3, stock 0 after sale.
+    const { productId, saleId, deliveryId, quantityOwed } = await buildBackorder({
+      name: 'Under-restock Widget',
+      stock: 2,
+      quantity: 5,
+      price: 500,
+    })
+
+    // Replenish to LESS than quantityOwed — a partial restock. Fulfilling would drive
+    // productStock negative (resultingQuantity < 0), which the FIX 1 guard must reject.
+    const partial = quantityOwed - 1
+    expect(partial).toBeGreaterThanOrEqual(0)
+    await seedProductStock({ branchId, productId, quantity: partial })
+
+    const res = await withSession(cashierCookie, () => postFulfill(fulfillRequest(), { params: Promise.resolve({ id: deliveryId }) }))
+    expect(res.status).toBe(409)
+
+    // productStock is unchanged — the decrement never ran.
+    const stockAfter = await db.collection('productStock').doc(`${branchId}_${productId}`).get()
+    expect(stockAfter.data()!.quantity).toBe(partial)
+
+    // The delivery stays pending.
+    const delivery = await db.collection('pendingDeliveries').doc(deliveryId).get()
+    expect(delivery.data()!.status).toBe('pending')
+
+    // No delivery_fulfillment movement was written.
+    const movements = await db.collection('stockMovements').where('saleId', '==', saleId).where('type', '==', 'delivery_fulfillment').get()
+    expect(movements.empty).toBe(true)
+  })
+
   it('fulfilling an already-fulfilled delivery is rejected 409', async () => {
     const { deliveryId } = await buildBackorder({ name: 'Twice Widget', stock: 1, quantity: 3, price: 500 })
 

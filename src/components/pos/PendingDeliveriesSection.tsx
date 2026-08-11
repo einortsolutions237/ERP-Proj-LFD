@@ -2,14 +2,15 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { PendingDeliveryRow } from '@/lib/pos/getPendingDeliveries'
-import Badge from '@/components/ui/Badge'
+import type { PendingDeliveryStatus } from '@/lib/types/pendingDelivery'
+import Badge, { type BadgeTone } from '@/components/ui/Badge'
 import Alert from '@/components/ui/Alert'
 
 export interface PendingDeliveriesSectionProps {
   deliveries: PendingDeliveryRow[]
 }
 
-const STATUS_TONE: Record<PendingDeliveryRow['status'], 'warning' | 'success' | 'neutral'> = {
+const STATUS_TONE: Record<PendingDeliveryStatus, BadgeTone> = {
   pending: 'warning',
   fulfilled: 'success',
   cancelled: 'neutral',

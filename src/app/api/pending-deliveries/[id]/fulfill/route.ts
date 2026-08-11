@@ -39,12 +39,22 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
         if (data.status === 'cancelled') {
           throw new AuthError('This delivery has been cancelled', 409)
         }
-        if (saleSnap.exists && saleSnap.data()!.voidedAt) {
+        if (!saleSnap.exists) {
+          throw new AuthError('Parent sale not found', 409)
+        }
+        if (saleSnap.data()!.voidedAt) {
           throw new AuthError('Cannot fulfill a delivery for a voided sale', 409)
         }
 
         const currentQuantity = (stockSnap.data()?.quantity as number | undefined) ?? 0
         const resultingQuantity = currentQuantity - data.quantityOwed
+        // Full-quantity-only fulfilment (Phase 18 design; partial is Phase 18.1). A partial
+        // restock (< quantityOwed) must never drive productStock negative — that would break
+        // the Math.min(currentQuantity, pl.quantity) invariant in api/sales/route.ts. Same
+        // guard the sibling decrement paths (stock/movements, stock/transfer) already carry.
+        if (resultingQuantity < 0) {
+          throw new AuthError('Insufficient stock at this branch to fulfil this delivery', 409)
+        }
 
         // WRITES: flip status, decrement the (now-replenished) stock, and record the movement.
         tx.update(deliveryRef, {

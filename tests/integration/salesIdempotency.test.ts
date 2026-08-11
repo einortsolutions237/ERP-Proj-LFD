@@ -125,7 +125,12 @@ describe('POST /api/sales — atomic idempotency via saleIdempotency companion d
     for (const [res, body] of [[resA, bodyA], [resB, bodyB]] as const) {
       if (res.status < 300) expect(body.id).toBe(theSaleId)
     }
-  }, 120000)
+    // The Admin SDK's transaction retries are bounded (~5 attempts), so this test
+    // terminates deterministically — the timeout is a hang-guard, NOT a performance
+    // budget. Observed runtime is 51-77s under emulator contention; sizing this near
+    // that actual runtime is exactly what would cause a spurious CI flake, so it is
+    // set well above (300000ms) with deliberate headroom.
+  }, 300000)
 
   it('legacy fallback: a replay of a pre-cutover key (sale exists, no companion doc) returns 200 same id with no duplicate', async () => {
     // Simulate a sale created before saleIdempotency existed: a sales doc that

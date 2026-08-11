@@ -5,10 +5,12 @@ import { getSaleDetail } from '@/lib/pos/getSaleDetail'
 import VoidSaleButton from '@/components/pos/VoidSaleButton'
 import PrintReceiptButton from '@/components/pos/PrintReceiptButton'
 import Badge, { type BadgeTone } from '@/components/ui/Badge'
+import type { PendingDeliveryStatus } from '@/lib/types/pendingDelivery'
 
-const DELIVERY_STATUS_TONE: Record<string, BadgeTone> = {
+const DELIVERY_STATUS_TONE: Record<PendingDeliveryStatus, BadgeTone> = {
   pending: 'warning',
   fulfilled: 'success',
+  cancelled: 'neutral',
 }
 
 export default async function SaleDetailPage({ params }: { params: Promise<{ id: string }> }) {
