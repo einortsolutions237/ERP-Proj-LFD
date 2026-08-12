@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isBoundedString } from '@/lib/validation'
 
 export async function GET() {
   try {
@@ -29,8 +26,8 @@ export async function POST(request: Request) {
     const user = await requireCapability('admin.departments.manage')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    if (!isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name is required and must be at most 500 characters' }, { status: 400 })
     }
 
     const db = getAdminFirestore()
@@ -41,8 +38,8 @@ export async function POST(request: Request) {
     // admin) may explicitly target any real branch.
     let targetBranchId = user.branchId
     if (!isBranchLocked(user.role) && 'branchId' in body && body.branchId !== undefined && body.branchId !== null) {
-      if (!isNonEmptyString(body.branchId)) {
-        return NextResponse.json({ error: 'branchId must be a non-empty string' }, { status: 400 })
+      if (!isBoundedString(body.branchId)) {
+        return NextResponse.json({ error: 'branchId must be a non-empty string of at most 500 characters' }, { status: 400 })
       }
       const requestedBranchId = body.branchId.trim()
       const branchSnap = await db.collection('branches').doc(requestedBranchId).get()

@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_STRING } from '@/lib/validation'
 
 // Fields a caller is ever allowed to change via this endpoint. createdAt is
 // immutable/derived server-side and must never be settable from the request
@@ -24,14 +21,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     const body = await request.json()
 
-    if ('name' in body && !isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name must be a non-empty string' }, { status: 400 })
+    if ('name' in body && !isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('address' in body && !isNonEmptyString(body.address)) {
-      return NextResponse.json({ error: 'address must be a non-empty string' }, { status: 400 })
+    if ('address' in body && !isBoundedString(body.address)) {
+      return NextResponse.json({ error: 'address must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('phone' in body && body.phone !== null && typeof body.phone !== 'string') {
-      return NextResponse.json({ error: 'phone must be a string or null' }, { status: 400 })
+    if ('phone' in body && body.phone !== null && (typeof body.phone !== 'string' || body.phone.trim().length > MAX_STRING)) {
+      return NextResponse.json({ error: 'phone must be a string of at most 500 characters, or null' }, { status: 400 })
     }
     if ('active' in body && typeof body.active !== 'boolean') {
       return NextResponse.json({ error: 'active must be a boolean' }, { status: 400 })

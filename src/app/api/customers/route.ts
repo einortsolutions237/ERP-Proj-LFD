@@ -3,10 +3,7 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { EXCLUDED_FROM_SALE_PICKER_CUSTOMER_IDS } from '@/lib/customers/pickerExclusions'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 export async function GET() {
   try {
@@ -33,20 +30,20 @@ export async function POST(request: Request) {
     const user = await requireCapability('crm.customer.create')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    if (!isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.phone)) {
-      return NextResponse.json({ error: 'phone is required' }, { status: 400 })
+    if (!isBoundedString(body.phone)) {
+      return NextResponse.json({ error: 'phone is required and must be at most 500 characters' }, { status: 400 })
     }
-    if ('email' in body && body.email !== null && !isNonEmptyString(body.email)) {
-      return NextResponse.json({ error: 'email must be a non-empty string or null' }, { status: 400 })
+    if ('email' in body && body.email !== null && !isBoundedString(body.email)) {
+      return NextResponse.json({ error: 'email must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
-    if ('address' in body && body.address !== null && !isNonEmptyString(body.address)) {
-      return NextResponse.json({ error: 'address must be a non-empty string or null' }, { status: 400 })
+    if ('address' in body && body.address !== null && !isBoundedString(body.address)) {
+      return NextResponse.json({ error: 'address must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
-    if ('notes' in body && body.notes !== null && !isNonEmptyString(body.notes)) {
-      return NextResponse.json({ error: 'notes must be a non-empty string or null' }, { status: 400 })
+    if ('notes' in body && body.notes !== null && !isBoundedString(body.notes, MAX_TEXT)) {
+      return NextResponse.json({ error: 'notes must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     const db = getAdminFirestore()

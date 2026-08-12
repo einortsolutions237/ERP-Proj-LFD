@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 // Fields a caller is ever allowed to change via this endpoint. createdAt and
 // registeredBranchId are immutable/derived server-side (registeredBranchId is
@@ -25,20 +22,20 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const existing = doc.data()!
     const body = await request.json()
 
-    if ('name' in body && !isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name must be a non-empty string' }, { status: 400 })
+    if ('name' in body && !isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('phone' in body && !isNonEmptyString(body.phone)) {
-      return NextResponse.json({ error: 'phone must be a non-empty string' }, { status: 400 })
+    if ('phone' in body && !isBoundedString(body.phone)) {
+      return NextResponse.json({ error: 'phone must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('email' in body && body.email !== null && !isNonEmptyString(body.email)) {
-      return NextResponse.json({ error: 'email must be a non-empty string or null' }, { status: 400 })
+    if ('email' in body && body.email !== null && !isBoundedString(body.email)) {
+      return NextResponse.json({ error: 'email must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
-    if ('address' in body && body.address !== null && !isNonEmptyString(body.address)) {
-      return NextResponse.json({ error: 'address must be a non-empty string or null' }, { status: 400 })
+    if ('address' in body && body.address !== null && !isBoundedString(body.address)) {
+      return NextResponse.json({ error: 'address must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
-    if ('notes' in body && body.notes !== null && !isNonEmptyString(body.notes)) {
-      return NextResponse.json({ error: 'notes must be a non-empty string or null' }, { status: 400 })
+    if ('notes' in body && body.notes !== null && !isBoundedString(body.notes, MAX_TEXT)) {
+      return NextResponse.json({ error: 'notes must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     // Only re-check phone uniqueness when the request actually changes it —

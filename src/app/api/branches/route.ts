@@ -1,10 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_STRING } from '@/lib/validation'
 
 export async function GET() {
   try {
@@ -25,14 +22,14 @@ export async function POST(request: Request) {
     await requireCapability('admin.branches.manage')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    if (!isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.address)) {
-      return NextResponse.json({ error: 'address is required' }, { status: 400 })
+    if (!isBoundedString(body.address)) {
+      return NextResponse.json({ error: 'address is required and must be at most 500 characters' }, { status: 400 })
     }
-    if ('phone' in body && body.phone !== null && typeof body.phone !== 'string') {
-      return NextResponse.json({ error: 'phone must be a string or null' }, { status: 400 })
+    if ('phone' in body && body.phone !== null && (typeof body.phone !== 'string' || body.phone.trim().length > MAX_STRING)) {
+      return NextResponse.json({ error: 'phone must be a string of at most 500 characters, or null' }, { status: 400 })
     }
 
     const branchData = {

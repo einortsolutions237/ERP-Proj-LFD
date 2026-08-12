@@ -4,10 +4,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { randomBytes } from 'node:crypto'
 import { ROLES, isBranchLocked, canAssignRole } from '@/lib/auth/permissions'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isBoundedString } from '@/lib/validation'
 
 export async function GET() {
   try {
@@ -43,11 +40,11 @@ export async function POST(request: Request) {
     if (!canAssignRole(user.role, body.role)) {
       return NextResponse.json({ error: 'You are not permitted to assign this role' }, { status: 403 })
     }
-    if (!isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    if (!isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.email)) {
-      return NextResponse.json({ error: 'email is required' }, { status: 400 })
+    if (!isBoundedString(body.email)) {
+      return NextResponse.json({ error: 'email is required and must be at most 500 characters' }, { status: 400 })
     }
 
     const auth = getAdminAuth()
@@ -63,8 +60,8 @@ export async function POST(request: Request) {
 
     let targetBranchId = user.branchId
     if (!BRANCH_LOCKED && 'branchId' in body && body.branchId !== undefined && body.branchId !== null) {
-      if (!isNonEmptyString(body.branchId)) {
-        return NextResponse.json({ error: 'branchId must be a non-empty string' }, { status: 400 })
+      if (!isBoundedString(body.branchId)) {
+        return NextResponse.json({ error: 'branchId must be a non-empty string of at most 500 characters' }, { status: 400 })
       }
       const requestedBranchId = body.branchId.trim()
       const branchSnap = await db.collection('branches').doc(requestedBranchId).get()

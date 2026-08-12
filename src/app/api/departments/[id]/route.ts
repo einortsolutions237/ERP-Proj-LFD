@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isBoundedString } from '@/lib/validation'
 
 // Fields a caller is ever allowed to change via this endpoint. branchId and
 // createdAt are immutable/derived server-side and must never be settable
@@ -33,8 +30,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     const body = await request.json()
 
-    if ('name' in body && !isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name must be a non-empty string' }, { status: 400 })
+    if ('name' in body && !isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
     if ('active' in body && typeof body.active !== 'boolean') {
       return NextResponse.json({ error: 'active must be a boolean' }, { status: 400 })
