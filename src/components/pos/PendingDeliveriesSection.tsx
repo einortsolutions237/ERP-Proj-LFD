@@ -43,7 +43,44 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
       {deliveries.length === 0 ? (
         <p className="text-sm text-slate">No pending deliveries — every sale on record has been fully stocked out.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+        <>
+        <div className="space-y-3 md:hidden">
+          {deliveries.map((d) => (
+            <div key={d.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink" title={d.productName}>
+                    {d.productName}
+                  </p>
+                  <p className="text-xs text-slate">
+                    Qty owed: <span className="font-mono text-ink">{d.quantityOwed}</span>
+                  </p>
+                </div>
+                <span className="shrink-0">
+                  <Badge tone={STATUS_TONE[d.status]}>{d.status}</Badge>
+                </span>
+              </div>
+              {d.status === 'fulfilled' && (
+                <p className="text-xs text-slate">
+                  {d.fulfilledByName ? `by ${d.fulfilledByName}` : ''}{d.fulfilledAt ? ` on ${new Date(d.fulfilledAt).toLocaleString()}` : ''}
+                </p>
+              )}
+              {d.status === 'pending' && (
+                <div className="border-t border-mist pt-2">
+                  <button
+                    type="button"
+                    disabled={fulfillingId === d.id}
+                    onClick={() => handleFulfill(d.id)}
+                    className="inline-flex min-h-11 items-center rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist/40 disabled:opacity-50"
+                  >
+                    {fulfillingId === d.id ? 'Marking…' : 'Mark fulfilled'}
+                  </button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+        <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -89,6 +126,7 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
             </table>
           </div>
         </div>
+        </>
       )}
       {error && <Alert tone="error" inline>{error}</Alert>}
     </div>

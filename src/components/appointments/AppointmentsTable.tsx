@@ -72,7 +72,81 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
           {error}
         </p>
       )}
-      <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+      <div className="space-y-3 md:hidden">
+        {appointments.map((row) => (
+          <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-ink" title={row.customerName}>
+                  {row.customerName}
+                </p>
+                <p className="truncate text-xs text-slate">{new Date(row.scheduledAt).toLocaleString()}</p>
+              </div>
+              <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium text-ink ${STATUS_BG[row.status] ?? 'bg-slate/10'}`}>
+                <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[row.status] ?? 'bg-slate'}`} />
+                {row.status}
+              </span>
+            </div>
+            <p className="text-xs text-slate">
+              Doctor: <span className="text-ink">{row.doctorName}</span>
+            </p>
+            <p className="text-xs text-slate">
+              Duration: <span className="text-ink">{row.durationMinutes} min</span>
+            </p>
+            {row.status === 'scheduled' && (
+              <div className="flex flex-wrap items-center gap-2 border-t border-mist pt-2">
+                <button
+                  type="button"
+                  disabled={submittingId === row.id}
+                  onClick={() => updateStatus(row.id, 'completed')}
+                  className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist disabled:opacity-50"
+                >
+                  {submittingId === row.id && submittingAction === 'completed' ? 'Completing…' : 'Complete'}
+                </button>
+                <button
+                  type="button"
+                  disabled={submittingId === row.id}
+                  onClick={() => updateStatus(row.id, 'no_show')}
+                  className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist disabled:opacity-50"
+                >
+                  {submittingId === row.id && submittingAction === 'no_show' ? 'Marking…' : 'No-show'}
+                </button>
+                {cancelingId === row.id ? (
+                  <div className="flex items-center gap-2">
+                    <label htmlFor={`cancel-reason-card-${row.id}`} className="sr-only">
+                      Cancellation reason
+                    </label>
+                    <input
+                      id={`cancel-reason-card-${row.id}`}
+                      value={cancelReason}
+                      onChange={(e) => setCancelReason(e.target.value)}
+                      placeholder="Reason (optional)"
+                      className="rounded-lg border border-mist bg-paper px-2 py-1 text-xs text-ink placeholder:text-slate focus:border-marine"
+                    />
+                    <button
+                      type="button"
+                      disabled={submittingId === row.id}
+                      onClick={() => updateStatus(row.id, 'cancelled', cancelReason)}
+                      className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                    >
+                      {submittingId === row.id && submittingAction === 'cancelled' ? 'Cancelling…' : 'Confirm cancel'}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setCancelingId(row.id)}
+                    className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10"
+                  >
+                    Cancel
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+      <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
