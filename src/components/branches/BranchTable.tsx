@@ -40,7 +40,55 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
   return (
     <div className="space-y-3">
       {error && <Alert tone="error" inline>{error}</Alert>}
-      <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+      <div className="space-y-3 md:hidden">
+        {branches.length === 0 ? (
+          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
+            No branches yet — add one to get started.
+          </p>
+        ) : (
+          branches.map((row) => (
+            <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink" title={row.name}>
+                    {row.name}
+                  </p>
+                  <p className="truncate text-xs text-slate" title={row.address}>
+                    {row.address}
+                  </p>
+                </div>
+                {row.active ? (
+                  <span className="inline-block shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                    active
+                  </span>
+                ) : (
+                  <span className="inline-block shrink-0 rounded-full bg-slate/10 px-2 py-0.5 text-xs font-medium text-slate">
+                    inactive
+                  </span>
+                )}
+              </div>
+              <p className="truncate text-sm text-ink">{row.phone ?? '—'}</p>
+              <div className="flex items-center gap-2 border-t border-mist pt-2">
+                <Link
+                  href={`/branches/${row.id}`}
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
+                >
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  disabled={deletingId === row.id}
+                  onClick={() => handleDelete(row)}
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                >
+                  {deletingId === row.id ? 'Deleting…' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-mist/40">
@@ -52,6 +100,13 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
             </tr>
           </thead>
           <tbody className="divide-y divide-mist">
+            {branches.length === 0 && (
+              <tr>
+                <td colSpan={5} className="px-3 py-8 text-center text-sm text-slate">
+                  No branches yet — add one to get started.
+                </td>
+              </tr>
+            )}
             {branches.map((row) => (
               <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
                 <td className="px-3 py-2 text-ink">{row.name}</td>
