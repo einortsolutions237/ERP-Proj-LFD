@@ -5,11 +5,9 @@ import { writeAuditLog } from '@/lib/audit/log'
 import { getAppointments } from '@/lib/clinical/getAppointments'
 import { findOverlappingAppointment } from '@/lib/clinical/appointmentOverlap'
 
-const DEFAULT_DURATION_MINUTES = 30
+import { isNonEmptyString, isBoundedString, MAX_STRING } from '@/lib/validation'
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+const DEFAULT_DURATION_MINUTES = 30
 
 export async function GET(request: Request) {
   try {
@@ -29,14 +27,14 @@ export async function POST(request: Request) {
     const user = await requireCapability('clinical.appointments.manage')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(body.customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.doctorUid)) {
-      return NextResponse.json({ error: 'doctorUid is required' }, { status: 400 })
+    if (!isBoundedString(body.doctorUid)) {
+      return NextResponse.json({ error: 'doctorUid is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.scheduledAt)) {
-      return NextResponse.json({ error: 'scheduledAt is required' }, { status: 400 })
+    if (!isBoundedString(body.scheduledAt)) {
+      return NextResponse.json({ error: 'scheduledAt is required and must be at most 500 characters' }, { status: 400 })
     }
     const scheduledAt = new Date(body.scheduledAt)
     if (Number.isNaN(scheduledAt.getTime())) {
@@ -53,8 +51,8 @@ export async function POST(request: Request) {
 
     let reason: string | null = null
     if ('reason' in body && body.reason !== undefined && body.reason !== null && body.reason !== '') {
-      if (!isNonEmptyString(body.reason)) {
-        return NextResponse.json({ error: 'reason must be a string or null' }, { status: 400 })
+      if (!isNonEmptyString(body.reason) || body.reason.trim().length > MAX_STRING) {
+        return NextResponse.json({ error: 'reason must be a string of at most 500 characters, or null' }, { status: 400 })
       }
       reason = body.reason.trim()
     }

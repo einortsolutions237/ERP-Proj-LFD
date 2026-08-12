@@ -3,12 +3,9 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import type { LabResultFlag } from '@/lib/types/labResult'
+import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 const FLAGS: LabResultFlag[] = ['normal', 'low', 'high']
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
 
 interface RawValue {
   parameter?: unknown
@@ -23,8 +20,8 @@ export async function POST(request: Request) {
     const user = await requireCapability('clinical.lab.results.enter')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.labOrderId)) {
-      return NextResponse.json({ error: 'labOrderId is required' }, { status: 400 })
+    if (!isBoundedString(body.labOrderId)) {
+      return NextResponse.json({ error: 'labOrderId is required and must be at most 500 characters' }, { status: 400 })
     }
     if (!Array.isArray(body.values) || body.values.length === 0) {
       return NextResponse.json({ error: 'values must be a non-empty array' }, { status: 400 })
@@ -32,17 +29,17 @@ export async function POST(request: Request) {
 
     const rawValues = body.values as RawValue[]
     for (const v of rawValues) {
-      if (!isNonEmptyString(v.parameter)) {
-        return NextResponse.json({ error: 'each value requires a parameter' }, { status: 400 })
+      if (!isBoundedString(v.parameter)) {
+        return NextResponse.json({ error: 'each value requires a parameter of at most 500 characters' }, { status: 400 })
       }
-      if (!isNonEmptyString(v.value)) {
-        return NextResponse.json({ error: 'each value requires a value' }, { status: 400 })
+      if (!isBoundedString(v.value)) {
+        return NextResponse.json({ error: 'each value requires a value of at most 500 characters' }, { status: 400 })
       }
-      if (v.unit !== undefined && v.unit !== null && !isNonEmptyString(v.unit)) {
-        return NextResponse.json({ error: 'unit must be a string or null' }, { status: 400 })
+      if (v.unit !== undefined && v.unit !== null && !isBoundedString(v.unit)) {
+        return NextResponse.json({ error: 'unit must be a string of at most 500 characters, or null' }, { status: 400 })
       }
-      if (v.referenceRange !== undefined && v.referenceRange !== null && !isNonEmptyString(v.referenceRange)) {
-        return NextResponse.json({ error: 'referenceRange must be a string or null' }, { status: 400 })
+      if (v.referenceRange !== undefined && v.referenceRange !== null && !isBoundedString(v.referenceRange)) {
+        return NextResponse.json({ error: 'referenceRange must be a string of at most 500 characters, or null' }, { status: 400 })
       }
       if (v.flag !== undefined && v.flag !== null && !FLAGS.includes(v.flag as LabResultFlag)) {
         return NextResponse.json({ error: 'flag must be normal, low, high, or null' }, { status: 400 })
@@ -51,8 +48,8 @@ export async function POST(request: Request) {
 
     let notes: string | null = null
     if ('notes' in body && body.notes !== undefined && body.notes !== null && body.notes !== '') {
-      if (!isNonEmptyString(body.notes)) {
-        return NextResponse.json({ error: 'notes must be a string or null' }, { status: 400 })
+      if (!isNonEmptyString(body.notes) || body.notes.trim().length > MAX_TEXT) {
+        return NextResponse.json({ error: 'notes must be a string of at most 5000 characters, or null' }, { status: 400 })
       }
       notes = body.notes.trim()
     }

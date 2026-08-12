@@ -3,18 +3,15 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { getLabRecords } from '@/lib/clinical/getLabRecords'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_STRING, MAX_TEXT } from '@/lib/validation'
 
 export async function GET(request: Request) {
   try {
     const user = await requireCapability('clinical.lab.view')
     const { searchParams } = new URL(request.url)
     const customerId = searchParams.get('customerId')
-    if (!isNonEmptyString(customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
     const rows = await getLabRecords(customerId, user)
     return NextResponse.json(rows)
@@ -29,11 +26,11 @@ export async function POST(request: Request) {
     const user = await requireCapability('clinical.lab.order')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(body.customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.testName)) {
-      return NextResponse.json({ error: 'testName is required' }, { status: 400 })
+    if (!isBoundedString(body.testName)) {
+      return NextResponse.json({ error: 'testName is required and must be at most 500 characters' }, { status: 400 })
     }
 
     const db = getAdminFirestore()
@@ -45,8 +42,8 @@ export async function POST(request: Request) {
 
     let instructions: string | null = null
     if ('instructions' in body && body.instructions !== undefined && body.instructions !== null && body.instructions !== '') {
-      if (!isNonEmptyString(body.instructions)) {
-        return NextResponse.json({ error: 'instructions must be a string or null' }, { status: 400 })
+      if (!isNonEmptyString(body.instructions) || body.instructions.trim().length > MAX_TEXT) {
+        return NextResponse.json({ error: 'instructions must be a string of at most 5000 characters, or null' }, { status: 400 })
       }
       instructions = body.instructions.trim()
     }
@@ -57,8 +54,8 @@ export async function POST(request: Request) {
     // treatment belonging to the same customer.
     let treatmentId: string | null = null
     if ('treatmentId' in body && body.treatmentId !== undefined && body.treatmentId !== null && body.treatmentId !== '') {
-      if (!isNonEmptyString(body.treatmentId)) {
-        return NextResponse.json({ error: 'treatmentId must be a string or null' }, { status: 400 })
+      if (!isNonEmptyString(body.treatmentId) || body.treatmentId.trim().length > MAX_STRING) {
+        return NextResponse.json({ error: 'treatmentId must be a string of at most 500 characters, or null' }, { status: 400 })
       }
       const treatmentSnap = await db.collection('treatments').doc(body.treatmentId.trim()).get()
       if (!treatmentSnap.exists || (treatmentSnap.data()!.customerId as string) !== customerId) {

@@ -3,18 +3,15 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { getPatientTreatments } from '@/lib/clinical/getPatientTreatments'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_STRING, MAX_TEXT } from '@/lib/validation'
 
 export async function GET(request: Request) {
   try {
     const user = await requireCapability('clinical.record.view')
     const { searchParams } = new URL(request.url)
     const customerId = searchParams.get('customerId')
-    if (!isNonEmptyString(customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
     const rows = await getPatientTreatments(customerId, user)
     return NextResponse.json(rows)
@@ -29,18 +26,24 @@ export async function POST(request: Request) {
     const user = await requireCapability('clinical.record.create')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(body.customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.date)) {
-      return NextResponse.json({ error: 'date is required' }, { status: 400 })
+    if (!isBoundedString(body.date)) {
+      return NextResponse.json({ error: 'date is required and must be at most 500 characters' }, { status: 400 })
     }
     const parsedDate = new Date(body.date)
     if (Number.isNaN(parsedDate.getTime())) {
       return NextResponse.json({ error: 'date is not a valid date' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.diagnosis)) {
-      return NextResponse.json({ error: 'diagnosis is required' }, { status: 400 })
+    if (!isBoundedString(body.diagnosis, MAX_TEXT)) {
+      return NextResponse.json({ error: 'diagnosis is required and must be at most 5000 characters' }, { status: 400 })
+    }
+    if ('notes' in body && body.notes !== null && (typeof body.notes !== 'string' || body.notes.trim().length > MAX_TEXT)) {
+      return NextResponse.json({ error: 'notes must be a string of at most 5000 characters, or null' }, { status: 400 })
+    }
+    if ('prescription' in body && body.prescription !== null && (typeof body.prescription !== 'string' || body.prescription.trim().length > MAX_TEXT)) {
+      return NextResponse.json({ error: 'prescription must be a string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     const db = getAdminFirestore()
@@ -52,8 +55,8 @@ export async function POST(request: Request) {
 
     let linkedSaleId: string | null = null
     if ('linkedSaleId' in body && body.linkedSaleId !== undefined && body.linkedSaleId !== null && body.linkedSaleId !== '') {
-      if (!isNonEmptyString(body.linkedSaleId)) {
-        return NextResponse.json({ error: 'linkedSaleId must be a non-empty string' }, { status: 400 })
+      if (!isNonEmptyString(body.linkedSaleId) || body.linkedSaleId.trim().length > MAX_STRING) {
+        return NextResponse.json({ error: 'linkedSaleId must be a non-empty string of at most 500 characters' }, { status: 400 })
       }
       const requestedSaleId = body.linkedSaleId.trim()
       const saleSnap = await db.collection('sales').doc(requestedSaleId).get()

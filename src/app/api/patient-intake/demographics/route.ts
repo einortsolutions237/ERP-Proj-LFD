@@ -3,14 +3,13 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import type { PatientDemographics } from '@/lib/types/patientDemographics'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isBoundedString, MAX_STRING } from '@/lib/validation'
 
 function optionalTrimmedString(value: unknown, field: string): string | null {
   if (value === undefined || value === null || value === '') return null
-  if (typeof value !== 'string') throw new AuthError(`${field} must be a string or null`, 400)
+  if (typeof value !== 'string' || value.trim().length > MAX_STRING) {
+    throw new AuthError(`${field} must be a string of at most 500 characters, or null`, 400)
+  }
   return value.trim()
 }
 
@@ -19,8 +18,8 @@ export async function POST(request: Request) {
     const user = await requireCapability('clinical.intake.record')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(body.customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
     const customerId = body.customerId.trim()
 

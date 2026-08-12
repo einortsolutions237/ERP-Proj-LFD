@@ -3,16 +3,13 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { findOverlappingAppointment } from '@/lib/clinical/appointmentOverlap'
+import { isNonEmptyString, isBoundedString, MAX_STRING } from '@/lib/validation'
 
 const TERMINAL_STATUSES = ['completed', 'cancelled', 'no_show'] as const
 type TerminalStatus = (typeof TERMINAL_STATUSES)[number]
 
 function isTerminalStatus(value: unknown): value is TerminalStatus {
   return TERMINAL_STATUSES.includes(value as TerminalStatus)
-}
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -50,8 +47,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         body.cancellationReason !== null &&
         body.cancellationReason !== ''
       ) {
-        if (!isNonEmptyString(body.cancellationReason)) {
-          return NextResponse.json({ error: 'cancellationReason must be a string or null' }, { status: 400 })
+        if (!isNonEmptyString(body.cancellationReason) || body.cancellationReason.trim().length > MAX_STRING) {
+          return NextResponse.json({ error: 'cancellationReason must be a string of at most 500 characters, or null' }, { status: 400 })
         }
         cancellationReason = body.cancellationReason.trim()
       }
@@ -64,8 +61,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         updatedAt: new Date(),
       })
     } else {
-      if (!isNonEmptyString(body.scheduledAt)) {
-        return NextResponse.json({ error: 'scheduledAt must be a non-empty string' }, { status: 400 })
+      if (!isBoundedString(body.scheduledAt)) {
+        return NextResponse.json({ error: 'scheduledAt must be a non-empty string of at most 500 characters' }, { status: 400 })
       }
       const scheduledAt = new Date(body.scheduledAt)
       if (Number.isNaN(scheduledAt.getTime())) {

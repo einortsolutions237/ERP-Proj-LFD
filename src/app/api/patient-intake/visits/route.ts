@@ -3,10 +3,7 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import type { IntakeQuestionnaire } from '@/lib/types/intakeQuestionnaire'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_STRING, MAX_TEXT } from '@/lib/validation'
 
 function isPlainStringRecord(value: unknown): value is Record<string, string> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return false
@@ -18,8 +15,8 @@ export async function POST(request: Request) {
     const user = await requireCapability('clinical.intake.record')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(body.customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
     const customerId = body.customerId.trim()
 
@@ -31,8 +28,8 @@ export async function POST(request: Request) {
 
     let appointmentId: string | null = null
     if ('appointmentId' in body && body.appointmentId !== undefined && body.appointmentId !== null && body.appointmentId !== '') {
-      if (!isNonEmptyString(body.appointmentId)) {
-        return NextResponse.json({ error: 'appointmentId must be a string or null' }, { status: 400 })
+      if (!isNonEmptyString(body.appointmentId) || body.appointmentId.trim().length > MAX_STRING) {
+        return NextResponse.json({ error: 'appointmentId must be a string of at most 500 characters, or null' }, { status: 400 })
       }
       const apptSnap = await db.collection('appointments').doc(body.appointmentId.trim()).get()
       if (!apptSnap.exists || apptSnap.data()?.customerId !== customerId) {
@@ -51,8 +48,8 @@ export async function POST(request: Request) {
 
     let submittedAnswers: string[] = []
     if ('answers' in body && body.answers !== undefined && body.answers !== null) {
-      if (!Array.isArray(body.answers) || !body.answers.every((a: unknown) => typeof a === 'string')) {
-        return NextResponse.json({ error: 'answers must be an array of strings' }, { status: 400 })
+      if (!Array.isArray(body.answers) || !body.answers.every((a: unknown) => typeof a === 'string' && a.trim().length <= MAX_TEXT)) {
+        return NextResponse.json({ error: 'answers must be an array of strings, each at most 5000 characters' }, { status: 400 })
       }
       submittedAnswers = body.answers
     }
