@@ -1,4 +1,5 @@
 import { getAdminFirestore } from '@/lib/firebase/admin'
+import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
 import type { SessionUser } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import type { PayrollRecord } from '@/lib/types/payroll'
@@ -13,10 +14,6 @@ export interface CreatePayrollRecordInput {
   notes?: string | null
 }
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
 function parseDateOnly(value: unknown): Date | null {
   if (!isNonEmptyString(value)) return null
   const parsed = new Date(`${value}T00:00:00.000Z`)
@@ -27,8 +24,8 @@ export async function createPayrollRecord(
   user: SessionUser,
   input: CreatePayrollRecordInput
 ): Promise<{ id: string; payload: Record<string, unknown> }> {
-  if (!isNonEmptyString(input.staffId)) {
-    throw new PayrollValidationError('staffId is required')
+  if (!isBoundedString(input.staffId)) {
+    throw new PayrollValidationError('staffId is required and must be at most 500 characters')
   }
   const start = parseDateOnly(input.payPeriodStart)
   if (!start) throw new PayrollValidationError('payPeriodStart must be a valid date (YYYY-MM-DD)')
@@ -42,8 +39,13 @@ export async function createPayrollRecord(
       throw new PayrollValidationError('grossAmount must be a positive number')
     }
   }
-  if (input.notes !== undefined && input.notes !== null && typeof input.notes !== 'string') {
-    throw new PayrollValidationError('notes must be a string')
+  if (input.notes !== undefined && input.notes !== null) {
+    if (typeof input.notes !== 'string') {
+      throw new PayrollValidationError('notes must be a string')
+    }
+    if (input.notes.trim().length > MAX_TEXT) {
+      throw new PayrollValidationError('notes must be at most 5000 characters')
+    }
   }
 
   const db = getAdminFirestore()

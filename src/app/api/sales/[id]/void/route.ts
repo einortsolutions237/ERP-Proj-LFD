@@ -4,11 +4,8 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
+import { isBoundedString } from '@/lib/validation'
 import type { Sale } from '@/lib/types/sale'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -16,8 +13,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const user = await requireCapability('pos.sale.void')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.reason)) {
-      return NextResponse.json({ error: 'reason is required' }, { status: 400 })
+    if (!isBoundedString(body.reason)) {
+      return NextResponse.json({ error: 'reason is required and must be at most 500 characters' }, { status: 400 })
     }
     const reason = body.reason.trim()
 

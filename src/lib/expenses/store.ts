@@ -1,4 +1,5 @@
 import { getAdminFirestore } from '@/lib/firebase/admin'
+import { isBoundedString, MAX_TEXT } from '@/lib/validation'
 import type { SessionUser } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import type { Expense } from '@/lib/types/expense'
@@ -30,10 +31,6 @@ export interface ExpenseRow extends Expense {
   attachments: ExpenseAttachmentRow[]
 }
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
 // Mirrors POST /api/departments' branchId resolution exactly: a
 // branch-locked role's own branchId is used unconditionally; a
 // non-branch-locked role may target any real branch, validated against a
@@ -41,8 +38,8 @@ function isNonEmptyString(value: unknown): value is string {
 export async function resolveExpenseBranchId(user: SessionUser, requestedBranchId: unknown): Promise<string> {
   if (isBranchLocked(user.role)) return user.branchId
   if (requestedBranchId === undefined || requestedBranchId === null) return user.branchId
-  if (!isNonEmptyString(requestedBranchId)) {
-    throw new ExpenseValidationError('branchId must be a non-empty string')
+  if (!isBoundedString(requestedBranchId)) {
+    throw new ExpenseValidationError('branchId must be a non-empty string of at most 500 characters')
   }
   const db = getAdminFirestore()
   const branchSnap = await db.collection('branches').doc(requestedBranchId.trim()).get()
@@ -56,17 +53,17 @@ export async function createExpense(
   user: SessionUser,
   input: CreateExpenseInput
 ): Promise<{ id: string; payload: Record<string, unknown> }> {
-  if (!isNonEmptyString(input.date) || isNaN(new Date(`${input.date}T00:00:00.000Z`).getTime())) {
+  if (!isBoundedString(input.date) || isNaN(new Date(`${input.date}T00:00:00.000Z`).getTime())) {
     throw new ExpenseValidationError('date must be a valid date (YYYY-MM-DD)')
   }
-  if (!isNonEmptyString(input.category)) {
-    throw new ExpenseValidationError('category is required')
+  if (!isBoundedString(input.category)) {
+    throw new ExpenseValidationError('category is required and must be at most 500 characters')
   }
   if (typeof input.amount !== 'number' || !isFinite(input.amount) || input.amount <= 0) {
     throw new ExpenseValidationError('amount must be a positive number')
   }
-  if (!isNonEmptyString(input.description)) {
-    throw new ExpenseValidationError('description is required')
+  if (!isBoundedString(input.description, MAX_TEXT)) {
+    throw new ExpenseValidationError('description is required and must be at most 5000 characters')
   }
 
   const branchId = await resolveExpenseBranchId(user, input.branchId)

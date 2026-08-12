@@ -6,6 +6,7 @@ import { isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
 import { normalizeCartLines, type RawCartLine } from '@/lib/pos/normalize-cart'
 import { saleIdempotencyDocId } from '@/lib/idempotency'
+import { isBoundedString, isPositiveInteger, isNonNegativeNumber, MAX_STRING } from '@/lib/validation'
 import type { SaleLineItem } from '@/lib/types/sale'
 
 const PAYMENT_METHODS = ['cash', 'mtn_momo', 'orange_money'] as const
@@ -13,15 +14,6 @@ type PaymentMethod = (typeof PAYMENT_METHODS)[number]
 
 const EPSILON = 0.01
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-function isPositiveInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value > 0
-}
-function isNonNegativeNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
-}
 function isPaymentMethod(value: unknown): value is PaymentMethod {
   return PAYMENT_METHODS.includes(value as PaymentMethod)
 }
@@ -53,8 +45,8 @@ export async function POST(request: Request) {
       if (line?.type !== 'product' && line?.type !== 'service') {
         return NextResponse.json({ error: 'each line item must have type "product" or "service"' }, { status: 400 })
       }
-      if (!isNonEmptyString(line.itemId)) {
-        return NextResponse.json({ error: 'each line item must have a non-empty itemId' }, { status: 400 })
+      if (!isBoundedString(line.itemId)) {
+        return NextResponse.json({ error: 'each line item must have a non-empty itemId of at most 500 characters' }, { status: 400 })
       }
       if (!isPositiveInteger(line.quantity)) {
         return NextResponse.json({ error: 'each line item must have a positive integer quantity' }, { status: 400 })
@@ -87,6 +79,9 @@ export async function POST(request: Request) {
           return NextResponse.json({ error: 'payment reference must be a string or null' }, { status: 400 })
         }
         const trimmed = p.reference.trim()
+        if (trimmed.length > MAX_STRING) {
+          return NextResponse.json({ error: 'payment reference must be at most 500 characters' }, { status: 400 })
+        }
         reference = trimmed.length > 0 ? trimmed : null
       }
       payments.push({ method: p.method, amount: p.amount, reference })
@@ -94,16 +89,16 @@ export async function POST(request: Request) {
 
     let customerId: string | null = null
     if ('customerId' in body && body.customerId !== undefined && body.customerId !== null) {
-      if (!isNonEmptyString(body.customerId)) {
-        return NextResponse.json({ error: 'customerId must be a non-empty string or null' }, { status: 400 })
+      if (!isBoundedString(body.customerId)) {
+        return NextResponse.json({ error: 'customerId must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
       }
       customerId = body.customerId.trim()
     }
 
     let clientIdempotencyKey: string | null = null
     if ('clientIdempotencyKey' in body && body.clientIdempotencyKey !== undefined && body.clientIdempotencyKey !== null) {
-      if (!isNonEmptyString(body.clientIdempotencyKey)) {
-        return NextResponse.json({ error: 'clientIdempotencyKey must be a non-empty string or null' }, { status: 400 })
+      if (!isBoundedString(body.clientIdempotencyKey)) {
+        return NextResponse.json({ error: 'clientIdempotencyKey must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
       }
       clientIdempotencyKey = body.clientIdempotencyKey.trim()
     }
