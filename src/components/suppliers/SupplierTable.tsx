@@ -62,7 +62,44 @@ export default function SupplierTable({ suppliers }: { suppliers: SupplierRow[] 
           {error}
         </p>
       )}
-      <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
+            {suppliers.length === 0 ? 'No suppliers yet — add one to get started.' : 'No suppliers match your search.'}
+          </p>
+        ) : (
+          filtered.map((row) => (
+            <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-ink" title={row.name}>
+                  {row.name}
+                </p>
+                <p className="truncate text-xs text-slate">{row.contact.phone ?? '—'}</p>
+              </div>
+              <p className="truncate text-sm text-ink" title={row.contact.email ?? undefined}>
+                {row.contact.email ?? '—'}
+              </p>
+              <div className="flex items-center gap-2 border-t border-mist pt-2">
+                <Link
+                  href={`/suppliers/${row.id}`}
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
+                >
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  disabled={deletingId === row.id}
+                  onClick={() => handleDelete(row)}
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                >
+                  {deletingId === row.id ? 'Deleting…' : 'Delete'}
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

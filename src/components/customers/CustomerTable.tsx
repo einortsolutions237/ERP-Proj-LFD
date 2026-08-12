@@ -32,7 +32,49 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
         placeholder="Search by name or phone…"
         className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
       />
-      <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+      <div className="space-y-3 md:hidden">
+        {filtered.length === 0 ? (
+          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
+            {customers.length === 0 ? (
+              'No customers yet — add one to get started.'
+            ) : (
+              <>
+                No customers match &ldquo;{search}&rdquo;.{' '}
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="text-marine underline-offset-2 hover:underline"
+                >
+                  Clear search
+                </button>
+              </>
+            )}
+          </p>
+        ) : (
+          filtered.map((row) => (
+            <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-medium text-ink" title={row.name}>
+                  {row.name}
+                </p>
+                <p className="truncate text-xs text-slate">{row.phone}</p>
+              </div>
+              <p className="truncate text-sm text-ink" title={row.email ?? undefined}>
+                {row.email ?? '—'}
+              </p>
+              <div className="flex items-center gap-2 border-t border-mist pt-2">
+                <Link
+                  href={`/customers/${row.id}`}
+                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
+                >
+                  View
+                </Link>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
