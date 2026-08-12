@@ -76,7 +76,58 @@ export default function RoleReassignmentTable({
   return (
     <div className="space-y-3">
       {error && <Alert tone="error" inline>{error}</Alert>}
-      <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+      <div className="space-y-3 md:hidden">
+        {sorted.length === 0 ? (
+          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
+            No staff to reassign.
+          </p>
+        ) : (
+          sorted.map((row) => {
+            const isSuperAdmin = row.role === 'super_admin'
+            const canEditThisRow = canEditRow(row)
+            return (
+              <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink" title={row.name}>
+                    {row.name}
+                  </p>
+                  <p className="truncate text-xs text-slate" title={row.email}>
+                    {row.email}
+                  </p>
+                  <p className="text-xs text-slate">Current role: {humanizeRole(row.role)}</p>
+                </div>
+                <div className="border-t border-mist pt-2">
+                  {isSuperAdmin && !canEditThisRow ? (
+                    <span className="italic text-slate">protected — no reassignment control</span>
+                  ) : canAssign ? (
+                    <>
+                      <label className="sr-only" htmlFor={`reassign-card-${row.id}`}>
+                        Reassign role for {row.name}
+                      </label>
+                      <select
+                        id={`reassign-card-${row.id}`}
+                        defaultValue={row.role}
+                        disabled={updatingId === row.id}
+                        onChange={(e) => handleRoleChange(row, e.target.value as RoleId)}
+                        className="min-h-11 w-full rounded-lg border border-mist bg-paper px-2 py-1 text-ink focus:border-marine disabled:opacity-50"
+                      >
+                        {(canEditThisRow ? ROLE_OPTIONS_FOR_SUPER_ADMIN_TARGET : SELECTABLE_ROLE_OPTIONS).map((r) => (
+                          <option key={r} value={r}>
+                            {r === 'super_admin' ? 'super_admin (current — no change)' : humanizeRole(r)}
+                          </option>
+                        ))}
+                      </select>
+                    </>
+                  ) : (
+                    <span className="italic text-slate">no permission to reassign</span>
+                  )}
+                </div>
+              </div>
+            )
+          })
+        )}
+      </div>
+      <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>

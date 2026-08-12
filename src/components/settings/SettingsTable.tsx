@@ -167,7 +167,86 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+      <div className="space-y-3 md:hidden">
+        {settings.length === 0 ? (
+          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
+            No settings configured yet
+          </p>
+        ) : (
+          settings.map((row) => (
+            <div key={row.key} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="min-w-0">
+                <p className="truncate font-mono text-sm font-medium text-ink" title={row.key}>
+                  {row.key}
+                </p>
+                <p className="text-xs text-slate">Updated {row.updatedAt}</p>
+              </div>
+              <div className="text-sm text-ink">
+                {editingKey === row.key ? (
+                  <>
+                    <label htmlFor={`setting-value-card-${row.key}`} className="sr-only">
+                      Value for {row.key}
+                    </label>
+                    <input
+                      id={`setting-value-card-${row.key}`}
+                      className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-sm text-ink focus:border-marine"
+                      value={editValue}
+                      onChange={(e) => setEditValue(e.target.value)}
+                    />
+                  </>
+                ) : (
+                  <span className="break-words">{String(row.value)}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 border-t border-mist pt-2">
+                {editingKey === row.key ? (
+                  <>
+                    <button
+                      type="button"
+                      disabled={busyKey === row.key}
+                      onClick={() => handleSaveEdit(row)}
+                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist disabled:text-slate"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setEditingKey(null)}
+                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
+                    >
+                      Cancel
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingKey(row.key)
+                        setEditValue(String(row.value))
+                        setError(null)
+                      }}
+                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyKey === row.key}
+                      onClick={() => handleDelete(row)}
+                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:text-slate"
+                    >
+                      Delete
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <table className="w-full text-sm">
           <thead>
             <tr className="bg-mist/40">
