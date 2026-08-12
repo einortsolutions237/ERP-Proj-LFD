@@ -2,18 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function isNonNegativeNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
-}
-
-function isPositiveInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 1
-}
+import { isNonEmptyString, isNonNegativeNumber, isPositiveInteger, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 export async function GET() {
   try {
@@ -33,11 +22,11 @@ export async function POST(request: Request) {
     const user = await requireCapability('inventory.catalog.manage')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    if (!isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.category)) {
-      return NextResponse.json({ error: 'category is required' }, { status: 400 })
+    if (!isBoundedString(body.category)) {
+      return NextResponse.json({ error: 'category is required and must be at most 500 characters' }, { status: 400 })
     }
     if (!isNonNegativeNumber(body.price)) {
       return NextResponse.json({ error: 'price must be a non-negative number' }, { status: 400 })
@@ -45,8 +34,8 @@ export async function POST(request: Request) {
     if (!isPositiveInteger(body.durationMinutes)) {
       return NextResponse.json({ error: 'durationMinutes must be an integer of at least 1' }, { status: 400 })
     }
-    if ('description' in body && body.description !== null && typeof body.description !== 'string') {
-      return NextResponse.json({ error: 'description must be a string or null' }, { status: 400 })
+    if ('description' in body && body.description !== null && !isBoundedString(body.description, MAX_TEXT)) {
+      return NextResponse.json({ error: 'description must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     const db = getAdminFirestore()

@@ -4,26 +4,20 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
+import { isBoundedString, isNonZeroInteger, MAX_STRING } from '@/lib/validation'
 
 const MOVEMENT_TYPES = ['restock', 'adjustment', 'waste'] as const
 type MovementType = (typeof MOVEMENT_TYPES)[number]
 
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
 function isMovementType(value: unknown): value is MovementType {
   return MOVEMENT_TYPES.includes(value as MovementType)
-}
-
-function isNonZeroInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value !== 0
 }
 
 function normalizeReason(value: unknown): { ok: true; reason: string | null } | { ok: false } {
   if (value === null || value === undefined) return { ok: true, reason: null }
   if (typeof value !== 'string') return { ok: false }
   const trimmed = value.trim()
+  if (trimmed.length > MAX_STRING) return { ok: false }
   return { ok: true, reason: trimmed.length > 0 ? trimmed : null }
 }
 
@@ -32,11 +26,11 @@ export async function POST(request: Request) {
     const user = await requireCapability('inventory.stock.adjust')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.productId)) {
-      return NextResponse.json({ error: 'productId is required' }, { status: 400 })
+    if (!isBoundedString(body.productId)) {
+      return NextResponse.json({ error: 'productId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.branchId)) {
-      return NextResponse.json({ error: 'branchId is required' }, { status: 400 })
+    if (!isBoundedString(body.branchId)) {
+      return NextResponse.json({ error: 'branchId is required and must be at most 500 characters' }, { status: 400 })
     }
     if (!isMovementType(body.type)) {
       return NextResponse.json({ error: 'type must be one of restock, adjustment, waste' }, { status: 400 })
@@ -52,7 +46,7 @@ export async function POST(request: Request) {
     }
     const reasonResult = normalizeReason(body.reason)
     if (!reasonResult.ok) {
-      return NextResponse.json({ error: 'reason must be a string or null' }, { status: 400 })
+      return NextResponse.json({ error: 'reason must be a string of at most 500 characters, or null' }, { status: 400 })
     }
 
     const productId = body.productId.trim()

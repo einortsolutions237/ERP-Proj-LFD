@@ -2,14 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function isNonNegativeNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
-}
+import { isNonEmptyString, isNonNegativeNumber, isBoundedString } from '@/lib/validation'
 
 // Fields a caller is ever allowed to change via this endpoint. createdAt is
 // immutable/derived server-side and must never be settable from the request
@@ -29,14 +22,14 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const existing = doc.data()!
     const body = await request.json()
 
-    if ('name' in body && !isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name must be a non-empty string' }, { status: 400 })
+    if ('name' in body && !isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('sku' in body && !isNonEmptyString(body.sku)) {
-      return NextResponse.json({ error: 'sku must be a non-empty string' }, { status: 400 })
+    if ('sku' in body && !isBoundedString(body.sku)) {
+      return NextResponse.json({ error: 'sku must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('category' in body && !isNonEmptyString(body.category)) {
-      return NextResponse.json({ error: 'category must be a non-empty string' }, { status: 400 })
+    if ('category' in body && !isBoundedString(body.category)) {
+      return NextResponse.json({ error: 'category must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
     if ('unitCost' in body && !isNonNegativeNumber(body.unitCost)) {
       return NextResponse.json({ error: 'unitCost must be a non-negative number' }, { status: 400 })
@@ -47,8 +40,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if ('reorderThreshold' in body && !isNonNegativeNumber(body.reorderThreshold)) {
       return NextResponse.json({ error: 'reorderThreshold must be a non-negative number' }, { status: 400 })
     }
-    if ('supplierId' in body && body.supplierId !== null && !isNonEmptyString(body.supplierId)) {
-      return NextResponse.json({ error: 'supplierId must be a non-empty string or null' }, { status: 400 })
+    if ('supplierId' in body && body.supplierId !== null && !isBoundedString(body.supplierId)) {
+      return NextResponse.json({ error: 'supplierId must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
     if ('active' in body && typeof body.active !== 'boolean') {
       return NextResponse.json({ error: 'active must be a boolean' }, { status: 400 })

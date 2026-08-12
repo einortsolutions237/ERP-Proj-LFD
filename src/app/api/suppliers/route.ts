@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -22,7 +19,7 @@ function extractContactSource(body: Record<string, unknown>): Record<string, unk
 
 function validateContactField(source: Record<string, unknown>, field: 'phone' | 'email' | 'address'): string | null {
   if (!(field in source) || source[field] === null || source[field] === undefined) return null
-  if (!isNonEmptyString(source[field])) throw new Error(`contact.${field} must be a non-empty string or null`)
+  if (!isBoundedString(source[field])) throw new Error(`contact.${field} must be a non-empty string of at most 500 characters, or null`)
   return (source[field] as string).trim()
 }
 
@@ -44,8 +41,8 @@ export async function POST(request: Request) {
     const user = await requireCapability('inventory.suppliers.manage')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    if (!isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name is required and must be at most 500 characters' }, { status: 400 })
     }
 
     let contact: { phone: string | null; email: string | null; address: string | null }
@@ -60,8 +57,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: (validationErr as Error).message }, { status: 400 })
     }
 
-    if ('notes' in body && body.notes !== null && typeof body.notes !== 'string') {
-      return NextResponse.json({ error: 'notes must be a string or null' }, { status: 400 })
+    if ('notes' in body && body.notes !== null && !isBoundedString(body.notes, MAX_TEXT)) {
+      return NextResponse.json({ error: 'notes must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
     }
     const notes = isNonEmptyString(body.notes) ? body.notes.trim() : null
 

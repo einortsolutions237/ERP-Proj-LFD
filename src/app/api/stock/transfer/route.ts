@@ -5,19 +5,13 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function isPositiveInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value > 0
-}
+import { isBoundedString, isPositiveInteger, MAX_STRING } from '@/lib/validation'
 
 function normalizeReason(value: unknown): { ok: true; reason: string | null } | { ok: false } {
   if (value === null || value === undefined) return { ok: true, reason: null }
   if (typeof value !== 'string') return { ok: false }
   const trimmed = value.trim()
+  if (trimmed.length > MAX_STRING) return { ok: false }
   return { ok: true, reason: trimmed.length > 0 ? trimmed : null }
 }
 
@@ -26,14 +20,14 @@ export async function POST(request: Request) {
     const user = await requireCapability('inventory.stock.transfer')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.productId)) {
-      return NextResponse.json({ error: 'productId is required' }, { status: 400 })
+    if (!isBoundedString(body.productId)) {
+      return NextResponse.json({ error: 'productId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.sourceBranchId)) {
-      return NextResponse.json({ error: 'sourceBranchId is required' }, { status: 400 })
+    if (!isBoundedString(body.sourceBranchId)) {
+      return NextResponse.json({ error: 'sourceBranchId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.destBranchId)) {
-      return NextResponse.json({ error: 'destBranchId is required' }, { status: 400 })
+    if (!isBoundedString(body.destBranchId)) {
+      return NextResponse.json({ error: 'destBranchId is required and must be at most 500 characters' }, { status: 400 })
     }
     if (body.sourceBranchId === body.destBranchId) {
       return NextResponse.json({ error: 'Source and destination branch must differ' }, { status: 400 })
@@ -43,7 +37,7 @@ export async function POST(request: Request) {
     }
     const reasonResult = normalizeReason(body.reason)
     if (!reasonResult.ok) {
-      return NextResponse.json({ error: 'reason must be a string or null' }, { status: 400 })
+      return NextResponse.json({ error: 'reason must be a string of at most 500 characters, or null' }, { status: 400 })
     }
 
     const productId = body.productId.trim()

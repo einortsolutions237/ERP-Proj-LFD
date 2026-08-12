@@ -2,18 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function isNonNegativeNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
-}
-
-function isPositiveInteger(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 1
-}
+import { isNonEmptyString, isNonNegativeNumber, isPositiveInteger, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 // Fields a caller is ever allowed to change via this endpoint. createdAt is
 // immutable/derived server-side and must never be settable from the request
@@ -33,11 +22,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const existing = doc.data()!
     const body = await request.json()
 
-    if ('name' in body && !isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name must be a non-empty string' }, { status: 400 })
+    if ('name' in body && !isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('category' in body && !isNonEmptyString(body.category)) {
-      return NextResponse.json({ error: 'category must be a non-empty string' }, { status: 400 })
+    if ('category' in body && !isBoundedString(body.category)) {
+      return NextResponse.json({ error: 'category must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
     if ('price' in body && !isNonNegativeNumber(body.price)) {
       return NextResponse.json({ error: 'price must be a non-negative number' }, { status: 400 })
@@ -45,8 +34,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if ('durationMinutes' in body && !isPositiveInteger(body.durationMinutes)) {
       return NextResponse.json({ error: 'durationMinutes must be an integer of at least 1' }, { status: 400 })
     }
-    if ('description' in body && body.description !== null && typeof body.description !== 'string') {
-      return NextResponse.json({ error: 'description must be a string or null' }, { status: 400 })
+    if ('description' in body && body.description !== null && !isBoundedString(body.description, MAX_TEXT)) {
+      return NextResponse.json({ error: 'description must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
     }
     if ('active' in body && typeof body.active !== 'boolean') {
       return NextResponse.json({ error: 'active must be a boolean' }, { status: 400 })

@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -13,7 +10,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 function validateContactField(source: Record<string, unknown>, field: 'phone' | 'email' | 'address'): string | null {
   if (source[field] === null) return null
-  if (!isNonEmptyString(source[field])) throw new Error(`contact.${field} must be a non-empty string or null`)
+  if (!isBoundedString(source[field])) throw new Error(`contact.${field} must be a non-empty string of at most 500 characters, or null`)
   return (source[field] as string).trim()
 }
 
@@ -35,11 +32,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const existing = doc.data()!
     const body = await request.json()
 
-    if ('name' in body && !isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name must be a non-empty string' }, { status: 400 })
+    if ('name' in body && !isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('notes' in body && body.notes !== null && typeof body.notes !== 'string') {
-      return NextResponse.json({ error: 'notes must be a string or null' }, { status: 400 })
+    if ('notes' in body && body.notes !== null && !isBoundedString(body.notes, MAX_TEXT)) {
+      return NextResponse.json({ error: 'notes must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     const updates: Record<string, unknown> = { updatedAt: new Date() }

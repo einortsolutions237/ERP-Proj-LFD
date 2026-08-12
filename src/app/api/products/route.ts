@@ -2,14 +2,7 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
-
-function isNonNegativeNumber(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0
-}
+import { isNonEmptyString, isNonNegativeNumber, isBoundedString } from '@/lib/validation'
 
 export async function GET() {
   try {
@@ -29,14 +22,14 @@ export async function POST(request: Request) {
     const user = await requireCapability('inventory.catalog.manage')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.name)) {
-      return NextResponse.json({ error: 'name is required' }, { status: 400 })
+    if (!isBoundedString(body.name)) {
+      return NextResponse.json({ error: 'name is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.sku)) {
-      return NextResponse.json({ error: 'sku is required' }, { status: 400 })
+    if (!isBoundedString(body.sku)) {
+      return NextResponse.json({ error: 'sku is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.category)) {
-      return NextResponse.json({ error: 'category is required' }, { status: 400 })
+    if (!isBoundedString(body.category)) {
+      return NextResponse.json({ error: 'category is required and must be at most 500 characters' }, { status: 400 })
     }
     if (!isNonNegativeNumber(body.unitCost)) {
       return NextResponse.json({ error: 'unitCost must be a non-negative number' }, { status: 400 })
@@ -47,8 +40,8 @@ export async function POST(request: Request) {
     if (!isNonNegativeNumber(body.reorderThreshold)) {
       return NextResponse.json({ error: 'reorderThreshold must be a non-negative number' }, { status: 400 })
     }
-    if ('supplierId' in body && body.supplierId !== null && !isNonEmptyString(body.supplierId)) {
-      return NextResponse.json({ error: 'supplierId must be a non-empty string or null' }, { status: 400 })
+    if ('supplierId' in body && body.supplierId !== null && !isBoundedString(body.supplierId)) {
+      return NextResponse.json({ error: 'supplierId must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
 
     const db = getAdminFirestore()
