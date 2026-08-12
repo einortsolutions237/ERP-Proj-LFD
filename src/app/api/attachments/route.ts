@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
 import { getAdminFirestore, getAdminStorage } from '@/lib/firebase/admin'
-import { hasEffectiveCapability } from '@/lib/auth/permissions'
+import { hasEffectiveCapability, isBranchLocked } from '@/lib/auth/permissions'
 import { getSessionUser, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { ATTACHMENT_CAPABILITIES, isAttachableCollection } from '@/lib/attachments/capabilityMap'
 import { sniffMimeType } from '@/lib/attachments/sniffMimeType'
+import { sanitizeFileName } from '@/lib/attachments/sanitizeFileName'
 
 const ACCEPTED_MIME_TYPES = ['image/jpeg', 'image/png', 'application/pdf']
 const MAX_SIZE_BYTES = 10 * 1024 * 1024
@@ -65,8 +66,25 @@ export async function POST(request: Request) {
     }
     const branchId = (relatedSnap.data()?.branchId as string | undefined) ?? null
 
+    // H-2: a branch-locked user may only attach to their own branch's records.
+    // Mirror the download route's guard (branchId === null means an org-wide
+    // related record, attachable by any holder of the manage capability). Return
+    // the SAME response as a non-existent related doc so a branch-locked user
+    // can't enumerate other branches' documents by the response — the write-side
+    // equivalent of the download route's deliberate 404-not-403 choice.
+    if (isBranchLocked(user.role) && branchId !== null && branchId !== user.branchId) {
+      return NextResponse.json({ error: 'relatedDocId does not reference an existing document' }, { status: 400 })
+    }
+
+    // M-5: never build the storage path from raw client input. The path is
+    // fully server-generated (fixed prefix + attachmentRef.id) — matching
+    // sanitizeFileName's own documented assumption — so a filename containing
+    // path separators can't reshape the bucket. The original name is kept only
+    // as a sanitised display value (control chars / quotes / separators stripped,
+    // capped at 255); fall back to 'file' if nothing legible remains.
+    const safeName = sanitizeFileName(file.name) || 'file'
     const attachmentRef = db.collection('attachments').doc()
-    const storagePath = `attachments/${relatedCollection}/${relatedDocId}/${attachmentRef.id}-${file.name}`
+    const storagePath = `attachments/${relatedCollection}/${relatedDocId}/${attachmentRef.id}`
 
     try {
       const bucket = getAdminStorage().bucket()
@@ -79,7 +97,7 @@ export async function POST(request: Request) {
       relatedCollection,
       relatedDocId,
       storagePath,
-      fileName: file.name,
+      fileName: safeName,
       mimeType: sniffedType,
       sizeBytes: file.size,
       uploadedBy: user.uid,
@@ -93,7 +111,7 @@ export async function POST(request: Request) {
       actorEmail: user.email,
       targetUid: relatedDocId,
       branchId,
-      details: { relatedCollection, fileName: file.name, mimeType: sniffedType, sizeBytes: file.size },
+      details: { relatedCollection, fileName: safeName, mimeType: sniffedType, sizeBytes: file.size },
     })
 
     return NextResponse.json({ id: attachmentRef.id }, { status: 201 })
