@@ -89,6 +89,87 @@ tied to `erp-lfd` specifically, not business logic — hardcoding them would
 mean a redeploy every time a test account changes, the same reasoning that
 already keeps Firebase config out of source as env vars.
 
+**New Firestore collection: `demoSessions/{token}`** — added by the
+Security Amendment below, after the original marker-cookie design (which
+held a raw UID directly) was found to be forgeable. One doc per active
+demo view: `{ actorUid: string, targetUid: string, targetRole: RoleId,
+createdAt: Timestamp }`, keyed by `token` — a cryptographically random
+256-bit hex string (`crypto.randomBytes(32).toString('hex')`, Node's
+CSPRNG, per this project's standing rule against `Math.random()` for any
+security-sensitive value). Admin-SDK read/write only, `if false` rules,
+same pattern as `config`. The `demoActorUid` cookie (renamed
+`DEMO_ACTOR_COOKIE_NAME`/`__demo_actor`, unchanged name, changed meaning)
+now holds this `token`, never a raw UID — see the Security Amendment for
+why. The doc is deleted on every successful or rejected-for-cause `exit`
+call (single-use), so a token cannot be replayed after its demo view ends.
+
+## Security Amendment (added after Task 2's review, before merge)
+
+**The original design in this section (§Routes, `exit`, steps 1-2) had a
+real privilege-escalation hole, caught by the Task 2 whole-branch review,
+not found during brainstorming.** The `demoActorUid` cookie, as originally
+specified, held the real `super_admin`'s raw UID directly, and `exit`'s
+only check was "does this UID's live claims currently say `super_admin`."
+Because `httpOnly` only stops *JavaScript* from reading/writing a cookie —
+it does nothing to stop an attacker from simply *sending* a cookie header
+on a request they construct themselves — and because
+`super_admin` UIDs are visible to several other roles (staff docs,
+audit-log `actorUid`, messaging), this meant: **know any `super_admin`'s
+UID, send one POST to `/api/auth/demo-view/exit` with a forged
+`demoActorUid=<that-uid>` cookie and a junk session cookie (the
+middleware only checks session-cookie *presence*, not validity — see
+`middleware.ts`), and receive back a genuine `super_admin` session.** No
+valid login of any kind was required. Full finding:
+`.superpowers/sdd/2026-08-13-demo-access/task-2-report.md`'s fix-round
+history and the review package at
+`.superpowers/sdd/2026-08-13-demo-access/review-c84b9bc..d5e9f4a.diff`.
+
+**Fix, approved by the user 2026-08-13 (the review's recommended option):**
+replace the raw-UID cookie with the `demoSessions/{token}` server-side
+record described above, plus one additional check `exit` did not
+originally have:
+
+- `exit` resolves `demoSessions/{token}` first. A missing/unknown token →
+  400 (same status as "no cookie," since an unresolvable token is
+  functionally identical to not being in a demo view).
+- **New: `exit` requires the caller's own *current* session
+  (`getSessionUser()`) to be non-null and its `uid` to equal the resolved
+  doc's `targetUid`** — i.e., you must currently be logged in *as the demo
+  account* to end its demo view. This is defense-in-depth on top of the
+  token already being unguessable: even a leaked/logged token alone is
+  insufficient without also holding a live session as that exact target
+  account. Failure → 403, marker cookie cleared, demo session doc left
+  intact (a legitimate caller can still retry).
+- The live-claims re-check on the *actor* (steps 2 in the original design)
+  is unchanged in spirit — it still re-verifies `actorUid`'s current claims
+  say `super_admin` before restoring — but now reads `actorUid` from the
+  resolved `demoSessions` doc instead of trusting the cookie's raw value.
+- **Both rejection paths (actor no longer `super_admin`, actor account
+  deleted) now write a `demo_view_end` audit entry** with
+  `details: { outcome: 'rejected', reason: ... }` — closing a gap where
+  the original design left failed/probing `exit` attempts forensically
+  silent, the same standard `/api/auth/session`'s H-1 fix already holds
+  `login_failed` entries to.
+- The `demoSessions` doc — and therefore the token — is deleted on every
+  outcome that represents genuine cleanup (successful exit; actor no
+  longer `super_admin`; actor account deleted), making a token strictly
+  single-use. It is deliberately *not* deleted on the new
+  session-mismatch rejection, so a legitimate caller experiencing a
+  transient failure can still retry with the same token.
+- `demo_view_end`'s `details` now also carries `targetRole` (available for
+  free once `demoSessions` records it), closing the original design's gap
+  where the audit trail couldn't answer "which role was this `super_admin`
+  viewing as."
+
+**`mintSessionCookieForUid`, the start route's steps 1-5, and the general
+"hardcoded `super_admin` check, `ASSIGNABLE_ROLES.super_admin` as the
+target list" design are all unaffected by this amendment** — the hole was
+specific to how `exit` resolved the acting identity, not to the start
+route's authorization or the custom-token exchange mechanism itself. The
+start route gains exactly one change: after minting the target's session,
+it now also writes the `demoSessions/{token}` doc and sets `token` (not
+`user.uid`) as the `demoActorUid` cookie's value.
+
 **Two new audit actions**, following the existing `login`/`login_failed`
 naming convention: `demo_view_start` (`actorUid` = the real `super_admin`,
 `targetUid` = the demo account, `details: { targetRole }`) and
@@ -127,23 +208,39 @@ naming convention: `demo_view_start` (`actorUid` = the real `super_admin`,
 7. Write the `demo_view_start` audit entry.
 8. Return 200; the client reloads to `/dashboard`.
 
-**`POST /api/auth/demo-view/exit`** — return to the real account.
+**`POST /api/auth/demo-view/exit`** — return to the real account. **This
+section reflects the final design after the Security Amendment above —
+the original per-step design here was superseded before merge, see that
+section for what changed and why.**
 
-1. Read the `demoActorUid` cookie; 400 if absent (not currently demo-viewing).
-2. Re-verify that UID's *current* custom claims still say `super_admin` —
-   defends against restoring elevated access off a stale marker if that
-   account was demoted mid-session (the same defensive-re-check spirit as
-   this app's other privilege-adjacent guards). **If the check fails
+1. Read the `demoActorUid` cookie (now a `demoSessions` token, not a raw
+   UID); 400 if absent.
+2. Resolve `demoSessions/{token}`; 400 if the doc doesn't exist (unknown or
+   already-consumed token — functionally identical to "not currently
+   demo-viewing").
+3. Require the caller's own current session (`getSessionUser()`) to be
+   non-null and its `uid` to equal the resolved doc's `targetUid` — the
+   caller must currently be logged in *as the demo account* to end its own
+   demo view. Failure → 403, clear the `demoActorUid` cookie, leave the
+   `demoSessions` doc intact (retry-able), no audit entry (this is a
+   pre-authorization rejection, not a privilege-adjacent decision about a
+   real actor).
+4. Re-verify the resolved `actorUid`'s *current* custom claims still say
+   `super_admin` — defends against restoring elevated access off a stale
+   record if that account was demoted mid-session. **If this check fails
    (account no longer `super_admin`, or no longer exists): do not mint any
-   session. Clear the `demoActorUid` cookie regardless (it's now
-   meaningless either way), return 403, and let the client redirect to
-   `/login` — the person must re-authenticate through the real login flow
-   rather than being silently handed back a stale privilege level.**
-3. Same mint → exchange → `createSessionCookie` → set-cookie sequence as
-   step 4-5 above, targeting the real `super_admin`'s UID.
-4. Clear the `demoActorUid` cookie.
-5. Write the `demo_view_end` audit entry.
-6. Return 200; the client reloads to `/dashboard`.
+   session. Delete the `demoSessions` doc (genuine cleanup — the actor
+   permanently lost the privilege that would ever let them exit
+   successfully), clear the `demoActorUid` cookie, write a `demo_view_end`
+   audit entry with `details: { outcome: 'rejected', reason: ...,
+   targetRole }`, and return 403.**
+5. Same mint → exchange → `createSessionCookie` → set-cookie sequence as
+   the start route's steps 4-5, targeting the resolved `actorUid`.
+6. Delete the `demoSessions` doc (single-use).
+7. Clear the `demoActorUid` cookie.
+8. Write the `demo_view_end` audit entry with `details: { outcome: 'ok',
+   targetRole }`.
+9. Return 200; the client reloads to `/dashboard`.
 
 ## UI
 
@@ -188,13 +285,27 @@ Integration tests (emulator-backed, matching this project's convention):
   `staff` doc.
 - `targetRole: 'super_admin'` and an unrecognized role string both 400.
 - `exit` correctly restores the original actor's session and clears the
-  marker cookie.
+  marker cookie, deleting the `demoSessions` doc.
 - `exit` with no `demoActorUid` cookie present → 400.
+- `exit` with a real cookie value that doesn't resolve to a `demoSessions`
+  doc → 400.
+- **C-1 regression (added by the Security Amendment): `exit` with a real,
+  valid `demoSessions` token but NO current session at all → 403, mints no
+  session.** This is the exact escalation shape the security review
+  demonstrated — a request with only a forged/leaked marker and no valid
+  login must never succeed.
+- **C-1 regression: `exit` with a real, valid token but a current session
+  belonging to a *different* account (not the demo target) → 403, mints no
+  session.**
 - Both `demo_view_start` and `demo_view_end` audit entries are written
-  with the correct `actorUid`/`targetUid`/`details`.
-- Defensive re-check: if the `demoActorUid` account's role has changed
-  away from `super_admin` between start and exit, `exit` returns 403,
-  mints no session, and still clears the marker cookie.
+  with the correct `actorUid`/`targetUid`/`details`, including on both
+  rejection paths of `exit` (not just the success path).
+- Defensive re-check: if the resolved `actorUid`'s role has changed away
+  from `super_admin` between start and exit, `exit` returns 403, mints no
+  session, deletes the `demoSessions` doc, clears the marker cookie, and
+  writes a rejected `demo_view_end` entry.
+- Same, for the resolved `actorUid` account having been deleted entirely
+  between start and exit.
 
 Live verification: exercise the real nav dropdown and banner against real
 `erp-lfd` data for a representative sample of roles (not all 13
