@@ -203,8 +203,12 @@ naming convention: `demo_view_start` (`actorUid` = the real `super_admin`,
    cookie-setting logic, sharing only `sessionCookieOptions`/
    `SESSION_MAX_AGE_SECONDS` from `src/lib/auth/session`, not the route
    handler itself.
-6. Set a second httpOnly cookie, `demoActorUid` = the real `super_admin`'s
-   UID, same `maxAge`/`secure`/`sameSite` as the session cookie.
+6. **Superseded by the Security Amendment above** — this step originally
+   set the second cookie to the real `super_admin`'s raw UID. The final
+   design instead creates a `demoSessions/{token}` record (`actorUid`,
+   `targetUid`, `targetRole`) and sets the second httpOnly cookie,
+   `demoActorUid`, to that `token` — never a raw UID — same `maxAge`/
+   `secure`/`sameSite` as the session cookie.
 7. Write the `demo_view_start` audit entry.
 8. Return 200; the client reloads to `/dashboard`.
 
