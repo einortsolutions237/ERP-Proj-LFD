@@ -6,6 +6,7 @@ import Sidebar from './Sidebar'
 import type { SessionUser } from '@/lib/auth/server-guard'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import QueueStatusIndicator from '@/components/pos/QueueStatusIndicator'
+import { DemoViewDropdown, DemoViewBanner } from './DemoViewControls'
 
 function HamburgerIcon({ className }: { className?: string }) {
   return (
@@ -32,7 +33,7 @@ function humanizeRole(role: string): string {
     .join(' ')
 }
 
-export default function NavShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
+export default function NavShell({ user, isDemoView, children }: { user: SessionUser; isDemoView: boolean; children: React.ReactNode }) {
   const router = useRouter()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
@@ -67,6 +68,7 @@ export default function NavShell({ user, children }: { user: SessionUser; childr
       )}
 
       <div className="flex flex-1 flex-col min-w-0">
+        {isDemoView && <DemoViewBanner role={user.role} />}
         <header className="flex items-center justify-between gap-2 border-b border-mist bg-surface px-4 md:px-6 py-3.5 sticky top-0 z-30 print:hidden">
           <button
             type="button"
@@ -82,6 +84,7 @@ export default function NavShell({ user, children }: { user: SessionUser; childr
           </span>
           {/* eslint-disable-next-line no-restricted-syntax -- UI display check for which roles see the offline-queue indicator, not Firestore branch-scoping; same non-data-scoping reasoning as the 'cashier' exclusion in eslint.config.mjs */}
           {(user.role === 'cashier' || user.role === 'branch_manager') && <QueueStatusIndicator />}
+          {!isDemoView && user.role === 'super_admin' && <DemoViewDropdown />}
           <NotificationBell />
           <button
             onClick={handleLogout}
