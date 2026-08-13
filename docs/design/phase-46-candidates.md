@@ -54,3 +54,10 @@ here rather than deciding blind. Candidates to revisit in Phase 46 (non-exhausti
   `SupplierTable`, `StockTable`, `StaffTable`, `ServiceTable`, `ProductTable`, `SalesTable`,
   `CustomerTable`, `BranchTable`, `DepartmentTable`, `SettingsTable`.
 Each needs an icon/copy decision and (for the tables) a layout decision before adoption.
+
+### Task 6 — `TwoLineCell` adoption (name + ID two-line cells)
+Task 6 built and exported `TwoLineCell` in `src/components/ui/DataTable.tsx` (primary label + `font-mono`
+sub-label at `text-xs`, the sample's name+ID treatment) but adopted it in **zero** tables — restructuring a
+cell into two lines is a content/presentation change, which is out of Phase 45's "chrome only" scope. Phase 46
+should decide which tables' identity columns (e.g. Customer name+phone, Product name+SKU, Staff name+role)
+adopt the two-line treatment, then wire `TwoLineCell` into them.
