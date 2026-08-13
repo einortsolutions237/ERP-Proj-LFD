@@ -5,6 +5,14 @@ import type { PendingDeliveryRow } from '@/lib/pos/getPendingDeliveries'
 import type { PendingDeliveryStatus } from '@/lib/types/pendingDelivery'
 import Badge, { type BadgeTone } from '@/components/ui/Badge'
 import Alert from '@/components/ui/Alert'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 export interface PendingDeliveriesSectionProps {
   deliveries: PendingDeliveryRow[]
@@ -81,34 +89,31 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
           ))}
         </div>
         <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-mist/40">
-                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Product</th>
-                  <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">Qty owed</th>
-                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+          <DataTable>
+              <DataTableHead>
+                  <DataTableHeadCell>Product</DataTableHeadCell>
+                  <DataTableHeadCell align="right">Qty owed</DataTableHeadCell>
+                  <DataTableHeadCell>Status</DataTableHeadCell>
+                  <DataTableHeadCell align="right">
                     <span className="sr-only">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-mist">
+                  </DataTableHeadCell>
+              </DataTableHead>
+              <DataTableBody>
                 {deliveries.map((d) => (
-                  <tr key={d.id} className="transition-colors duration-200 hover:bg-mist/40">
-                    <td className="max-w-[16rem] truncate px-3 py-2 text-ink" title={d.productName}>
+                  <DataTableRow key={d.id}>
+                    <DataTableCell className="max-w-[16rem] truncate" title={d.productName}>
                       {d.productName}
-                    </td>
-                    <td className="px-3 py-2 text-right font-mono text-ink">{d.quantityOwed}</td>
-                    <td className="px-3 py-2">
+                    </DataTableCell>
+                    <DataTableCell align="right" className="font-mono">{d.quantityOwed}</DataTableCell>
+                    <DataTableCell>
                       <Badge tone={STATUS_TONE[d.status]}>{d.status}</Badge>
                       {d.status === 'fulfilled' && (
                         <span className="ml-2 text-xs text-slate">
                           {d.fulfilledByName ? `by ${d.fulfilledByName}` : ''}{d.fulfilledAt ? ` on ${new Date(d.fulfilledAt).toLocaleString()}` : ''}
                         </span>
                       )}
-                    </td>
-                    <td className="px-3 py-2 text-ink">
+                    </DataTableCell>
+                    <DataTableCell align="right">
                       {d.status === 'pending' && (
                         <button
                           type="button"
@@ -119,12 +124,11 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
                           {fulfillingId === d.id ? 'Marking…' : 'Mark fulfilled'}
                         </button>
                       )}
-                    </td>
-                  </tr>
+                    </DataTableCell>
+                  </DataTableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </DataTableBody>
+          </DataTable>
         </div>
         </>
       )}

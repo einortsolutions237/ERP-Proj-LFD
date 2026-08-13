@@ -1,6 +1,14 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // List page only ever needs these fields for the row — keeping the row type
 // narrow (rather than the full Customer, which carries Timestamps) means
@@ -75,41 +83,38 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Phone</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Email</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>Name</DataTableHeadCell>
+                <DataTableHeadCell>Phone</DataTableHeadCell>
+                <DataTableHeadCell>Email</DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+                </DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {filtered.map((row) => (
-                <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                  <td className="max-w-[14rem] truncate px-3 py-2 text-ink" title={row.name}>
+                <DataTableRow key={row.id}>
+                  <DataTableCell className="max-w-[14rem] truncate" title={row.name}>
                     {row.name}
-                  </td>
-                  <td className="px-3 py-2 text-ink">{row.phone}</td>
-                  <td className="max-w-[12rem] truncate px-3 py-2 text-ink" title={row.email ?? undefined}>
+                  </DataTableCell>
+                  <DataTableCell>{row.phone}</DataTableCell>
+                  <DataTableCell className="max-w-[12rem] truncate" title={row.email ?? undefined}>
                     {row.email ?? '—'}
-                  </td>
-                  <td className="px-3 py-2 text-ink">
+                  </DataTableCell>
+                  <DataTableCell align="right">
                     <Link
                       href={`/customers/${row.id}`}
                       className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
                     >
                       View
                     </Link>
-                  </td>
-                </tr>
+                  </DataTableCell>
+                </DataTableRow>
               ))}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="px-3 py-8 text-center text-sm text-slate">
+                  <DataTableCell colSpan={4} className="px-3 py-8 text-center text-sm text-slate">
                     {customers.length === 0 ? (
                       'No customers yet — add one to get started.'
                     ) : (
@@ -124,12 +129,11 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
                         </button>
                       </>
                     )}
-                  </td>
+                  </DataTableCell>
                 </tr>
               )}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

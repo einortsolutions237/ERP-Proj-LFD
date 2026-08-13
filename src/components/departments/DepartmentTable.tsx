@@ -3,6 +3,14 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Department } from '@/lib/types/department'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -88,31 +96,28 @@ export default function DepartmentTable({ departments }: { departments: Departme
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>Name</DataTableHeadCell>
+                <DataTableHeadCell>Status</DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+                </DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {departments.length === 0 ? (
                 <tr>
-                  <td colSpan={3} className="px-3 py-8 text-center text-sm text-slate">
+                  <DataTableCell colSpan={3} className="px-3 py-8 text-center text-sm text-slate">
                     No departments yet — add one to get started.
-                  </td>
+                  </DataTableCell>
                 </tr>
               ) : (
                 departments.map((row) => (
-                  <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                    <td className="max-w-[14rem] truncate px-3 py-2 text-ink" title={row.name}>
+                  <DataTableRow key={row.id}>
+                    <DataTableCell className="max-w-[14rem] truncate" title={row.name}>
                       {row.name}
-                    </td>
-                    <td className="px-3 py-2 text-ink">
+                    </DataTableCell>
+                    <DataTableCell>
                       {row.active ? (
                         <span className="inline-block rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
                           active
@@ -122,9 +127,9 @@ export default function DepartmentTable({ departments }: { departments: Departme
                           inactive
                         </span>
                       )}
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="flex flex-wrap items-center gap-1">
+                    </DataTableCell>
+                    <DataTableCell align="right">
+                      <div className="flex flex-wrap items-center justify-end gap-1">
                         <Link
                           href={`/departments/${row.id}`}
                           className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
@@ -140,13 +145,12 @@ export default function DepartmentTable({ departments }: { departments: Departme
                           {deletingId === row.id ? 'Deleting…' : 'Delete'}
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </DataTableCell>
+                  </DataTableRow>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

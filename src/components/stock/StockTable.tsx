@@ -5,6 +5,14 @@ import StockAdjustForm from './StockAdjustForm'
 import StockTransferForm from './StockTransferForm'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 export interface StockRow {
   id: string
@@ -158,55 +166,52 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Product</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">SKU</th>
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>Product</DataTableHeadCell>
+                <DataTableHeadCell>SKU</DataTableHeadCell>
                 {showBranch && (
-                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
+                  <DataTableHeadCell>Branch</DataTableHeadCell>
                 )}
-                <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">Quantity</th>
-                <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">Reorder Threshold</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
+                <DataTableHeadCell align="right">Quantity</DataTableHeadCell>
+                <DataTableHeadCell align="right">Reorder Threshold</DataTableHeadCell>
+                <DataTableHeadCell>Status</DataTableHeadCell>
                 {showActions && (
-                  <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                  <DataTableHeadCell align="right">
                     <span className="sr-only">Actions</span>
-                  </th>
+                  </DataTableHeadCell>
                 )}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+            </DataTableHead>
+            <DataTableBody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={columnCount} className="px-3 py-8 text-center text-sm text-slate">
+                  <DataTableCell colSpan={columnCount} className="px-3 py-8 text-center text-sm text-slate">
                     {rows.length === 0 ? 'No stock records yet.' : 'No stock records match your search.'}
-                  </td>
+                  </DataTableCell>
                 </tr>
               ) : (
                 filtered.map((row) => (
                   <Fragment key={row.id}>
-                    <tr className="transition-colors duration-200 hover:bg-mist/40">
-                      <td className="max-w-[14rem] truncate px-3 py-2 text-ink" title={row.productName}>
+                    <DataTableRow>
+                      <DataTableCell className="max-w-[14rem] truncate" title={row.productName}>
                         {row.productName}
-                      </td>
-                      <td className="px-3 py-2 text-ink">{row.sku}</td>
+                      </DataTableCell>
+                      <DataTableCell>{row.sku}</DataTableCell>
                       {showBranch && (
-                        <td className="px-3 py-2 text-ink">{branchNameById.get(row.branchId) ?? '—'}</td>
+                        <DataTableCell>{branchNameById.get(row.branchId) ?? '—'}</DataTableCell>
                       )}
-                      <td className="px-3 py-2 font-mono text-right text-ink">{row.quantity}</td>
-                      <td className="px-3 py-2 font-mono text-right text-ink">{row.reorderThreshold}</td>
-                      <td className="px-3 py-2 text-ink">
+                      <DataTableCell align="right" className="font-mono">{row.quantity}</DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{row.reorderThreshold}</DataTableCell>
+                      <DataTableCell>
                         {row.lowStock ? (
                           <Badge tone="error">Low stock</Badge>
                         ) : (
                           <Badge tone="success">OK</Badge>
                         )}
-                      </td>
+                      </DataTableCell>
                       {showActions && (
-                        <td className="px-3 py-2">
-                          <div className="flex flex-wrap items-center gap-1">
+                        <DataTableCell align="right">
+                          <div className="flex flex-wrap items-center justify-end gap-1">
                             {canAdjust && (
                               <Button
                                 variant="secondary"
@@ -236,9 +241,9 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
                               </Button>
                             )}
                           </div>
-                        </td>
+                        </DataTableCell>
                       )}
-                    </tr>
+                    </DataTableRow>
                     {openForm?.productId === row.productId && openForm.kind === 'adjust' && (
                       <tr className="bg-mist/30">
                         <td colSpan={columnCount} className="px-3 py-3">
@@ -269,9 +274,8 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
                   </Fragment>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

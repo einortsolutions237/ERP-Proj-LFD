@@ -4,6 +4,14 @@ import { useRouter } from 'next/navigation'
 import { ROLES, type RoleId } from '@/lib/auth/permissions'
 import type { StaffRow } from '@/components/staff/StaffTable'
 import Alert from '@/components/ui/Alert'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Same list StaffForm uses — super_admin is structurally absent, never an
 // option a caller can select into. This is the third place this exact
@@ -128,38 +136,35 @@ export default function RoleReassignmentTable({
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>
                   Name
-                </th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell>
                   Email
-                </th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell>
                   Current role
-                </th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell>
                   Reassign
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+                </DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {sorted.map((row) => {
                 const isSuperAdmin = row.role === 'super_admin'
                 const canEditThisRow = canEditRow(row)
                 return (
-                  <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                    <td className="max-w-[12rem] truncate px-3 py-2 text-ink" title={row.name}>
+                  <DataTableRow key={row.id}>
+                    <DataTableCell className="max-w-[12rem] truncate" title={row.name}>
                       {row.name}
-                    </td>
-                    <td className="max-w-[14rem] truncate px-3 py-2 text-ink" title={row.email}>
+                    </DataTableCell>
+                    <DataTableCell className="max-w-[14rem] truncate" title={row.email}>
                       {row.email}
-                    </td>
-                    <td className="px-3 py-2 text-ink">{humanizeRole(row.role)}</td>
-                    <td className="px-3 py-2">
+                    </DataTableCell>
+                    <DataTableCell>{humanizeRole(row.role)}</DataTableCell>
+                    <DataTableCell>
                       {isSuperAdmin && !canEditThisRow ? (
                         <span className="italic text-slate">protected — no reassignment control</span>
                       ) : canAssign ? (
@@ -184,13 +189,12 @@ export default function RoleReassignmentTable({
                       ) : (
                         <span className="italic text-slate">no permission to reassign</span>
                       )}
-                    </td>
-                  </tr>
+                    </DataTableCell>
+                  </DataTableRow>
                 )
               })}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

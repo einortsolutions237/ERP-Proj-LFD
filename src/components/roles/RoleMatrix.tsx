@@ -1,6 +1,14 @@
 import { ROLES, ROLE_CAPABILITIES, type Capability, type RoleId } from '@/lib/auth/permissions'
 import Badge from '@/components/ui/Badge'
 import RoleCapabilityEditor from './RoleCapabilityEditor'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 const CAPABILITIES = Object.keys(ROLE_CAPABILITIES) as Capability[]
 
@@ -15,57 +23,50 @@ export default function RoleMatrix({
     <>
       {/* Desktop grid — unchanged, hidden on mobile */}
       <div className="hidden md:block overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-mist/40">
-              <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+      <DataTable>
+          <DataTableHead>
+              <DataTableHeadCell>
                 Role
-              </th>
+              </DataTableHeadCell>
               {CAPABILITIES.map((cap) => (
-                <th
-                  key={cap}
-                  scope="col"
-                  className="whitespace-nowrap px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate"
-                >
+                <DataTableHeadCell key={cap} className="whitespace-nowrap">
                   {cap}
-                </th>
+                </DataTableHeadCell>
               ))}
               {canEdit && (
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                <DataTableHeadCell>
                   Override
-                </th>
+                </DataTableHeadCell>
               )}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-mist">
+          </DataTableHead>
+          <DataTableBody>
             {ROLES.map((role) => {
               if (role === 'super_admin') {
                 return (
-                  <tr key={role} className="bg-mist/40">
-                    <td className="px-3 py-2 font-medium text-ink">{role}</td>
-                    <td colSpan={CAPABILITIES.length + (canEdit ? 1 : 0)} className="px-3 py-2 italic text-slate">
+                  <tr key={role} className="bg-slate/5">
+                    <DataTableCell className="font-medium">{role}</DataTableCell>
+                    <DataTableCell colSpan={CAPABILITIES.length + (canEdit ? 1 : 0)} className="italic text-slate">
                       (full access, protected)
-                    </td>
+                    </DataTableCell>
                   </tr>
                 )
               }
               const override = overrides[role] ?? null
               const effective = override ?? CAPABILITIES.filter((cap) => ROLE_CAPABILITIES[cap].includes(role))
               return (
-                <tr key={role} className="transition-colors duration-200 hover:bg-mist/40">
-                  <td className="px-3 py-2 font-medium text-ink">
+                <DataTableRow key={role}>
+                  <DataTableCell className="font-medium">
                     {role}
                     {override && (
                       <Badge tone="warning" className="ml-2">
                         overridden
                       </Badge>
                     )}
-                  </td>
+                  </DataTableCell>
                   {CAPABILITIES.map((cap) => {
                     const granted = effective.includes(cap)
                     return (
-                      <td key={cap} className="px-3 py-2 text-center">
+                      <DataTableCell key={cap} className="text-center">
                         {granted ? (
                           <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-success/10 text-success">
                             <span aria-hidden="true">✓</span>
@@ -76,20 +77,19 @@ export default function RoleMatrix({
                             —
                           </span>
                         )}
-                      </td>
+                      </DataTableCell>
                     )
                   })}
                   {canEdit && (
-                    <td className="px-3 py-2">
+                    <DataTableCell>
                       <RoleCapabilityEditor role={role} capabilities={CAPABILITIES} effectiveCapabilities={effective} hasOverride={!!override} />
-                    </td>
+                    </DataTableCell>
                   )}
-                </tr>
+                </DataTableRow>
               )
             })}
-          </tbody>
-        </table>
-      </div>
+          </DataTableBody>
+      </DataTable>
       </div>
 
       {/* Mobile stacked view — one block per role, same tinted-badge idiom */}

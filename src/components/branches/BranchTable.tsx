@@ -4,6 +4,14 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Branch } from '@/lib/types/branch'
 import Alert from '@/components/ui/Alert'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -89,30 +97,28 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-mist/40">
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Address</th>
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Phone</th>
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-mist">
+        <DataTable>
+          <DataTableHead>
+              <DataTableHeadCell>Name</DataTableHeadCell>
+              <DataTableHeadCell>Address</DataTableHeadCell>
+              <DataTableHeadCell>Phone</DataTableHeadCell>
+              <DataTableHeadCell>Status</DataTableHeadCell>
+              <DataTableHeadCell align="right" />
+          </DataTableHead>
+          <DataTableBody>
             {branches.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-3 py-8 text-center text-sm text-slate">
+                <DataTableCell colSpan={5} className="px-3 py-8 text-center text-sm text-slate">
                   No branches yet — add one to get started.
-                </td>
+                </DataTableCell>
               </tr>
             )}
             {branches.map((row) => (
-              <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                <td className="px-3 py-2 text-ink">{row.name}</td>
-                <td className="px-3 py-2 text-ink">{row.address}</td>
-                <td className="px-3 py-2 text-ink">{row.phone ?? '—'}</td>
-                <td className="px-3 py-2 text-ink">
+              <DataTableRow key={row.id}>
+                <DataTableCell>{row.name}</DataTableCell>
+                <DataTableCell>{row.address}</DataTableCell>
+                <DataTableCell>{row.phone ?? '—'}</DataTableCell>
+                <DataTableCell>
                   {row.active ? (
                     <span className="inline-block rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
                       active
@@ -122,8 +128,8 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
                       inactive
                     </span>
                   )}
-                </td>
-                <td className="px-3 py-2 space-x-3">
+                </DataTableCell>
+                <DataTableCell align="right" className="space-x-3">
                   <Link href={`/branches/${row.id}`} className="text-marine underline-offset-2 hover:underline">
                     Edit
                   </Link>
@@ -135,11 +141,11 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
                   >
                     Delete
                   </button>
-                </td>
-              </tr>
+                </DataTableCell>
+              </DataTableRow>
             ))}
-          </tbody>
-        </table>
+          </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

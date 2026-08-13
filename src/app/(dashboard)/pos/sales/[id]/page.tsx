@@ -6,6 +6,14 @@ import { formatCurrency } from '@/lib/format'
 import VoidSaleButton from '@/components/pos/VoidSaleButton'
 import PrintReceiptButton from '@/components/pos/PrintReceiptButton'
 import Badge, { type BadgeTone } from '@/components/ui/Badge'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 import type { PendingDeliveryStatus } from '@/lib/types/pendingDelivery'
 
 const DELIVERY_STATUS_TONE: Record<PendingDeliveryStatus, BadgeTone> = {
@@ -63,36 +71,32 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
         <div className="space-y-3">
           <h2 className="text-lg font-medium text-ink">Line items</h2>
           <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-mist/40">
-                    <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Item</th>
-                    <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Type</th>
-                    <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
+            <DataTable>
+                <DataTableHead>
+                    <DataTableHeadCell>Item</DataTableHeadCell>
+                    <DataTableHeadCell>Type</DataTableHeadCell>
+                    <DataTableHeadCell align="right">
                       Unit Price
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">Qty</th>
-                    <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
+                    </DataTableHeadCell>
+                    <DataTableHeadCell align="right">Qty</DataTableHeadCell>
+                    <DataTableHeadCell align="right">
                       Line Total
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-mist">
+                    </DataTableHeadCell>
+                </DataTableHead>
+                <DataTableBody>
                   {sale.lineItems.map((line, i) => (
-                    <tr key={i} className="transition-colors duration-200 hover:bg-mist/40">
-                      <td className="max-w-[16rem] truncate px-3 py-2 text-ink" title={line.name}>
+                    <DataTableRow key={i}>
+                      <DataTableCell className="max-w-[16rem] truncate" title={line.name}>
                         {line.name}
-                      </td>
-                      <td className="px-3 py-2 text-ink">{line.type}</td>
-                      <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(line.unitPrice)}</td>
-                      <td className="px-3 py-2 text-right font-mono text-ink">{line.quantity}</td>
-                      <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(line.lineTotal)}</td>
-                    </tr>
+                      </DataTableCell>
+                      <DataTableCell>{line.type}</DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{formatCurrency(line.unitPrice)}</DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{line.quantity}</DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{formatCurrency(line.lineTotal)}</DataTableCell>
+                    </DataTableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </DataTableBody>
+            </DataTable>
           </div>
         </div>
 
@@ -118,34 +122,30 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
         <div className="space-y-3">
           <h2 className="text-lg font-medium text-ink">Payments</h2>
           <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-mist/40">
-                    <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+            <DataTable>
+                <DataTableHead>
+                    <DataTableHeadCell>
                       Method
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
+                    </DataTableHeadCell>
+                    <DataTableHeadCell align="right">
                       Amount
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                    </DataTableHeadCell>
+                    <DataTableHeadCell>
                       Reference
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-mist">
+                    </DataTableHeadCell>
+                </DataTableHead>
+                <DataTableBody>
                   {sale.payments.map((p, i) => (
-                    <tr key={i} className="transition-colors duration-200 hover:bg-mist/40">
-                      <td className="px-3 py-2 text-ink">{p.method}</td>
-                      <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(p.amount)}</td>
-                      <td className="max-w-[10rem] truncate px-3 py-2 text-ink" title={p.reference ?? undefined}>
+                    <DataTableRow key={i}>
+                      <DataTableCell>{p.method}</DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{formatCurrency(p.amount)}</DataTableCell>
+                      <DataTableCell className="max-w-[10rem] truncate" title={p.reference ?? undefined}>
                         {p.reference ?? '—'}
-                      </td>
-                    </tr>
+                      </DataTableCell>
+                    </DataTableRow>
                   ))}
-                </tbody>
-              </table>
-            </div>
+                </DataTableBody>
+            </DataTable>
           </div>
         </div>
 
@@ -153,29 +153,26 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
           <div className="space-y-3">
             <h2 className="text-lg font-medium text-ink">Pending deliveries from this sale</h2>
             <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-mist/40">
-                      <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+              <DataTable>
+                  <DataTableHead>
+                      <DataTableHeadCell>
                         Product
-                      </th>
-                      <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
+                      </DataTableHeadCell>
+                      <DataTableHeadCell align="right">
                         Qty owed
-                      </th>
-                      <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                      </DataTableHeadCell>
+                      <DataTableHeadCell>
                         Status
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-mist">
+                      </DataTableHeadCell>
+                  </DataTableHead>
+                  <DataTableBody>
                     {sale.pendingDeliveries.map((d) => (
-                      <tr key={d.id} className="transition-colors duration-200 hover:bg-mist/40">
-                        <td className="max-w-[16rem] truncate px-3 py-2 text-ink" title={d.productName}>
+                      <DataTableRow key={d.id}>
+                        <DataTableCell className="max-w-[16rem] truncate" title={d.productName}>
                           {d.productName}
-                        </td>
-                        <td className="px-3 py-2 text-right font-mono text-ink">{d.quantityOwed}</td>
-                        <td className="px-3 py-2">
+                        </DataTableCell>
+                        <DataTableCell align="right" className="font-mono">{d.quantityOwed}</DataTableCell>
+                        <DataTableCell>
                           <Badge tone={DELIVERY_STATUS_TONE[d.status] ?? 'neutral'}>{d.status}</Badge>
                           {d.status === 'fulfilled' && (
                             <span className="ml-2 text-xs text-slate">
@@ -183,12 +180,11 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                               {d.fulfilledAt ? ` on ${new Date(d.fulfilledAt).toLocaleString()}` : ''}
                             </span>
                           )}
-                        </td>
-                      </tr>
+                        </DataTableCell>
+                      </DataTableRow>
                     ))}
-                  </tbody>
-                </table>
-              </div>
+                  </DataTableBody>
+              </DataTable>
             </div>
           </div>
         )}

@@ -3,6 +3,14 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Staff } from '@/lib/types/staff'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -107,41 +115,38 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Email</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Role</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Department</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>Name</DataTableHeadCell>
+                <DataTableHeadCell>Email</DataTableHeadCell>
+                <DataTableHeadCell>Role</DataTableHeadCell>
+                <DataTableHeadCell>Department</DataTableHeadCell>
+                <DataTableHeadCell>Status</DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+                </DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {staff.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-sm text-slate">
+                  <DataTableCell colSpan={6} className="px-3 py-8 text-center text-sm text-slate">
                     No staff members yet — add one to get started.
-                  </td>
+                  </DataTableCell>
                 </tr>
               ) : (
                 staff.map((row) => (
-                  <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                    <td className="max-w-[12rem] truncate px-3 py-2 text-ink" title={row.name}>
+                  <DataTableRow key={row.id}>
+                    <DataTableCell className="max-w-[12rem] truncate" title={row.name}>
                       {row.name}
-                    </td>
-                    <td className="max-w-[14rem] truncate px-3 py-2 text-ink" title={row.email}>
+                    </DataTableCell>
+                    <DataTableCell className="max-w-[14rem] truncate" title={row.email}>
                       {row.email}
-                    </td>
-                    <td className="px-3 py-2 text-ink">{humanizeRole(row.role)}</td>
-                    <td className="max-w-[10rem] truncate px-3 py-2 text-ink" title={row.department ?? undefined}>
+                    </DataTableCell>
+                    <DataTableCell>{humanizeRole(row.role)}</DataTableCell>
+                    <DataTableCell className="max-w-[10rem] truncate" title={row.department ?? undefined}>
                       {row.department ?? '—'}
-                    </td>
-                    <td className="px-3 py-2 text-ink">
+                    </DataTableCell>
+                    <DataTableCell>
                       {row.employment?.status === 'active' ? (
                         <span className="inline-block rounded-full bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
                           active
@@ -153,9 +158,9 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
                       ) : (
                         row.employment?.status ?? '—'
                       )}
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="flex flex-wrap items-center gap-1">
+                    </DataTableCell>
+                    <DataTableCell align="right">
+                      <div className="flex flex-wrap items-center justify-end gap-1">
                         <Link
                           href={`/staff/${row.id}`}
                           className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
@@ -171,13 +176,12 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
                           {deletingId === row.id ? 'Deleting…' : 'Delete'}
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </DataTableCell>
+                  </DataTableRow>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

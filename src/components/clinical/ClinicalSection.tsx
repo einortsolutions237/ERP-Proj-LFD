@@ -6,6 +6,14 @@ import LabOrderForm from './LabOrderForm'
 import type { TreatmentRow } from '@/lib/clinical/getPatientTreatments'
 import type { SeminarAttendanceRow } from '@/lib/clinical/getSeminarAttendance'
 import Button from '@/components/ui/Button'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 export type { TreatmentRow }
 
@@ -57,24 +65,22 @@ export default function ClinicalSection({
           ) : (
             <div className="space-y-2">
               <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-mist/40">
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Doctor</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Diagnosis</th>
-                      {canOrderLab && <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate" />}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-mist">
+                <DataTable>
+                  <DataTableHead>
+                      <DataTableHeadCell>Date</DataTableHeadCell>
+                      <DataTableHeadCell>Doctor</DataTableHeadCell>
+                      <DataTableHeadCell>Diagnosis</DataTableHeadCell>
+                      {canOrderLab && <DataTableHeadCell align="right" />}
+                  </DataTableHead>
+                  <DataTableBody>
                     {treatments.map((row) => (
-                      <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                        <td className="px-3 py-2 text-ink">{row.date}</td>
-                        <td className="px-3 py-2 text-ink">{row.doctorName}</td>
-                        <td className="px-3 py-2 text-ink">{row.diagnosis}</td>
+                      <DataTableRow key={row.id}>
+                        <DataTableCell>{row.date}</DataTableCell>
+                        <DataTableCell>{row.doctorName}</DataTableCell>
+                        <DataTableCell>{row.diagnosis}</DataTableCell>
                         {canOrderLab && (
-                          <td className="px-3 py-2 text-ink">
-                            <div className="flex items-center gap-2">
+                          <DataTableCell align="right">
+                            <div className="flex items-center justify-end gap-2">
                               <button
                                 type="button"
                                 onClick={() => setOrderingForTreatmentId((prev) => (prev === row.id ? null : row.id))}
@@ -84,12 +90,12 @@ export default function ClinicalSection({
                               </button>
                               {savedTreatmentId === row.id && <SavedNote />}
                             </div>
-                          </td>
+                          </DataTableCell>
                         )}
-                      </tr>
+                      </DataTableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </DataTableBody>
+                </DataTable>
               </div>
               {canOrderLab && orderingForTreatmentId && (
                 <LabOrderForm
@@ -141,24 +147,22 @@ export default function ClinicalSection({
             <p className="text-sm text-slate">No seminar attendance recorded.</p>
           ) : (
             <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-mist/40">
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Seminar</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Method</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-mist">
+              <DataTable>
+                <DataTableHead>
+                    <DataTableHeadCell>Date</DataTableHeadCell>
+                    <DataTableHeadCell>Seminar</DataTableHeadCell>
+                    <DataTableHeadCell>Method</DataTableHeadCell>
+                </DataTableHead>
+                <DataTableBody>
                   {seminarAttendance.map((row) => (
-                    <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                      <td className="px-3 py-2 text-ink">{new Date(row.seminarScheduledAt).toLocaleDateString()}</td>
-                      <td className="px-3 py-2 text-ink">{row.seminarTitle}</td>
-                      <td className="px-3 py-2 text-ink">{row.method}</td>
-                    </tr>
+                    <DataTableRow key={row.id}>
+                      <DataTableCell>{new Date(row.seminarScheduledAt).toLocaleDateString()}</DataTableCell>
+                      <DataTableCell>{row.seminarTitle}</DataTableCell>
+                      <DataTableCell>{row.method}</DataTableCell>
+                    </DataTableRow>
                   ))}
-                </tbody>
-              </table>
+                </DataTableBody>
+              </DataTable>
             </div>
           )}
         </div>

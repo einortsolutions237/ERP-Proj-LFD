@@ -3,6 +3,14 @@ import Link from 'next/link'
 import type { Sale } from '@/lib/types/sale'
 import Badge from '@/components/ui/Badge'
 import { formatCurrency } from '@/lib/format'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -56,69 +64,65 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>
                   Date/Time
-                </th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell>
                   Cashier
-                </th>
-                <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   Items
-                </th>
-                <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   Total
-                </th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell>
                   Payment
-                </th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell>
                   Status
-                </th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+                </DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+                </DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {sales.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-3 py-8 text-center text-sm text-slate">
+                  <DataTableCell colSpan={7} className="px-3 py-8 text-center text-sm text-slate">
                     No sales recorded yet — completed sales will appear here.
-                  </td>
+                  </DataTableCell>
                 </tr>
               ) : (
                 sales.map((row) => (
-                  <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                    <td className="px-3 py-2 text-ink">
+                  <DataTableRow key={row.id}>
+                    <DataTableCell>
                       {row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}
-                    </td>
-                    <td className="max-w-[10rem] truncate px-3 py-2 text-ink" title={row.cashierUid}>
+                    </DataTableCell>
+                    <DataTableCell className="max-w-[10rem] truncate" title={row.cashierUid}>
                       {row.cashierName}
-                    </td>
-                    <td className="px-3 py-2 text-right font-mono text-ink">{row.lineItems.length}</td>
-                    <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(row.total)}</td>
-                    <td className="px-3 py-2 text-ink">{row.payments.map((p) => p.method).join(' + ')}</td>
-                    <td className="px-3 py-2">
+                    </DataTableCell>
+                    <DataTableCell align="right" className="font-mono">{row.lineItems.length}</DataTableCell>
+                    <DataTableCell align="right" className="font-mono">{formatCurrency(row.total)}</DataTableCell>
+                    <DataTableCell>{row.payments.map((p) => p.method).join(' + ')}</DataTableCell>
+                    <DataTableCell>
                       {row.voided && <Badge tone="error">Voided</Badge>}
-                    </td>
-                    <td className="px-3 py-2">
+                    </DataTableCell>
+                    <DataTableCell align="right">
                       <Link
                         href={`/pos/sales/${row.id}`}
                         className="inline-flex min-h-11 items-center text-marine underline underline-offset-2 transition-colors duration-200 hover:text-ink"
                       >
                         View
                       </Link>
-                    </td>
-                  </tr>
+                    </DataTableCell>
+                  </DataTableRow>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

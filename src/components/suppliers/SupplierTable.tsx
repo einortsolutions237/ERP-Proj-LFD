@@ -3,6 +3,14 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Supplier } from '@/lib/types/supplier'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -100,37 +108,34 @@ export default function SupplierTable({ suppliers }: { suppliers: SupplierRow[] 
         )}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Phone</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Email</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>Name</DataTableHeadCell>
+                <DataTableHeadCell>Phone</DataTableHeadCell>
+                <DataTableHeadCell>Email</DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+                </DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-3 py-8 text-center text-sm text-slate">
+                  <DataTableCell colSpan={4} className="px-3 py-8 text-center text-sm text-slate">
                     {suppliers.length === 0 ? 'No suppliers yet — add one to get started.' : 'No suppliers match your search.'}
-                  </td>
+                  </DataTableCell>
                 </tr>
               ) : (
                 filtered.map((row) => (
-                  <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                    <td className="max-w-[14rem] truncate px-3 py-2 text-ink" title={row.name}>
+                  <DataTableRow key={row.id}>
+                    <DataTableCell className="max-w-[14rem] truncate" title={row.name}>
                       {row.name}
-                    </td>
-                    <td className="px-3 py-2 text-ink">{row.contact.phone ?? '—'}</td>
-                    <td className="max-w-[12rem] truncate px-3 py-2 text-ink" title={row.contact.email ?? undefined}>
+                    </DataTableCell>
+                    <DataTableCell>{row.contact.phone ?? '—'}</DataTableCell>
+                    <DataTableCell className="max-w-[12rem] truncate" title={row.contact.email ?? undefined}>
                       {row.contact.email ?? '—'}
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="flex flex-wrap items-center gap-1">
+                    </DataTableCell>
+                    <DataTableCell align="right">
+                      <div className="flex flex-wrap items-center justify-end gap-1">
                         <Link
                           href={`/suppliers/${row.id}`}
                           className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
@@ -146,13 +151,12 @@ export default function SupplierTable({ suppliers }: { suppliers: SupplierRow[] 
                           {deletingId === row.id ? 'Deleting…' : 'Delete'}
                         </button>
                       </div>
-                    </td>
-                  </tr>
+                    </DataTableCell>
+                  </DataTableRow>
                 ))
               )}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

@@ -1,5 +1,13 @@
 'use client'
 import type { AuditLogEntry } from '@/lib/types/audit'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -43,34 +51,30 @@ export default function AuditLogTable({ logs }: { logs: AuditLogRow[] }) {
         ))}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Timestamp</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Action</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Actor Email</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Target UID</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Details</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>Timestamp</DataTableHeadCell>
+                <DataTableHeadCell>Action</DataTableHeadCell>
+                <DataTableHeadCell>Actor Email</DataTableHeadCell>
+                <DataTableHeadCell>Target UID</DataTableHeadCell>
+                <DataTableHeadCell>Branch</DataTableHeadCell>
+                <DataTableHeadCell>Details</DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {logs.map((row) => (
-                <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                  <td className="px-3 py-2 text-ink">{new Date(row.createdAt).toLocaleString()}</td>
-                  <td className="px-3 py-2 text-ink">{row.action}</td>
-                  <td className="px-3 py-2 text-ink">{row.actorEmail ?? '—'}</td>
-                  <td className="px-3 py-2 font-mono text-xs text-ink">{row.targetUid ?? '—'}</td>
-                  <td className="px-3 py-2 text-ink">{row.branchId ?? '—'}</td>
-                  <td className="px-3 py-2 font-mono text-xs text-ink">
+                <DataTableRow key={row.id}>
+                  <DataTableCell>{new Date(row.createdAt).toLocaleString()}</DataTableCell>
+                  <DataTableCell>{row.action}</DataTableCell>
+                  <DataTableCell>{row.actorEmail ?? '—'}</DataTableCell>
+                  <DataTableCell className="font-mono text-xs">{row.targetUid ?? '—'}</DataTableCell>
+                  <DataTableCell>{row.branchId ?? '—'}</DataTableCell>
+                  <DataTableCell className="font-mono text-xs">
                     {row.details ? JSON.stringify(row.details) : '—'}
-                  </td>
-                </tr>
+                  </DataTableCell>
+                </DataTableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </>
   )

@@ -2,6 +2,14 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { AppointmentRow } from '@/lib/clinical/getAppointments'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 export interface AppointmentsTableProps {
   appointments: AppointmentRow[]
@@ -147,40 +155,37 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
         ))}
       </div>
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date/Time</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Customer</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Doctor</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Duration</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-                <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
+        <DataTable>
+            <DataTableHead>
+                <DataTableHeadCell>Date/Time</DataTableHeadCell>
+                <DataTableHeadCell>Customer</DataTableHeadCell>
+                <DataTableHeadCell>Doctor</DataTableHeadCell>
+                <DataTableHeadCell>Duration</DataTableHeadCell>
+                <DataTableHeadCell>Status</DataTableHeadCell>
+                <DataTableHeadCell align="right">
                   <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+                </DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {appointments.map((row) => (
-                <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                  <td className="px-3 py-2 text-ink">{new Date(row.scheduledAt).toLocaleString()}</td>
-                  <td className="max-w-[12rem] truncate px-3 py-2 text-ink" title={row.customerName}>
+                <DataTableRow key={row.id}>
+                  <DataTableCell>{new Date(row.scheduledAt).toLocaleString()}</DataTableCell>
+                  <DataTableCell className="max-w-[12rem] truncate" title={row.customerName}>
                     {row.customerName}
-                  </td>
-                  <td className="max-w-[10rem] truncate px-3 py-2 text-ink" title={row.doctorName}>
+                  </DataTableCell>
+                  <DataTableCell className="max-w-[10rem] truncate" title={row.doctorName}>
                     {row.doctorName}
-                  </td>
-                  <td className="px-3 py-2 text-ink">{row.durationMinutes} min</td>
-                  <td className="px-3 py-2">
+                  </DataTableCell>
+                  <DataTableCell>{row.durationMinutes} min</DataTableCell>
+                  <DataTableCell>
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium text-ink ${STATUS_BG[row.status] ?? 'bg-slate/10'}`}>
                       <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${STATUS_DOT[row.status] ?? 'bg-slate'}`} />
                       {row.status}
                     </span>
-                  </td>
-                  <td className="px-3 py-2 text-ink">
+                  </DataTableCell>
+                  <DataTableCell align="right">
                     {row.status === 'scheduled' && (
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center justify-end gap-2">
                         <button
                           type="button"
                           disabled={submittingId === row.id}
@@ -229,12 +234,11 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                         )}
                       </div>
                     )}
-                  </td>
-                </tr>
+                  </DataTableCell>
+                </DataTableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

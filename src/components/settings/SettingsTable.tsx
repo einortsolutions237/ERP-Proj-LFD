@@ -2,6 +2,14 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Alert from '@/components/ui/Alert'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components, so the page converts updatedAt to an ISO string before handing
@@ -247,20 +255,18 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
       </div>
 
       <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="bg-mist/40">
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Key</th>
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Value</th>
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Updated</th>
-              <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-mist">
+        <DataTable>
+          <DataTableHead>
+              <DataTableHeadCell>Key</DataTableHeadCell>
+              <DataTableHeadCell>Value</DataTableHeadCell>
+              <DataTableHeadCell>Updated</DataTableHeadCell>
+              <DataTableHeadCell align="right" />
+          </DataTableHead>
+          <DataTableBody>
             {settings.map((row) => (
-              <tr key={row.key} className="hover:bg-mist/40 transition-colors duration-200">
-                <td className="px-3 py-2 font-mono text-ink">{row.key}</td>
-                <td className="px-3 py-2 text-ink">
+              <DataTableRow key={row.key}>
+                <DataTableCell className="font-mono">{row.key}</DataTableCell>
+                <DataTableCell>
                   {editingKey === row.key ? (
                     <input
                       className="rounded-lg border border-mist bg-paper px-3 py-2 text-sm text-ink focus:border-marine"
@@ -270,9 +276,9 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
                   ) : (
                     String(row.value)
                   )}
-                </td>
-                <td className="px-3 py-2 text-slate">{row.updatedAt}</td>
-                <td className="px-3 py-2 space-x-3">
+                </DataTableCell>
+                <DataTableCell className="text-slate">{row.updatedAt}</DataTableCell>
+                <DataTableCell align="right" className="space-x-3">
                   {editingKey === row.key ? (
                     <>
                       <button
@@ -314,18 +320,18 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
                       </button>
                     </>
                   )}
-                </td>
-              </tr>
+                </DataTableCell>
+              </DataTableRow>
             ))}
             {settings.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-3 py-4 text-center text-slate">
+                <DataTableCell colSpan={4} className="px-3 py-4 text-center text-slate">
                   No settings configured yet
-                </td>
+                </DataTableCell>
               </tr>
             )}
-          </tbody>
-        </table>
+          </DataTableBody>
+        </DataTable>
       </div>
     </div>
   )

@@ -6,6 +6,14 @@ import LabResultForm from './LabResultForm'
 import AttachScanForm from './AttachScanForm'
 import Button from '@/components/ui/Button'
 import type { LabOrderRow } from '@/lib/clinical/getLabRecords'
+import {
+  DataTable,
+  DataTableHead,
+  DataTableHeadCell,
+  DataTableBody,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/ui/DataTable'
 
 export interface LabSectionProps {
   customerId: string
@@ -93,24 +101,22 @@ export default function LabSection({ customerId, orders, canOrder, canEnterResul
               </div>
               {order.result ? (
                 <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-mist/40">
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Parameter</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Value</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Unit</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Reference range</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Flag</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-mist">
+                  <DataTable>
+                    <DataTableHead>
+                        <DataTableHeadCell>Parameter</DataTableHeadCell>
+                        <DataTableHeadCell>Value</DataTableHeadCell>
+                        <DataTableHeadCell>Unit</DataTableHeadCell>
+                        <DataTableHeadCell>Reference range</DataTableHeadCell>
+                        <DataTableHeadCell>Flag</DataTableHeadCell>
+                    </DataTableHead>
+                    <DataTableBody>
                       {order.result.values.map((v, i) => (
-                        <tr key={i} className="hover:bg-mist/40 transition-colors duration-200">
-                          <td className="px-3 py-2 text-ink">{v.parameter}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{v.value}</td>
-                          <td className="px-3 py-2 text-ink">{v.unit ?? '—'}</td>
-                          <td className="px-3 py-2 text-ink">{v.referenceRange ?? '—'}</td>
-                          <td className="px-3 py-2">
+                        <DataTableRow key={i}>
+                          <DataTableCell>{v.parameter}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">{v.value}</DataTableCell>
+                          <DataTableCell>{v.unit ?? '—'}</DataTableCell>
+                          <DataTableCell>{v.referenceRange ?? '—'}</DataTableCell>
+                          <DataTableCell>
                             {v.flag ? (
                               <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium text-ink ${FLAG_BG[v.flag] ?? 'bg-slate/10'}`}>
                                 <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${FLAG_DOT[v.flag] ?? 'bg-slate'}`} />
@@ -119,11 +125,11 @@ export default function LabSection({ customerId, orders, canOrder, canEnterResul
                             ) : (
                               <span className="text-ink">—</span>
                             )}
-                          </td>
-                        </tr>
+                          </DataTableCell>
+                        </DataTableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </DataTableBody>
+                  </DataTable>
                   {order.result.notes && (
                     <p className="border-t border-mist px-3 py-2 text-xs text-ink">Note: {order.result.notes}</p>
                   )}
