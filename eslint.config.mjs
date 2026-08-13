@@ -29,6 +29,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Standalone Node (CommonJS) utility scripts — not part of the app source,
+    // legitimately use require(); linting them with the app's TS/Next rules is noise.
+    "scripts/**",
   ]),
 ]);
 
