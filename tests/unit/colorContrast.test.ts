@@ -51,11 +51,14 @@ function blend(fg: string, bg: string, alpha: number): string {
   return `#${toHex(mix(fgR, bgR))}${toHex(mix(fgG, bgG))}${toHex(mix(fgB, bgB))}`
 }
 
-const PAPER = '#f8fafc'
-const WHITE = '#ffffff'
+const PAPER = readCssToken('color-paper')
+const WHITE = readCssToken('color-surface')
 const SUCCESS = readCssToken('color-success')
 const WARNING = readCssToken('color-warning')
 const DANGER = readCssToken('color-danger')
+const MARINE = readCssToken('color-marine')
+const BRASS = readCssToken('color-brass')
+const INFO = readCssToken('color-info')
 
 describe('success/warning token contrast (WCAG AA, 4.5:1)', () => {
   it('success text passes against the app paper background', () => {
@@ -79,4 +82,35 @@ describe('danger token contrast (WCAG AA, 4.5:1)', () => {
   it('danger text passes against its own /10 badge background (tightest real case)', () => {
     expect(contrastRatio(DANGER, blend(DANGER, WHITE, 0.1))).toBeGreaterThanOrEqual(4.5)
   })
+})
+
+describe('accent/info token contrast (WCAG AA, 4.5:1)', () => {
+  const accents: Array<[string, string]> = [
+    ['marine', MARINE],
+    ['brass', BRASS],
+    ['info', INFO],
+  ]
+  for (const [name, value] of accents) {
+    it(`${name} text passes against the app paper background`, () => {
+      expect(contrastRatio(value, PAPER)).toBeGreaterThanOrEqual(4.5)
+    })
+    it(`${name} text passes against a white surface`, () => {
+      expect(contrastRatio(value, WHITE)).toBeGreaterThanOrEqual(4.5)
+    })
+    it(`${name} text passes against its own /10 badge background (tightest real case)`, () => {
+      expect(contrastRatio(value, blend(value, WHITE, 0.1))).toBeGreaterThanOrEqual(4.5)
+    })
+  }
+})
+
+describe('-light badge family contrast (WCAG AA, 4.5:1)', () => {
+  // Each tone's -light foreground must pass against its -light tint background.
+  const tones = ['success', 'danger', 'warning', 'info', 'marine', 'brass']
+  for (const tone of tones) {
+    it(`${tone}-light foreground passes against ${tone}-light background`, () => {
+      const bg = readCssToken(`color-${tone}-light`)
+      const fg = readCssToken(`color-${tone}-light-foreground`)
+      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5)
+    })
+  }
 })

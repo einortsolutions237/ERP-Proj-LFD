@@ -1,17 +1,32 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-ink: #0f172a;
-  --color-paper: #f8fafc;
+  --color-ink: #061732;
+  --color-paper: #f9fafb;
   --color-surface: #ffffff;
-  --color-marine: #0f5c66;
-  --color-brass: #c08a28;
-  --color-mist: #e2e8f0;
+  --color-marine: #047857;
+  --color-brass: #7c3aed;
+  --color-mist: #e5e7eb;
   --color-slate: #475569;
   --color-success: #166534;
-  --color-danger: #991b1b;
-  --color-warning: #92400e;
-  --color-info: #2563eb;
+  --color-danger: #c62b2b;
+  --color-warning: #a35207;
+  --color-info: #1d4ed8;
+
+  /* Light badge family: a soft tint background paired with a dark foreground.
+     Every bg + foreground pairing below computes >= 4.5:1 (WCAG AA). */
+  --color-success-light: #dcfce7;
+  --color-success-light-foreground: #166534;
+  --color-danger-light: #fee2e2;
+  --color-danger-light-foreground: #c62b2b;
+  --color-warning-light: #fef3c7;
+  --color-warning-light-foreground: #a35207;
+  --color-info-light: #dbeafe;
+  --color-info-light-foreground: #1d4ed8;
+  --color-marine-light: #d1fae5;
+  --color-marine-light-foreground: #047857;
+  --color-brass-light: #ede9fe;
+  --color-brass-light-foreground: #7c3aed;
 
   /* Conventional Tailwind v4 names other utilities may already reference. */
   --color-background: var(--color-paper);
@@ -21,11 +36,11 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
 
-  --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px 1px rgb(15 23 42 / 0.06);
-  --shadow-card-hover: 0 4px 6px -1px rgb(15 23 42 / 0.08), 0 2px 4px -2px rgb(15 23 42 / 0.06);
-  --shadow-popover: 0 10px 15px -3px rgb(15 23 42 / 0.1), 0 4px 6px -4px rgb(15 23 42 / 0.08);
+  --shadow-card: 0 1px 4px -1px rgb(6 23 50 / 0.05);
+  --shadow-card-hover: 0 4px 12px -2px rgb(6 23 50 / 0.08);
+  --shadow-popover: 0 10px 24px -4px rgb(6 23 50 / 0.12);
 
-  --radius-card: 1rem;
+  --radius-card: 0.75rem;
   --radius-control: 0.5rem;
   --radius-badge: 9999px;
 }
@@ -47,6 +62,15 @@ samp {
 :focus-visible {
   outline: 2px solid var(--color-marine);
   outline-offset: 2px;
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
