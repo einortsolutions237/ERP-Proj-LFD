@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { Search } from 'lucide-react'
 
 // Phase 45, Task 8 — HeaderSearch.
@@ -19,21 +19,27 @@ import { Search } from 'lucide-react'
 // the same listener will focus the input — no other change needed here.
 const ENABLED = false
 
+// Read-once browser hint via useSyncExternalStore with a no-op subscribe: the
+// value never changes at runtime, so there is nothing to subscribe to. The
+// server snapshot is `false` (no `navigator`), the client snapshot reads the
+// real platform — SSR-safe (no hydration mismatch) with zero set-state-in-
+// effect. Same pattern as the charts' read-once browser-hint (Task 0).
+const NOOP_SUBSCRIBE = () => () => {}
+function getIsMacClientSnapshot(): boolean {
+  return /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
+}
+
 export default function HeaderSearch() {
   const inputRef = useRef<HTMLInputElement>(null)
-  // Resolved after mount to avoid an SSR/client hydration mismatch on the
-  // platform-specific shortcut hint (server has no `navigator`).
-  const [isMac, setIsMac] = useState(false)
-
-  useEffect(() => {
-    setIsMac(/Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent))
-  }, [])
+  const isMac = useSyncExternalStore(NOOP_SUBSCRIBE, getIsMacClientSnapshot, () => false)
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
-        e.preventDefault()
-        if (ENABLED) inputRef.current?.focus()
+        if (ENABLED) {
+          e.preventDefault()
+          inputRef.current?.focus()
+        }
       }
     }
     window.addEventListener('keydown', onKeyDown)
