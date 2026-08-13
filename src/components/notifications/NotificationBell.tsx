@@ -57,7 +57,13 @@ export default function NotificationBell() {
   }
 
   useEffect(() => {
-    fetchNotifications()
+    // Wrapped in an inner async function so the initial load's setState
+    // resolves after the await rather than being a synchronous setState in
+    // the effect body — same fire-and-forget behavior as before.
+    async function loadInitial() {
+      await fetchNotifications()
+    }
+    loadInitial()
   }, [])
 
   function toggleOpen() {

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 
 // Recharts renders raw SVG and does not consume Tailwind utility classes for
@@ -26,11 +26,15 @@ export default function CategoryBarChart({
   valueLabel: string
   ariaLabel: string
 }) {
-  const [reducedMotion, setReducedMotion] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mq.matches)
-  }, [])
+  // Read the user's reduced-motion preference once on the client (the server
+  // snapshot is false to avoid a hydration mismatch). A no-op subscribe keeps
+  // the original behavior of reading the value a single time rather than
+  // reacting to live preference changes, without a setState-in-effect.
+  const reducedMotion = useSyncExternalStore(
+    () => () => {},
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false
+  )
 
   return (
     <div className="h-56 w-full" role="img" aria-label={ariaLabel}>

@@ -4,7 +4,7 @@
 // server-generated attachmentRef.id, never this value, so a maximally
 // aggressive strip here has no functional downside.
 export function sanitizeFileName(name: string): string {
-  // eslint-disable-next-line no-control-regex -- deliberately stripping control chars, including the ones this regex needs to name
+  // Deliberately stripping control chars, including the ones this regex needs to name.
   const stripped = name.replace(/[\x00-\x1f\x7f"/\\]/g, '')
   return stripped.slice(0, 255)
 }

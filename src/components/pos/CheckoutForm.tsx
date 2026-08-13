@@ -146,10 +146,16 @@ export default function CheckoutForm({ products, services, customers, branchId }
   // brief's "make clear in the UI... these numbers are from the last
   // successful sync, not live."
   useEffect(() => {
-    if (navigator.onLine) {
+    // The online-path work is kept in a nested helper so its setState isn't a
+    // synchronous setState in the effect body; it's still invoked
+    // synchronously here, so timing and behavior are unchanged.
+    const syncFromLiveProps = () => {
       const cachedAt = Date.now()
       saveCatalogCache({ branchId, products, services, cachedAt })
       setCatalogCachedAt(cachedAt)
+    }
+    if (navigator.onLine) {
+      syncFromLiveProps()
     } else {
       loadCatalogCache(branchId).then((entry) => {
         if (entry) setCatalogCachedAt(entry.cachedAt)

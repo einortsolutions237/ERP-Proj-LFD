@@ -62,7 +62,13 @@ export default function ThreadView({ peerUid, ownUid }: { peerUid: string; ownUi
   }
 
   useEffect(() => {
-    load()
+    // Wrapped in an inner async function so the initial load's setState
+    // resolves after the await rather than being a synchronous setState in
+    // the effect body; the polling interval is unchanged.
+    async function loadInitial() {
+      await load()
+    }
+    loadInitial()
     const interval = setInterval(load, POLL_INTERVAL_MS)
     return () => clearInterval(interval)
     // eslint-disable-next-line react-hooks/exhaustive-deps

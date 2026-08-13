@@ -53,7 +53,7 @@ export default async function DashboardPage({
 
   return (
     <div className="max-w-5xl space-y-6">
-      {error === 'not-authorized' && <Alert tone="error">You don't have permission to view that page.</Alert>}
+      {error === 'not-authorized' && <Alert tone="error">You don&apos;t have permission to view that page.</Alert>}
       <PageHeader
         title="Welcome"
         description={

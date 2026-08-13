@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts'
 import type { BarChartDatum } from './CategoryBarChart'
 
@@ -19,11 +19,14 @@ export default function RankedBarChart({
   valueLabel: string
   ariaLabel: string
 }) {
-  const [reducedMotion, setReducedMotion] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setReducedMotion(mq.matches)
-  }, [])
+  // See CategoryBarChart.tsx — reads reduced-motion once on the client via
+  // useSyncExternalStore (server snapshot false) with a no-op subscribe, to
+  // preserve the original read-once behavior without a setState-in-effect.
+  const reducedMotion = useSyncExternalStore(
+    () => () => {},
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false
+  )
 
   return (
     <div

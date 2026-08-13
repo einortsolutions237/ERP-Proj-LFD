@@ -1,4 +1,4 @@
-import { ROLES, ROLE_CAPABILITIES, hasCapability, type RoleId, type Capability } from './permissions'
+import { ROLES, hasCapability, type RoleId, type Capability } from './permissions'
 
 // Capabilities considered "essential oversight" for Phase 39's guardrail.
 // super_admin is a member of every ROLE_CAPABILITIES array (confirmed by

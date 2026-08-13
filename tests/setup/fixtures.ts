@@ -28,7 +28,6 @@ export async function seedBranch(name: string): Promise<{ id: string }> {
 export async function mintSessionCookie(uid: string): Promise<string> {
   const auth = getAdminAuth()
   const customToken = await auth.createCustomToken(uid)
-  const projectId = process.env.FIREBASE_ADMIN_PROJECT_ID!
   const exchange = await fetchJson(
     `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=fake-key`,
     {

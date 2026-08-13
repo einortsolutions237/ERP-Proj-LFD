@@ -6,7 +6,7 @@ import { sessionCookieOptions, demoActorCookieOptions } from '@/lib/auth/session
 import { getDemoSession, deleteDemoSession, mintSessionCookieForUid } from '@/lib/auth/demoView'
 import { writeAuditLog } from '@/lib/audit/log'
 
-export async function POST(_request: Request) {
+export async function POST() {
   const cookieStore = await cookies()
   const token = cookieStore.get(demoActorCookieOptions().name)?.value
   if (!token) {

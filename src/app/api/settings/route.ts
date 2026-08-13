@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError, type SessionUser } from '@/lib/auth/server-guard'
-import { isBoundedString, MAX_STRING } from '@/lib/validation'
+import { isBoundedString } from '@/lib/validation'
 
 // Doc ID IS the key, so this also guards against path-injection-style
 // weirdness in Firestore doc IDs (e.g. keys containing '/').

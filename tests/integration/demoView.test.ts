@@ -17,10 +17,6 @@ function jsonRequest(body: unknown): Request {
   })
 }
 
-function emptyRequest(): Request {
-  return new Request('http://localhost', { method: 'POST' })
-}
-
 // There can be two Set-Cookie headers on one response (session cookie +
 // demoActorUid marker) — res.headers.get('set-cookie') only returns one,
 // so this reads the full multi-value list, with a fallback split for a
@@ -124,17 +120,17 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
   })
 
   it('exit with no demoActorUid cookie returns 400', async () => {
-    const res = await postDemoViewExit(emptyRequest())
+    const res = await postDemoViewExit()
     expect(res.status).toBe(400)
   })
 
   it('exit with an unresolvable token returns 400', async () => {
-    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: 'not-a-real-token' }, () => postDemoViewExit(emptyRequest()))
+    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: 'not-a-real-token' }, () => postDemoViewExit())
     expect(res.status).toBe(400)
   })
 
   it('exit with a malformed (non-token-shaped) cookie value returns 400, not a 500', async () => {
-    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: 'not/a/valid/token' }, () => postDemoViewExit(emptyRequest()))
+    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: 'not/a/valid/token' }, () => postDemoViewExit())
     expect(res.status).toBe(400)
   })
 
@@ -142,7 +138,7 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
     const startRes = await withSession(superAdminCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'cashier' })))
     const demoToken = getSetCookieValue(startRes, DEMO_ACTOR_COOKIE_NAME)!
 
-    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: demoToken }, () => postDemoViewExit(emptyRequest()))
+    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: demoToken }, () => postDemoViewExit())
     expect(res.status).toBe(403)
     expect(getSetCookieValue(res, SESSION_COOKIE_NAME)).toBeUndefined()
   })
@@ -153,7 +149,7 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
 
     const other = await seedStaff({ role: 'branch_manager', branchId: branchA, email: 'other-demoview@test.local' })
 
-    const res = await withCookies({ [SESSION_COOKIE_NAME]: other.sessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken }, () => postDemoViewExit(emptyRequest()))
+    const res = await withCookies({ [SESSION_COOKIE_NAME]: other.sessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken }, () => postDemoViewExit())
     expect(res.status).toBe(403)
   })
 
@@ -164,7 +160,7 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
 
     const res = await withCookies(
       { [SESSION_COOKIE_NAME]: targetSessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken },
-      () => postDemoViewExit(emptyRequest())
+      () => postDemoViewExit()
     )
     expect(res.status).toBe(200)
 
@@ -196,7 +192,7 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
 
     const res = await withCookies(
       { [SESSION_COOKIE_NAME]: targetSessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken },
-      () => postDemoViewExit(emptyRequest())
+      () => postDemoViewExit()
     )
     expect(res.status).toBe(403)
     expect(hasMaxAgeZero(res, DEMO_ACTOR_COOKIE_NAME)).toBe(true)
@@ -221,7 +217,7 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
 
     const res = await withCookies(
       { [SESSION_COOKIE_NAME]: targetSessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken },
-      () => postDemoViewExit(emptyRequest())
+      () => postDemoViewExit()
     )
     expect(res.status).toBe(403)
     expect(hasMaxAgeZero(res, DEMO_ACTOR_COOKIE_NAME)).toBe(true)
