@@ -1,18 +1,19 @@
 import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError, type SessionUser } from '@/lib/auth/server-guard'
+import { isBoundedString, MAX_STRING } from '@/lib/validation'
 
 // Doc ID IS the key, so this also guards against path-injection-style
 // weirdness in Firestore doc IDs (e.g. keys containing '/').
 const KEY_PATTERN = /^[a-z0-9_.]+$/
 
 function isValidKey(value: unknown): value is string {
-  return typeof value === 'string' && KEY_PATTERN.test(value)
+  return isBoundedString(value) && KEY_PATTERN.test(value)
 }
 
 function isValidValue(value: unknown): value is string | number | boolean {
   return (
-    (typeof value === 'string' && value.trim().length > 0) ||
+    isBoundedString(value) ||
     (typeof value === 'number' && Number.isFinite(value)) ||
     typeof value === 'boolean'
   )
@@ -35,10 +36,10 @@ async function upsert(user: SessionUser, request: Request) {
   const body = await request.json()
 
   if (!isValidKey(body.key)) {
-    return NextResponse.json({ error: 'key must match /^[a-z0-9_.]+$/' }, { status: 400 })
+    return NextResponse.json({ error: 'key must match /^[a-z0-9_.]+$/ and be at most 500 characters' }, { status: 400 })
   }
   if (!isValidValue(body.value)) {
-    return NextResponse.json({ error: 'value must be a non-empty string, a finite number, or a boolean' }, { status: 400 })
+    return NextResponse.json({ error: 'value must be a non-empty string of at most 500 characters, a finite number, or a boolean' }, { status: 400 })
   }
 
   // Doc ID = key: the collection is a key-value store, so create and edit are

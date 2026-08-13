@@ -217,3 +217,31 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 **Proposed enhancement:** add a Firestore TTL policy on a `saleIdempotency` `expiresAt` field, set comfortably beyond the longest realistic offline-queue replay window, if collection size ever warrants. Natural to batch with any other retention/TTL work (e.g. the `rateLimits` TTL noted for M-9 in Phase 44.1's scope).
 
 **Constraints for the fix (per project decision):** the TTL horizon must exceed the maximum time an offline device could hold an un-synced keyed sale, or it reintroduces the exact duplicate-sale risk M-1 closed.
+
+## TD-15: Hardcoded cap-literal numbers in validation error messages can desync from `MAX_STRING`/`MAX_TEXT`
+
+**Deferred to:** Not scheduled — flagged during Phase 44.1's (Input Validation Hardening) final whole-branch review, 2026-08-13.
+
+**Found during:** Phase 44.1, Task 8 final review (Opus).
+
+**Current state:** error messages across ~33 migrated route files spell out the cap as a literal string, e.g. `'name must be at most 500 characters'` — the "500"/"5000" text is not interpolated from `MAX_STRING`/`MAX_TEXT` (`src/lib/validation/index.ts`). If either constant is ever changed, the error text describing it would silently go stale, though the actual enforced cap (the real control) would still be correct — only the message text would be wrong.
+
+**Why not fixed now:** ~101 occurrences across 33 files; interpolating them would reopen every file this phase already reviewed (including the Opus-tier `sales/route.ts`) purely to change message text, with zero runtime-behavior change — a large re-review surface for a cosmetic benefit. The desync risk is already partly mitigated: `tests/unit/validation.test.ts` asserts `MAX_STRING === 500` and `MAX_TEXT === 5000` literally, so any future change to either constant fails a test before it ships.
+
+**Proposed enhancement:** when this is ever prioritized, either (a) interpolate the cap into every message (`` `at most ${MAX_STRING} characters` ``) in one mechanical sweep, or (b) add a single sweep-grep step to whatever future change modifies either constant: `grep -rn "at most 500 characters\|at most 5000 characters" src/`.
+
+**Constraints for the fix (per project decision):** if the constants are ever changed without doing the sweep, that's the actual trigger condition to revisit this entry — not a scheduled date.
+
+## TD-16: `PATCH /api/staff/[staffId]`'s editable-field passthrough has no length cap
+
+**Deferred to:** Not scheduled — flagged during Phase 44.1's final whole-branch review, 2026-08-13.
+
+**Found during:** Phase 44.1, Task 8 final review (Opus).
+
+**Current state:** `src/app/api/staff/[staffId]/route.ts`'s `EDITABLE_FIELDS` loop (around line 69) copies `name`, `department`, `contact`, `emergencyContact`, `employment`, and `qualifications` from the request body into Firestore with no type check and no length cap at all — inconsistent with its sibling `POST /api/staff`, which this phase capped. Access is privileged (`admin.staff.edit`), so this is lower-urgency than an unauthenticated surface, but it's the largest uncapped surface remaining after Phase 44.1.
+
+**Why not fixed now:** capping a passthrough loop over several differently-shaped fields (some nested objects, not flat strings) requires actually designing which sub-fields get which cap — a design decision, not a mechanical application of this phase's Migration Pattern, and therefore correctly out of Phase 44.1's own scope.
+
+**Proposed enhancement:** a future phase should give this route the same per-field cap treatment the rest of Phase 44.1 gave every other route, deciding a cap tier for each nested field (name/department → `MAX_STRING`; qualifications, if free text, → `MAX_TEXT`; etc.).
+
+**Constraints for the fix (per project decision):** should go through the same review rigor as any other staff-route change, given `PATCH /api/staff/[staffId]` is also where Phase 38.6/39/43's super_admin-protection and role-assignment guards live — a change here needs to be scoped narrowly to the validation gates, not touch those guards.
