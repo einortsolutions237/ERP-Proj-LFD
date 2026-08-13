@@ -3,6 +3,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { buildPnLReport, ReportValidationError, PnLValidationError } from '@/lib/reports/pnl'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { isBranchLocked } from '@/lib/auth/permissions'
+import { formatCurrency } from '@/lib/format'
 import Alert from '@/components/ui/Alert'
 import PageHeader from '@/components/ui/PageHeader'
 import Button from '@/components/ui/Button'
@@ -116,16 +117,16 @@ export default async function PnLReportPage({
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Revenue</div>
-              <div className="font-mono text-lg font-semibold text-ink">{report.revenueTotal.toFixed(2)}</div>
+              <div className="font-mono text-lg font-semibold text-ink">{formatCurrency(report.revenueTotal)}</div>
             </Card>
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Expenses</div>
-              <div className="font-mono text-lg font-semibold text-ink">{report.expenseTotal.toFixed(2)}</div>
+              <div className="font-mono text-lg font-semibold text-ink">{formatCurrency(report.expenseTotal)}</div>
             </Card>
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Net income (pre-tax)</div>
               <div className={`font-mono text-lg font-semibold ${report.netIncome < 0 ? 'text-danger' : 'text-ink'}`}>
-                {report.netIncome.toFixed(2)}
+                {formatCurrency(report.netIncome)}
               </div>
             </Card>
           </div>
@@ -156,7 +157,7 @@ export default async function PnLReportPage({
                   {report.expensesByCategory.map((row) => (
                     <div key={row.category} className="flex items-center justify-between gap-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
                       <span className="text-sm text-ink">{row.category}</span>
-                      <span className="font-mono text-sm text-ink">{row.amount.toFixed(2)}</span>
+                      <span className="font-mono text-sm text-ink">{formatCurrency(row.amount)}</span>
                     </div>
                   ))}
                 </div>
@@ -172,7 +173,7 @@ export default async function PnLReportPage({
                       {report.expensesByCategory.map((row) => (
                         <tr key={row.category} className="hover:bg-mist/40 transition-colors duration-200">
                           <td className="px-3 py-2 text-ink">{row.category}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{row.amount.toFixed(2)}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.amount)}</td>
                         </tr>
                       ))}
                     </tbody>

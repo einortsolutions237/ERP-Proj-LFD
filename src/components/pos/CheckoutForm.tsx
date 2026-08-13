@@ -11,6 +11,7 @@ import { useToast } from '@/components/ui/ToastProvider'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
 import Alert from '@/components/ui/Alert'
+import { formatCurrency } from '@/lib/format'
 
 type CartLineType = 'product' | 'service'
 type PaymentMethod = 'cash' | 'mtn_momo' | 'orange_money'
@@ -189,7 +190,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
   // an overpayment.
   const balanceIsOverpaid = balanceDue < -BALANCE_EPSILON
   const balanceLabel = balanceIsOverpaid ? 'Change due' : 'Balance due'
-  const balanceDisplay = Math.abs(balanceDue).toFixed(2)
+  const balanceDisplay = formatCurrency(Math.abs(balanceDue))
   const balanceToneClass =
     balanceDue > BALANCE_EPSILON ? 'text-danger' : 'text-success'
 
@@ -440,7 +441,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                   )}
                 </span>
                 <span className="shrink-0 font-mono text-sm text-slate text-right">
-                  {product.price.toFixed(2)} · qty {product.quantity}
+                  {formatCurrency(product.price)} · qty {product.quantity}
                 </span>
               </button>
             )
@@ -455,7 +456,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
               <span className="truncate text-ink" title={service.name}>
                 {service.name}
               </span>
-              <span className="shrink-0 font-mono text-sm text-slate text-right">{service.price.toFixed(2)}</span>
+              <span className="shrink-0 font-mono text-sm text-slate text-right">{formatCurrency(service.price)}</span>
             </button>
           ))}
           {filteredProducts.length === 0 && filteredServices.length === 0 && (
@@ -591,7 +592,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                         </span>
                       )}
                     </p>
-                    <p className="font-mono text-xs text-slate">{line.unitPrice.toFixed(2)} each</p>
+                    <p className="font-mono text-xs text-slate">{formatCurrency(line.unitPrice)} each</p>
                   </div>
                   <div className="flex items-center justify-between gap-2 sm:shrink-0">
                     {line.type === 'product' ? (
@@ -625,7 +626,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                     ) : (
                       <span className="shrink-0 font-mono text-sm text-slate">qty 1</span>
                     )}
-                    <p className="w-20 shrink-0 text-right font-mono text-sm text-ink">{(line.unitPrice * line.quantity).toFixed(2)}</p>
+                    <p className="w-20 shrink-0 text-right font-mono text-sm text-ink">{formatCurrency(line.unitPrice * line.quantity)}</p>
                     <Button variant="danger" icon onClick={() => removeLine(index)} aria-label={`Remove ${line.name} from cart`}>
                       ×
                     </Button>
@@ -654,15 +655,15 @@ export default function CheckoutForm({ products, services, customers, branchId }
         <div className="space-y-1 rounded-2xl border border-mist bg-mist/40 p-3 text-sm text-ink shadow-[var(--shadow-card)]">
           <div className="flex justify-between">
             <span>Subtotal</span>
-            <span className="font-mono text-right">{subtotal.toFixed(2)} FCFA</span>
+            <span className="font-mono text-right">{formatCurrency(subtotal)}</span>
           </div>
           <div className="flex justify-between">
             <span>Discount</span>
-            <span className="font-mono text-right">-{discount.toFixed(2)} FCFA</span>
+            <span className="font-mono text-right">-{formatCurrency(discount)}</span>
           </div>
           <div className="flex justify-between border-t border-mist pt-1 font-semibold">
             <span>Total</span>
-            <span className="font-mono text-right">{total.toFixed(2)} FCFA</span>
+            <span className="font-mono text-right">{formatCurrency(total)}</span>
           </div>
         </div>
 
@@ -721,7 +722,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
           </div>
           <div className="flex justify-between text-sm text-ink">
             <span>{balanceLabel}</span>
-            <span className={`font-mono text-right font-medium ${balanceToneClass}`}>{balanceDisplay} FCFA</span>
+            <span className={`font-mono text-right font-medium ${balanceToneClass}`}>{balanceDisplay}</span>
           </div>
         </div>
 

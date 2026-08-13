@@ -2,6 +2,7 @@ import { notFound, redirect } from 'next/navigation'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { hasEffectiveCapability } from '@/lib/auth/permissions'
 import { getSaleDetail } from '@/lib/pos/getSaleDetail'
+import { formatCurrency } from '@/lib/format'
 import VoidSaleButton from '@/components/pos/VoidSaleButton'
 import PrintReceiptButton from '@/components/pos/PrintReceiptButton'
 import Badge, { type BadgeTone } from '@/components/ui/Badge'
@@ -69,11 +70,11 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                     <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Item</th>
                     <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Type</th>
                     <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
-                      Unit Price (FCFA)
+                      Unit Price
                     </th>
                     <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">Qty</th>
                     <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
-                      Line Total (FCFA)
+                      Line Total
                     </th>
                   </tr>
                 </thead>
@@ -84,9 +85,9 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                         {line.name}
                       </td>
                       <td className="px-3 py-2 text-ink">{line.type}</td>
-                      <td className="px-3 py-2 text-right font-mono text-ink">{line.unitPrice.toFixed(2)}</td>
+                      <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(line.unitPrice)}</td>
                       <td className="px-3 py-2 text-right font-mono text-ink">{line.quantity}</td>
-                      <td className="px-3 py-2 text-right font-mono text-ink">{line.lineTotal.toFixed(2)}</td>
+                      <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(line.lineTotal)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -98,19 +99,19 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
         <div className="max-w-xs space-y-1 rounded-2xl border border-mist bg-surface p-4 text-sm shadow-[var(--shadow-card)]">
           <div className="flex justify-between">
             <span className="text-slate">Subtotal</span>
-            <span className="font-mono text-ink">{sale.subtotal.toFixed(2)} FCFA</span>
+            <span className="font-mono text-ink">{formatCurrency(sale.subtotal)}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-slate">Discount</span>
-            <span className="font-mono text-ink">{sale.discountAmount.toFixed(2)} FCFA</span>
+            <span className="font-mono text-ink">{formatCurrency(sale.discountAmount)}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-slate">Tax</span>
-            <span className="font-mono text-ink">{sale.taxAmount.toFixed(2)} FCFA</span>
+            <span className="font-mono text-ink">{formatCurrency(sale.taxAmount)}</span>
           </div>
           <div className="flex justify-between border-t border-mist pt-1 font-semibold">
             <span className="text-ink">Total</span>
-            <span className="font-mono text-ink">{sale.total.toFixed(2)} FCFA</span>
+            <span className="font-mono text-ink">{formatCurrency(sale.total)}</span>
           </div>
         </div>
 
@@ -125,7 +126,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                       Method
                     </th>
                     <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
-                      Amount (FCFA)
+                      Amount
                     </th>
                     <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
                       Reference
@@ -136,7 +137,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                   {sale.payments.map((p, i) => (
                     <tr key={i} className="transition-colors duration-200 hover:bg-mist/40">
                       <td className="px-3 py-2 text-ink">{p.method}</td>
-                      <td className="px-3 py-2 text-right font-mono text-ink">{p.amount.toFixed(2)}</td>
+                      <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(p.amount)}</td>
                       <td className="max-w-[10rem] truncate px-3 py-2 text-ink" title={p.reference ?? undefined}>
                         {p.reference ?? '—'}
                       </td>
@@ -210,26 +211,26 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                 <span className="min-w-0 truncate">
                   {line.name} × {line.quantity}
                 </span>
-                <span className="shrink-0 font-mono">{line.lineTotal.toFixed(2)}</span>
+                <span className="shrink-0 font-mono">{formatCurrency(line.lineTotal)}</span>
               </div>
             ))}
           </div>
           <div className="space-y-1 border-t border-black/40 pt-2">
             <div className="flex justify-between">
               <span>Subtotal</span>
-              <span className="font-mono">{sale.subtotal.toFixed(2)} FCFA</span>
+              <span className="font-mono">{formatCurrency(sale.subtotal)}</span>
             </div>
             <div className="flex justify-between">
               <span>Discount</span>
-              <span className="font-mono">{sale.discountAmount.toFixed(2)} FCFA</span>
+              <span className="font-mono">{formatCurrency(sale.discountAmount)}</span>
             </div>
             <div className="flex justify-between">
               <span>Tax</span>
-              <span className="font-mono">{sale.taxAmount.toFixed(2)} FCFA</span>
+              <span className="font-mono">{formatCurrency(sale.taxAmount)}</span>
             </div>
             <div className="flex justify-between font-semibold">
               <span>Total</span>
-              <span className="font-mono">{sale.total.toFixed(2)} FCFA</span>
+              <span className="font-mono">{formatCurrency(sale.total)}</span>
             </div>
           </div>
           <div className="space-y-1 border-t border-black/40 pt-2">
@@ -239,7 +240,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
                   {p.method}
                   {p.reference ? ` (${p.reference})` : ''}
                 </span>
-                <span className="shrink-0 font-mono">{p.amount.toFixed(2)}</span>
+                <span className="shrink-0 font-mono">{formatCurrency(p.amount)}</span>
               </div>
             ))}
           </div>

@@ -5,6 +5,7 @@ import { runSync, resolveNeedsAttention } from '@/lib/pos/syncQueue'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import Alert from '@/components/ui/Alert'
+import { formatCurrency } from '@/lib/format'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 const POLL_INTERVAL_MS = 3000
@@ -127,7 +128,7 @@ export default function QueueStatusIndicator() {
           {queue.map((item) => (
             <div key={item.idempotencyKey} className="space-y-1 border-b border-mist py-2 text-sm last:border-0">
               <div className="flex justify-between">
-                <span className="text-ink">{item.receiptSnapshot.total.toFixed(2)} FCFA</span>
+                <span className="text-ink">{formatCurrency(item.receiptSnapshot.total)}</span>
                 <span className="text-slate">{item.status}</span>
               </div>
               {item.status === 'needs_attention' && (

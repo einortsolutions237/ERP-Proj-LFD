@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { requireAnyCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability, isBranchLocked } from '@/lib/auth/permissions'
+import { formatCurrency } from '@/lib/format'
 import DeleteCustomerButton from '@/components/customers/DeleteCustomerButton'
 import { getPatientTreatments } from '@/lib/clinical/getPatientTreatments'
 import { getAppointments } from '@/lib/clinical/getAppointments'
@@ -184,7 +185,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
                   <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
                     <td className="px-3 py-2 text-ink">{row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}</td>
                     <td className="px-3 py-2 font-mono text-right text-ink">{row.itemCount}</td>
-                    <td className="px-3 py-2 font-mono text-right text-ink">{row.total.toFixed(2)}</td>
+                    <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.total)}</td>
                     <td className="px-3 py-2 text-ink">{row.payments}</td>
                     <td className="px-3 py-2 text-ink">
                       <Link

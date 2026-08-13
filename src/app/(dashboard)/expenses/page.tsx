@@ -4,6 +4,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { queryExpenses } from '@/lib/expenses/store'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability } from '@/lib/auth/permissions'
+import { formatCurrency } from '@/lib/format'
 import { toCsv } from '@/lib/csv'
 import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import PageHeader from '@/components/ui/PageHeader'
@@ -74,7 +75,7 @@ export default async function ExpensesPage() {
                       {expense.date.toDate().toISOString().slice(0, 10)} · {expense.category}
                     </p>
                   </div>
-                  <p className="shrink-0 font-mono text-sm text-ink">{expense.amount.toFixed(2)}</p>
+                  <p className="shrink-0 font-mono text-sm text-ink">{formatCurrency(expense.amount)}</p>
                 </div>
                 <p className="text-xs text-slate">
                   {branchNameById.get(expense.branchId) ?? expense.branchId} · {emailByUid.get(expense.recordedBy) ?? expense.recordedBy}
@@ -119,7 +120,7 @@ export default async function ExpensesPage() {
                   <td className="px-3 py-2 text-ink">{expense.description}</td>
                   <td className="px-3 py-2 text-ink">{branchNameById.get(expense.branchId) ?? expense.branchId}</td>
                   <td className="px-3 py-2 text-ink">{emailByUid.get(expense.recordedBy) ?? expense.recordedBy}</td>
-                  <td className="px-3 py-2 font-mono text-right text-ink">{expense.amount.toFixed(2)}</td>
+                  <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(expense.amount)}</td>
                   <td className="px-3 py-2">
                     {expense.attachments.length > 0 ? (
                       <ul className="space-y-0.5">

@@ -4,6 +4,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { queryPayrollRecords } from '@/lib/payroll/store'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability } from '@/lib/auth/permissions'
+import { formatCurrency } from '@/lib/format'
 import PageHeader from '@/components/ui/PageHeader'
 
 export default async function PayrollPage() {
@@ -56,7 +57,7 @@ export default async function PayrollPage() {
                     {record.payPeriodStart.toDate().toISOString().slice(0, 10)} – {record.payPeriodEnd.toDate().toISOString().slice(0, 10)}
                   </p>
                 </div>
-                <p className="shrink-0 font-mono text-sm text-ink">{record.grossAmount.toFixed(2)}</p>
+                <p className="shrink-0 font-mono text-sm text-ink">{formatCurrency(record.grossAmount)}</p>
               </div>
               <p className="text-xs text-slate">
                 {branchNameById.get(record.branchId) ?? record.branchId} · {staffNameByUid.get(record.recordedBy) ?? record.recordedBy}
@@ -87,7 +88,7 @@ export default async function PayrollPage() {
                   <td className="px-3 py-2 text-ink">{branchNameById.get(record.branchId) ?? record.branchId}</td>
                   <td className="px-3 py-2 text-ink">{staffNameByUid.get(record.recordedBy) ?? record.recordedBy}</td>
                   <td className="px-3 py-2 text-ink">{record.notes ?? ''}</td>
-                  <td className="px-3 py-2 font-mono text-right text-ink">{record.grossAmount.toFixed(2)}</td>
+                  <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(record.grossAmount)}</td>
                 </tr>
               ))}
             </tbody>

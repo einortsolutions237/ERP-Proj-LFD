@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Service } from '@/lib/types/service'
+import { formatCurrency } from '@/lib/format'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -87,7 +88,7 @@ export default function ServiceTable({ services }: { services: ServiceRow[] }) {
                 )}
               </div>
               <p className="text-xs text-slate">
-                Price <span className="font-mono text-sm text-ink">{row.price.toFixed(2)}</span>
+                Price <span className="font-mono text-sm text-ink">{formatCurrency(row.price)}</span>
               </p>
               <p className="text-xs text-slate">
                 Duration <span className="font-mono text-sm text-ink">{row.durationMinutes}</span> min
@@ -143,7 +144,7 @@ export default function ServiceTable({ services }: { services: ServiceRow[] }) {
                     <td className="max-w-[10rem] truncate px-3 py-2 text-ink" title={row.category}>
                       {row.category}
                     </td>
-                    <td className="px-3 py-2 text-right font-mono text-ink">{row.price.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(row.price)}</td>
                     <td className="px-3 py-2 text-right font-mono text-ink">{row.durationMinutes}</td>
                     <td className="px-3 py-2 text-ink">
                       {row.active ? (

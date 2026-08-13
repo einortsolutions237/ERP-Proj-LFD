@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import type { Sale } from '@/lib/types/sale'
 import Badge from '@/components/ui/Badge'
+import { formatCurrency } from '@/lib/format'
 
 // Server Components can't pass Firestore Timestamp instances to Client
 // Components (Next.js only serializes plain objects across that boundary),
@@ -42,7 +43,7 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
                 <span className="text-slate">
                   {row.lineItems.length} item{row.lineItems.length === 1 ? '' : 's'} · {row.payments.map((p) => p.method).join(' + ')}
                 </span>
-                <span className="font-mono text-ink">{row.total.toFixed(2)} FCFA</span>
+                <span className="font-mono text-ink">{formatCurrency(row.total)}</span>
               </div>
               <Link
                 href={`/pos/sales/${row.id}`}
@@ -69,7 +70,7 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
                   Items
                 </th>
                 <th scope="col" className="px-3 py-2 text-right text-xs font-medium uppercase tracking-wide text-slate">
-                  Total (FCFA)
+                  Total
                 </th>
                 <th scope="col" className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">
                   Payment
@@ -99,7 +100,7 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
                       {row.cashierName}
                     </td>
                     <td className="px-3 py-2 text-right font-mono text-ink">{row.lineItems.length}</td>
-                    <td className="px-3 py-2 text-right font-mono text-ink">{row.total.toFixed(2)}</td>
+                    <td className="px-3 py-2 text-right font-mono text-ink">{formatCurrency(row.total)}</td>
                     <td className="px-3 py-2 text-ink">{row.payments.map((p) => p.method).join(' + ')}</td>
                     <td className="px-3 py-2">
                       {row.voided && <Badge tone="error">Voided</Badge>}

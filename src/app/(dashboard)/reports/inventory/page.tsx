@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { buildInventoryReport } from '@/lib/reports/inventory'
+import { formatCurrency } from '@/lib/format'
 import { toCsv } from '@/lib/csv'
 import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import PageHeader from '@/components/ui/PageHeader'
@@ -39,7 +40,7 @@ export default async function InventoryReportPage() {
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
         <Card padding="compact" className="bg-surface">
           <div className="text-xs text-slate">Total value</div>
-          <div className="font-mono text-lg font-semibold text-ink">{report.totalValue.toFixed(2)}</div>
+          <div className="font-mono text-lg font-semibold text-ink">{formatCurrency(report.totalValue)}</div>
         </Card>
       </div>
 
@@ -69,7 +70,7 @@ export default async function InventoryReportPage() {
               {report.byBranch.map((row) => (
                 <div key={row.branchId} className="flex items-center justify-between gap-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
                   <span className="text-sm text-ink">{row.branchName}</span>
-                  <span className="font-mono text-sm text-ink">{row.totalValue.toFixed(2)}</span>
+                  <span className="font-mono text-sm text-ink">{formatCurrency(row.totalValue)}</span>
                 </div>
               ))}
             </div>
@@ -85,7 +86,7 @@ export default async function InventoryReportPage() {
                   {report.byBranch.map((row) => (
                     <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
                       <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                      <td className="px-3 py-2 font-mono text-right text-ink">{row.totalValue.toFixed(2)}</td>
+                      <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.totalValue)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -121,7 +122,7 @@ export default async function InventoryReportPage() {
                   </div>
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-slate">Value</span>
-                    <span className="font-mono text-ink">{row.value.toFixed(2)}</span>
+                    <span className="font-mono text-ink">{formatCurrency(row.value)}</span>
                   </div>
                 </div>
               ))}
@@ -149,7 +150,7 @@ export default async function InventoryReportPage() {
                         {row.quantity}
                       </td>
                       <td className="px-3 py-2 font-mono text-right text-ink">{row.reorderThreshold}</td>
-                      <td className="px-3 py-2 font-mono text-right text-ink">{row.value.toFixed(2)}</td>
+                      <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.value)}</td>
                     </tr>
                   ))}
                 </tbody>

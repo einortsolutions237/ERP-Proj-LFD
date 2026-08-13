@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { buildSalesReport, ReportValidationError } from '@/lib/reports/sales'
+import { formatCurrency } from '@/lib/format'
 import { toCsv } from '@/lib/csv'
 import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import Alert from '@/components/ui/Alert'
@@ -122,7 +123,7 @@ export default async function SalesReportPage({
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Revenue</div>
-              <div className="font-mono text-lg font-semibold text-ink">{report.revenueTotal.toFixed(2)}</div>
+              <div className="font-mono text-lg font-semibold text-ink">{formatCurrency(report.revenueTotal)}</div>
             </Card>
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Sales</div>
@@ -130,7 +131,7 @@ export default async function SalesReportPage({
             </Card>
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Average sale</div>
-              <div className="font-mono text-lg font-semibold text-ink">{report.averageSaleValue.toFixed(2)}</div>
+              <div className="font-mono text-lg font-semibold text-ink">{formatCurrency(report.averageSaleValue)}</div>
             </Card>
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Voided count</div>
@@ -138,7 +139,7 @@ export default async function SalesReportPage({
             </Card>
             <Card padding="compact" className="bg-surface">
               <div className="text-xs text-slate">Voided total</div>
-              <div className="font-mono text-lg font-semibold text-ink">{report.voidedTotal.toFixed(2)}</div>
+              <div className="font-mono text-lg font-semibold text-ink">{formatCurrency(report.voidedTotal)}</div>
             </Card>
           </div>
 
@@ -198,7 +199,7 @@ export default async function SalesReportPage({
                       <p className="text-sm font-medium text-ink">{row.branchName}</p>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate">Revenue</span>
-                        <span className="font-mono text-ink">{row.revenue.toFixed(2)}</span>
+                        <span className="font-mono text-ink">{formatCurrency(row.revenue)}</span>
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate">Count</span>
@@ -220,7 +221,7 @@ export default async function SalesReportPage({
                       {report.byBranch.map((row) => (
                         <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
                           <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{row.revenue.toFixed(2)}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.revenue)}</td>
                           <td className="px-3 py-2 font-mono text-right text-ink">{row.count}</td>
                         </tr>
                       ))}
@@ -241,7 +242,7 @@ export default async function SalesReportPage({
                   {report.byPaymentMethod.map((row) => (
                     <div key={row.method} className="flex items-center justify-between gap-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
                       <span className="text-sm text-ink">{row.method}</span>
-                      <span className="font-mono text-sm text-ink">{row.amount.toFixed(2)}</span>
+                      <span className="font-mono text-sm text-ink">{formatCurrency(row.amount)}</span>
                     </div>
                   ))}
                 </div>
@@ -257,7 +258,7 @@ export default async function SalesReportPage({
                       {report.byPaymentMethod.map((row) => (
                         <tr key={row.method} className="hover:bg-mist/40 transition-colors duration-200">
                           <td className="px-3 py-2 text-ink">{row.method}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{row.amount.toFixed(2)}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.amount)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -304,7 +305,7 @@ export default async function SalesReportPage({
                       </div>
                       <div className="flex items-center justify-between text-sm">
                         <span className="text-slate">Revenue</span>
-                        <span className="font-mono text-ink">{row.revenue.toFixed(2)}</span>
+                        <span className="font-mono text-ink">{formatCurrency(row.revenue)}</span>
                       </div>
                     </div>
                   ))}
@@ -325,7 +326,7 @@ export default async function SalesReportPage({
                           <td className="px-3 py-2 text-ink">{row.type}</td>
                           <td className="px-3 py-2 text-ink">{row.name}</td>
                           <td className="px-3 py-2 font-mono text-right text-ink">{row.quantity}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{row.revenue.toFixed(2)}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.revenue)}</td>
                         </tr>
                       ))}
                     </tbody>
