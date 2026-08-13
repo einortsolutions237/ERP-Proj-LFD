@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import Alert from '@/components/ui/Alert'
 import {
@@ -164,14 +165,13 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
               onChange={(e) => setNewValue(e.target.value)}
             />
           )}
-          <button
-            type="button"
+          <Button
             disabled={busyKey !== null}
             onClick={handleAdd}
-            className="rounded-lg bg-marine px-3 py-2 text-sm text-paper transition-opacity duration-200 disabled:opacity-50"
+            className="rounded-lg px-3 py-2 text-sm"
           >
             Add
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -209,43 +209,43 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
               <div className="flex items-center gap-2 border-t border-mist pt-2">
                 {editingKey === row.key ? (
                   <>
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
                       disabled={busyKey === row.key}
                       onClick={() => handleSaveEdit(row)}
-                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist disabled:text-slate"
+                      className="min-h-11 rounded-lg px-2 text-marine hover:bg-mist disabled:text-slate"
                     >
                       Save
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="ghost"
                       onClick={() => setEditingKey(null)}
-                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
+                      className="min-h-11 rounded-lg px-2 text-marine hover:bg-mist"
                     >
                       Cancel
-                    </button>
+                    </Button>
                   </>
                 ) : (
                   <>
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
                       onClick={() => {
                         setEditingKey(row.key)
                         setEditValue(String(row.value))
                         setError(null)
                       }}
-                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
+                      className="min-h-11 rounded-lg px-2 text-marine hover:bg-mist"
                     >
                       Edit
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="ghost"
                       disabled={busyKey === row.key}
                       onClick={() => handleDelete(row)}
-                      className="inline-flex min-h-11 items-center rounded-lg px-2 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:text-slate"
+                      className="min-h-11 rounded-lg px-2 text-danger hover:bg-danger/10 disabled:text-slate"
                     >
                       Delete
-                    </button>
+                    </Button>
                   </>
                 )}
               </div>
@@ -281,43 +281,43 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
                 <DataTableCell align="right" className="space-x-3">
                   {editingKey === row.key ? (
                     <>
-                      <button
-                        type="button"
+                      <Button
+                        variant="link"
                         disabled={busyKey === row.key}
                         onClick={() => handleSaveEdit(row)}
-                        className="text-marine underline-offset-2 hover:underline disabled:text-slate disabled:no-underline"
+                        className="underline-offset-2 disabled:text-slate disabled:no-underline"
                       >
                         Save
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="link"
                         onClick={() => setEditingKey(null)}
-                        className="text-marine underline-offset-2 hover:underline"
+                        className="underline-offset-2"
                       >
                         Cancel
-                      </button>
+                      </Button>
                     </>
                   ) : (
                     <>
-                      <button
-                        type="button"
+                      <Button
+                        variant="link"
                         onClick={() => {
                           setEditingKey(row.key)
                           setEditValue(String(row.value))
                           setError(null)
                         }}
-                        className="text-marine underline-offset-2 hover:underline"
+                        className="underline-offset-2"
                       >
                         Edit
-                      </button>
-                      <button
-                        type="button"
+                      </Button>
+                      <Button
+                        variant="link"
                         disabled={busyKey === row.key}
                         onClick={() => handleDelete(row)}
-                        className="text-danger underline-offset-2 hover:underline disabled:text-slate disabled:no-underline"
+                        className="text-danger underline-offset-2 disabled:text-slate disabled:no-underline"
                       >
                         Delete
-                      </button>
+                      </Button>
                     </>
                   )}
                 </DataTableCell>

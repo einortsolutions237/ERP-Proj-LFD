@@ -106,10 +106,10 @@ export default function QueueStatusIndicator() {
 
   return (
     <div className="relative" ref={containerRef}>
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         onClick={() => setOpen((v) => !v)}
-        className="relative min-h-11 rounded-lg border border-mist px-3 text-sm text-ink transition-colors duration-200 hover:bg-mist"
+        className="relative min-h-11 rounded-lg px-3 text-sm"
         aria-expanded={open}
         aria-haspopup="true"
       >
@@ -117,7 +117,7 @@ export default function QueueStatusIndicator() {
         {needsAttention.length > 0 && (
           <span className="ml-1 rounded-full bg-danger px-1.5 py-0.5 text-xs text-paper">{needsAttention.length}</span>
         )}
-      </button>
+      </Button>
       {open && (
         <div ref={trapRef}>
           <Card
@@ -151,15 +151,15 @@ export default function QueueStatusIndicator() {
                       />
                       <div className="max-h-24 overflow-y-auto">
                         {filteredCustomers.map((c) => (
-                          <button
+                          <Button
                             key={c.id}
-                            type="button"
+                            variant="ghost"
                             onClick={() => handleAttach(item.idempotencyKey, c.id)}
                             className="block w-full truncate rounded px-2 py-1 text-left text-xs hover:bg-mist"
                             title={`${c.name} — ${c.phone}`}
                           >
                             {c.name} — {c.phone}
-                          </button>
+                          </Button>
                         ))}
                       </div>
                     </div>

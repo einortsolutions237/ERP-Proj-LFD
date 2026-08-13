@@ -81,13 +81,13 @@ export default function ClinicalSection({
                         {canOrderLab && (
                           <DataTableCell align="right">
                             <div className="flex items-center justify-end gap-2">
-                              <button
-                                type="button"
+                              <Button
+                                variant="secondary"
                                 onClick={() => setOrderingForTreatmentId((prev) => (prev === row.id ? null : row.id))}
-                                className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist/40"
+                                className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
                               >
                                 Order lab test
-                              </button>
+                              </Button>
                               {savedTreatmentId === row.id && <SavedNote />}
                             </div>
                           </DataTableCell>

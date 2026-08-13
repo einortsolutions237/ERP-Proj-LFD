@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import Alert from '@/components/ui/Alert'
 
@@ -34,14 +35,14 @@ export default function DeleteCustomerButton({ customerId, customerName }: Delet
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <button
-        type="button"
+      <Button
+        variant="ghost"
         disabled={deleting}
         onClick={handleDelete}
-        className="inline-flex min-h-11 items-center rounded-lg px-3 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+        className="min-h-11 rounded-lg px-3 text-danger hover:bg-danger/10"
       >
         {deleting ? 'Deleting…' : 'Delete'}
-      </button>
+      </Button>
       {error && <Alert tone="error" inline>{error}</Alert>}
     </div>
   )

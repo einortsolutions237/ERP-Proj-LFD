@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 
 export interface QuestionnaireEditorProps {
@@ -66,24 +67,24 @@ export default function QuestionnaireEditor({ initialQuestions }: QuestionnaireE
               placeholder={`Question ${i + 1}`}
               className="flex-1 rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
             />
-            <button
-              type="button"
+            <Button
+              variant="secondary"
               onClick={() => removeQuestion(i)}
-              className="min-h-11 rounded-lg border border-mist px-3 text-sm text-ink transition-colors duration-200 hover:bg-mist"
+              className="min-h-11 rounded-lg px-3 text-sm"
             >
               Remove
-            </button>
+            </Button>
           </div>
         ))}
       </div>
 
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         onClick={addQuestion}
-        className="min-h-11 rounded-lg border border-mist px-3 text-sm text-ink transition-colors duration-200 hover:bg-mist"
+        className="min-h-11 rounded-lg px-3 text-sm"
       >
         Add question
-      </button>
+      </Button>
 
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -98,14 +99,13 @@ export default function QuestionnaireEditor({ initialQuestions }: QuestionnaireE
       )}
 
       <div>
-        <button
-          type="button"
+        <Button
           onClick={handleSave}
           disabled={saving}
-          className="min-h-11 rounded-lg bg-marine px-3 text-paper transition-opacity duration-200 disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3"
         >
           {saving ? 'Saving…' : 'Save questionnaire'}
-        </button>
+        </Button>
       </div>
     </div>
   )

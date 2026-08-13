@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
 
 interface AttendanceMe {
@@ -76,14 +77,13 @@ export default function AttendanceWidget() {
   if (record === null) {
     return (
       <div className="space-y-2">
-        <button
-          type="button"
+        <Button
           onClick={handleCheckIn}
           disabled={submitting}
-          className="min-h-11 rounded-lg bg-marine px-3 py-2 text-sm text-paper transition-colors duration-200 hover:bg-marine/90 disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3 py-2 text-sm"
         >
           Check In
-        </button>
+        </Button>
         {error && <Alert tone="error" inline>{error}</Alert>}
       </div>
     )
@@ -93,14 +93,13 @@ export default function AttendanceWidget() {
     return (
       <div className="space-y-2">
         <p className="text-sm text-slate">Checked in at {formatTime(record.checkInAt)}</p>
-        <button
-          type="button"
+        <Button
           onClick={handleCheckOut}
           disabled={submitting}
-          className="min-h-11 rounded-lg bg-marine px-3 py-2 text-sm text-paper transition-colors duration-200 hover:bg-marine/90 disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3 py-2 text-sm"
         >
           Check Out
-        </button>
+        </Button>
         {error && <Alert tone="error" inline>{error}</Alert>}
       </div>
     )

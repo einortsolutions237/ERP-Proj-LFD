@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Branch } from '@/lib/types/branch'
@@ -83,14 +84,14 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
                 >
                   Edit
                 </Link>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
                   disabled={deletingId === row.id}
                   onClick={() => handleDelete(row)}
-                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                  className="min-h-11 rounded-lg px-2 text-danger hover:bg-danger/10"
                 >
                   {deletingId === row.id ? 'Deleting…' : 'Delete'}
-                </button>
+                </Button>
               </div>
             </div>
           ))
@@ -133,14 +134,14 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
                   <Link href={`/branches/${row.id}`} className="text-marine underline-offset-2 hover:underline">
                     Edit
                   </Link>
-                  <button
-                    type="button"
+                  <Button
+                    variant="link"
                     disabled={deletingId === row.id}
                     onClick={() => handleDelete(row)}
-                    className="text-danger underline-offset-2 hover:underline disabled:text-slate disabled:no-underline"
+                    className="text-danger underline-offset-2 disabled:text-slate disabled:no-underline"
                   >
                     Delete
-                  </button>
+                  </Button>
                 </DataTableCell>
               </DataTableRow>
             ))}

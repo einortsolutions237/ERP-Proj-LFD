@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import type { AppointmentRow } from '@/lib/clinical/getAppointments'
 import {
@@ -103,22 +104,22 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
             </p>
             {row.status === 'scheduled' && (
               <div className="flex flex-wrap items-center gap-2 border-t border-mist pt-2">
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
                   disabled={submittingId === row.id}
                   onClick={() => updateStatus(row.id, 'completed')}
-                  className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist disabled:opacity-50"
+                  className="min-h-11 rounded-lg px-3 text-xs"
                 >
                   {submittingId === row.id && submittingAction === 'completed' ? 'Completing…' : 'Complete'}
-                </button>
-                <button
-                  type="button"
+                </Button>
+                <Button
+                  variant="secondary"
                   disabled={submittingId === row.id}
                   onClick={() => updateStatus(row.id, 'no_show')}
-                  className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist disabled:opacity-50"
+                  className="min-h-11 rounded-lg px-3 text-xs"
                 >
                   {submittingId === row.id && submittingAction === 'no_show' ? 'Marking…' : 'No-show'}
-                </button>
+                </Button>
                 {cancelingId === row.id ? (
                   <div className="flex items-center gap-2">
                     <label htmlFor={`cancel-reason-card-${row.id}`} className="sr-only">
@@ -131,23 +132,23 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                       placeholder="Reason (optional)"
                       className="rounded-lg border border-mist bg-paper px-2 py-1 text-xs text-ink placeholder:text-slate focus:border-marine"
                     />
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
                       disabled={submittingId === row.id}
                       onClick={() => updateStatus(row.id, 'cancelled', cancelReason)}
-                      className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                      className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                     >
                       {submittingId === row.id && submittingAction === 'cancelled' ? 'Cancelling…' : 'Confirm cancel'}
-                    </button>
+                    </Button>
                   </div>
                 ) : (
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
                     onClick={() => setCancelingId(row.id)}
-                    className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10"
+                    className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                   >
                     Cancel
-                  </button>
+                  </Button>
                 )}
               </div>
             )}
@@ -186,22 +187,22 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                   <DataTableCell align="right">
                     {row.status === 'scheduled' && (
                       <div className="flex flex-wrap items-center justify-end gap-2">
-                        <button
-                          type="button"
+                        <Button
+                          variant="secondary"
                           disabled={submittingId === row.id}
                           onClick={() => updateStatus(row.id, 'completed')}
-                          className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist disabled:opacity-50"
+                          className="min-h-11 rounded-lg px-3 text-xs"
                         >
                           {submittingId === row.id && submittingAction === 'completed' ? 'Completing…' : 'Complete'}
-                        </button>
-                        <button
-                          type="button"
+                        </Button>
+                        <Button
+                          variant="secondary"
                           disabled={submittingId === row.id}
                           onClick={() => updateStatus(row.id, 'no_show')}
-                          className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist disabled:opacity-50"
+                          className="min-h-11 rounded-lg px-3 text-xs"
                         >
                           {submittingId === row.id && submittingAction === 'no_show' ? 'Marking…' : 'No-show'}
-                        </button>
+                        </Button>
                         {cancelingId === row.id ? (
                           <div className="flex items-center gap-2">
                             <label htmlFor={`cancel-reason-${row.id}`} className="sr-only">
@@ -214,23 +215,23 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                               placeholder="Reason (optional)"
                               className="rounded-lg border border-mist bg-paper px-2 py-1 text-xs text-ink placeholder:text-slate focus:border-marine"
                             />
-                            <button
-                              type="button"
+                            <Button
+                              variant="ghost"
                               disabled={submittingId === row.id}
                               onClick={() => updateStatus(row.id, 'cancelled', cancelReason)}
-                              className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                              className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                             >
                               {submittingId === row.id && submittingAction === 'cancelled' ? 'Cancelling…' : 'Confirm cancel'}
-                            </button>
+                            </Button>
                           </div>
                         ) : (
-                          <button
-                            type="button"
+                          <Button
+                            variant="ghost"
                             onClick={() => setCancelingId(row.id)}
-                            className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10"
+                            className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                           >
                             Cancel
-                          </button>
+                          </Button>
                         )}
                       </div>
                     )}

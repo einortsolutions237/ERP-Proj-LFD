@@ -88,13 +88,13 @@ export default function LabSection({ customerId, orders, canOrder, canEnterResul
                 </div>
                 <div className="flex items-center gap-2">
                   {canEnterResults && order.status === 'ordered' && (
-                    <button
-                      type="button"
+                    <Button
+                      variant="secondary"
                       onClick={() => setResultsOrderId((prev) => (prev === order.id ? null : order.id))}
-                      className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist/40"
+                      className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
                     >
                       Enter results
-                    </button>
+                    </Button>
                   )}
                   {savedOrderId === order.id && <SavedNote />}
                 </div>

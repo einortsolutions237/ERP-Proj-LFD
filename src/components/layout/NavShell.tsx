@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Sidebar from './Sidebar'
@@ -73,15 +74,16 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
       <div className="flex flex-1 flex-col min-w-0">
         {isDemoView && <DemoViewBanner role={user.role} />}
         <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-mist bg-surface px-4 md:gap-3 md:px-6 print:hidden">
-          <button
-            type="button"
+          <Button
+            variant="secondary"
+            size="icon"
             onClick={() => setMobileNavOpen((v) => !v)}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mist text-ink transition-colors duration-200 hover:bg-mist md:hidden"
+            className="rounded-lg md:hidden"
             aria-label="Toggle navigation"
             aria-expanded={mobileNavOpen}
           >
             <HamburgerIcon className="h-4 w-4" />
-          </button>
+          </Button>
 
           {/* Wordmark — self-hosted monogram + text (no external logo URL, which
               would trip the Phase 42 CSP). Links home. */}
@@ -113,12 +115,13 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
               {user.email} <span className="text-mist">&middot;</span>{' '}
               <span className="font-medium text-ink">{humanizeRole(user.role)}</span>
             </span>
-            <button
+            <Button
+              variant="secondary"
               onClick={handleLogout}
-              className="min-h-11 shrink-0 rounded-lg border border-mist px-3 text-sm font-medium text-ink transition-colors duration-200 hover:border-marine hover:bg-marine hover:text-paper md:h-8 md:min-h-0"
+              className="min-h-11 shrink-0 rounded-lg px-3 text-sm hover:bg-marine hover:text-paper md:h-8 md:min-h-0"
             >
               Sign out
-            </button>
+            </Button>
           </div>
         </header>
         {/* overflow-x-auto lets wide tables scroll within the content area

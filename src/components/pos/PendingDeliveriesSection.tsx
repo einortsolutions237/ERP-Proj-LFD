@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import type { PendingDeliveryRow } from '@/lib/pos/getPendingDeliveries'
 import type { PendingDeliveryStatus } from '@/lib/types/pendingDelivery'
@@ -75,14 +76,14 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
               )}
               {d.status === 'pending' && (
                 <div className="border-t border-mist pt-2">
-                  <button
-                    type="button"
+                  <Button
+                    variant="secondary"
                     disabled={fulfillingId === d.id}
                     onClick={() => handleFulfill(d.id)}
-                    className="inline-flex min-h-11 items-center rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist/40 disabled:opacity-50"
+                    className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
                   >
                     {fulfillingId === d.id ? 'Marking…' : 'Mark fulfilled'}
-                  </button>
+                  </Button>
                 </div>
               )}
             </div>
@@ -115,14 +116,14 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
                     </DataTableCell>
                     <DataTableCell align="right">
                       {d.status === 'pending' && (
-                        <button
-                          type="button"
+                        <Button
+                          variant="secondary"
                           disabled={fulfillingId === d.id}
                           onClick={() => handleFulfill(d.id)}
-                          className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist/40 disabled:opacity-50"
+                          className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
                         >
                           {fulfillingId === d.id ? 'Marking…' : 'Mark fulfilled'}
-                        </button>
+                        </Button>
                       )}
                     </DataTableCell>
                   </DataTableRow>

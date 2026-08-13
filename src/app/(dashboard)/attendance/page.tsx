@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
@@ -113,9 +114,9 @@ export default async function AttendancePage({
               className="rounded-lg border border-mist bg-paper px-3 py-2 text-sm text-ink focus:border-marine"
             />
           </div>
-          <button type="submit" className="min-h-11 rounded-lg bg-marine px-3 text-sm text-paper transition-opacity duration-200 disabled:opacity-50">
+          <Button type="submit" className="min-h-11 rounded-lg px-3 text-sm">
             View day
-          </button>
+          </Button>
         </form>
       )}
 

@@ -124,25 +124,26 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
                 <option value="high">High</option>
               </select>
             </div>
-            <button
-              type="button"
+            <Button
+              variant="secondary"
+              size="icon"
               onClick={() => removeRow(i)}
               disabled={rows.length === 1}
               aria-label={`Remove row ${i + 1}`}
-              className="flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-mist text-ink transition-colors hover:bg-mist/40 disabled:opacity-50"
+              className="rounded-lg hover:bg-mist/40"
             >
               −
-            </button>
+            </Button>
           </div>
         </div>
       ))}
-      <button
-        type="button"
+      <Button
+        variant="secondary"
         onClick={addRow}
-        className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors hover:bg-mist/40"
+        className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
       >
         + Add row
-      </button>
+      </Button>
       <div>
         <label className="block text-xs font-medium text-ink">Feedback / review note (optional)</label>
         <textarea

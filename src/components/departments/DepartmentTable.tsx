@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Department } from '@/lib/types/department'
@@ -82,14 +83,14 @@ export default function DepartmentTable({ departments }: { departments: Departme
                 >
                   Edit
                 </Link>
-                <button
-                  type="button"
+                <Button
+                  variant="ghost"
                   disabled={deletingId === row.id}
                   onClick={() => handleDelete(row)}
-                  className="inline-flex min-h-11 items-center rounded-lg px-2 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                  className="min-h-11 rounded-lg px-2 text-danger hover:bg-danger/10"
                 >
                   {deletingId === row.id ? 'Deleting…' : 'Delete'}
-                </button>
+                </Button>
               </div>
             </div>
           ))
@@ -136,14 +137,14 @@ export default function DepartmentTable({ departments }: { departments: Departme
                         >
                           Edit
                         </Link>
-                        <button
-                          type="button"
+                        <Button
+                          variant="ghost"
                           disabled={deletingId === row.id}
                           onClick={() => handleDelete(row)}
-                          className="inline-flex min-h-11 items-center rounded-lg px-2 text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50"
+                          className="min-h-11 rounded-lg px-2 text-danger hover:bg-danger/10"
                         >
                           {deletingId === row.id ? 'Deleting…' : 'Delete'}
-                        </button>
+                        </Button>
                       </div>
                     </DataTableCell>
                   </DataTableRow>

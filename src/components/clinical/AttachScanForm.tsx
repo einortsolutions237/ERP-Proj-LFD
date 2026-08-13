@@ -1,5 +1,6 @@
 'use client'
 import { useId, useState, useRef } from 'react'
+import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
 
 export interface AttachScanFormProps {
@@ -58,13 +59,14 @@ export default function AttachScanForm({ labResultId, onDone }: AttachScanFormPr
         accept="image/jpeg,image/png,application/pdf"
         className="text-xs text-ink"
       />
-      <button
+      <Button
         type="submit"
+        variant="secondary"
         disabled={uploading}
-        className="min-h-11 shrink-0 rounded-lg border border-mist px-3 text-xs text-ink transition-colors hover:bg-mist/40 disabled:opacity-50"
+        className="min-h-11 shrink-0 rounded-lg px-3 text-xs hover:bg-mist/40"
       >
         {uploading ? 'Uploading…' : 'Attach scan'}
-      </button>
+      </Button>
       {error && (
         <Alert tone="error" inline size="xs" className="w-full">
           {error}

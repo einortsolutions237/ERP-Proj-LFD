@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import type { Branch } from '@/lib/types/branch'
 import Alert from '@/components/ui/Alert'
@@ -75,13 +76,13 @@ export default function BranchForm({ mode, branchId, initial }: BranchFormProps)
         </div>
       )}
       {error && <Alert tone="error" inline>{error}</Alert>}
-      <button
+      <Button
         type="submit"
         disabled={submitting}
-        className="rounded-lg bg-marine px-3 py-2 text-paper transition-opacity duration-200 disabled:opacity-50"
+        className="rounded-lg px-3 py-2"
       >
         {mode === 'create' ? 'Create branch' : 'Save changes'}
-      </button>
+      </Button>
     </form>
   )
 }

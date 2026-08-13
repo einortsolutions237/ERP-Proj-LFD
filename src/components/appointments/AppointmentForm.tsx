@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 
 export interface AppointmentFormProps {
@@ -134,13 +135,13 @@ export default function AppointmentForm({ customers, doctors, defaultCustomerId 
           {error}
         </p>
       )}
-      <button
+      <Button
         type="submit"
         disabled={submitting}
-        className="min-h-11 rounded-lg bg-marine px-3 text-paper transition-opacity duration-200 disabled:opacity-50"
+        className="min-h-11 rounded-lg px-3"
       >
         {submitting ? 'Booking…' : 'Book appointment'}
-      </button>
+      </Button>
     </form>
   )
 }

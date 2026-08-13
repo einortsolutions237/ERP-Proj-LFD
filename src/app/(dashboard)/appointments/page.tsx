@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
@@ -57,12 +58,13 @@ export default async function AppointmentsPage({
             ))}
           </select>
         </div>
-        <button
+        <Button
           type="submit"
-          className="min-h-11 rounded-lg border border-mist px-3 text-sm text-ink transition-colors duration-200 hover:bg-mist"
+          variant="secondary"
+          className="min-h-11 rounded-lg px-3 text-sm"
         >
           Filter
-        </button>
+        </Button>
       </form>
 
       <AppointmentsTable appointments={appointments} />

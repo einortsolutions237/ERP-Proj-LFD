@@ -1,5 +1,6 @@
 'use client'
 import { useId, useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 
 export interface LeaveReviewButtonsProps {
@@ -48,20 +49,19 @@ export default function LeaveReviewButtons({ requestId }: LeaveReviewButtonsProp
   if (pendingAction === null) {
     return (
       <div className="flex gap-2">
-        <button
-          type="button"
+        <Button
           onClick={() => setPendingAction('approve')}
-          className="min-h-11 rounded-lg bg-marine px-3 text-xs text-paper transition-opacity duration-200 disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3 text-xs"
         >
           Approve
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="ghost"
           onClick={() => setPendingAction('reject')}
-          className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10"
+          className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
         >
           Reject
-        </button>
+        </Button>
       </div>
     )
   }
@@ -86,8 +86,8 @@ export default function LeaveReviewButtons({ requestId }: LeaveReviewButtonsProp
         </p>
       )}
       <div className="flex gap-2">
-        <button
-          type="button"
+        <Button
+          variant="ghost"
           onClick={handleConfirm}
           disabled={submitting}
           className={
@@ -97,15 +97,15 @@ export default function LeaveReviewButtons({ requestId }: LeaveReviewButtonsProp
           }
         >
           {submitting ? 'Saving…' : pendingAction === 'approve' ? 'Confirm approve' : 'Confirm reject'}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
           onClick={handleCancel}
           disabled={submitting}
-          className="min-h-11 rounded-lg border border-mist px-3 text-xs text-ink transition-colors duration-200 hover:bg-mist/40 disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
         >
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   )

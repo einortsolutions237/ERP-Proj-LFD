@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 
 export interface VoidSaleButtonProps {
@@ -43,13 +44,13 @@ export default function VoidSaleButton({ saleId }: VoidSaleButtonProps) {
 
   if (!expanded) {
     return (
-      <button
-        type="button"
+      <Button
+        variant="destructive"
         onClick={() => setExpanded(true)}
-        className="min-h-11 rounded-lg bg-danger px-3 text-sm font-medium text-paper transition-opacity duration-200 hover:opacity-90"
+        className="min-h-11 rounded-lg px-3 text-sm"
       >
         Void sale
-      </button>
+      </Button>
     )
   }
 
@@ -75,22 +76,22 @@ export default function VoidSaleButton({ saleId }: VoidSaleButtonProps) {
         </p>
       )}
       <div className="flex gap-2">
-        <button
-          type="button"
+        <Button
+          variant="destructive"
           onClick={handleConfirm}
           disabled={submitting || reason.trim().length === 0}
-          className="min-h-11 rounded-lg bg-danger px-3 text-sm font-medium text-paper transition-opacity duration-200 disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3 text-sm"
         >
           {submitting ? 'Voiding…' : 'Confirm void'}
-        </button>
-        <button
-          type="button"
+        </Button>
+        <Button
+          variant="secondary"
           onClick={handleCancel}
           disabled={submitting}
-          className="min-h-11 rounded-lg border border-mist px-3 text-sm text-ink transition-colors duration-200 hover:bg-mist disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3 text-sm"
         >
           Cancel
-        </button>
+        </Button>
       </div>
     </div>
   )

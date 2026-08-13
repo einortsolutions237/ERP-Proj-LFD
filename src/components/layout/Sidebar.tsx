@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import {
@@ -231,16 +232,17 @@ export default function Sidebar({
           {!isCollapsed && (
             <span className="font-display text-xs font-semibold uppercase tracking-widest text-slate">Menu</span>
           )}
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={toggleCollapsed}
             aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             aria-expanded={!isCollapsed}
             title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate transition-colors duration-200 hover:bg-marine/10 hover:text-marine"
+            className="rounded-lg text-slate hover:bg-marine/10 hover:text-marine"
           >
             {isCollapsed ? <PanelLeftOpen className="h-5 w-5" aria-hidden="true" /> : <PanelLeftClose className="h-5 w-5" aria-hidden="true" />}
-          </button>
+          </Button>
         </div>
       )}
 

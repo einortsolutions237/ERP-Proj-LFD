@@ -1,5 +1,6 @@
 'use client'
 import type { QueuedSaleReceipt as QueuedSaleReceiptData } from '@/lib/pos/offlineQueue'
+import Button from '@/components/ui/Button'
 import { formatCurrency } from '@/lib/format'
 
 export interface QueuedSaleReceiptProps {
@@ -36,13 +37,12 @@ export default function QueuedSaleReceipt({ receipt, onNewSale }: QueuedSaleRece
         </div>
       </div>
       <p className="text-xs text-slate">Queued at {new Date(receipt.createdAtLocal).toLocaleString()}</p>
-      <button
-        type="button"
+      <Button
         onClick={onNewSale}
-        className="w-full rounded-lg bg-marine px-3 py-2.5 text-paper transition-opacity duration-200 hover:opacity-90"
+        className="w-full rounded-lg px-3 py-2.5 hover:opacity-90"
       >
         Start new sale
-      </button>
+      </Button>
     </div>
   )
 }

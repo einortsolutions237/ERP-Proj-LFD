@@ -58,13 +58,13 @@ export default function SeminarDetailClient({
         title={seminar.title}
         actions={
           canManage ? (
-            <button
-              type="button"
+            <Button
+              variant="link"
               onClick={() => setShowEdit((prev) => !prev)}
-              className="text-marine underline-offset-2 hover:underline"
+              className="underline-offset-2"
             >
               {showEdit ? 'Cancel' : 'Edit'}
-            </button>
+            </Button>
           ) : undefined
         }
       />

@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import {
   DataTable,
@@ -48,13 +49,13 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
             ) : (
               <>
                 No customers match &ldquo;{search}&rdquo;.{' '}
-                <button
-                  type="button"
+                <Button
+                  variant="link"
                   onClick={() => setSearch('')}
-                  className="text-marine underline-offset-2 hover:underline"
+                  className="underline-offset-2"
                 >
                   Clear search
-                </button>
+                </Button>
               </>
             )}
           </p>
@@ -120,13 +121,13 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
                     ) : (
                       <>
                         No customers match &ldquo;{search}&rdquo;.{' '}
-                        <button
-                          type="button"
+                        <Button
+                          variant="link"
                           onClick={() => setSearch('')}
-                          className="text-marine underline-offset-2 hover:underline"
+                          className="underline-offset-2"
                         >
                           Clear search
-                        </button>
+                        </Button>
                       </>
                     )}
                   </DataTableCell>

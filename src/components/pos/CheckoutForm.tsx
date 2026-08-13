@@ -419,11 +419,11 @@ export default function CheckoutForm({ products, services, customers, branchId }
             const outOfStock = product.quantity === 0
             const lowStock = !outOfStock && isLowStock(product.quantity, product.reorderThreshold)
             return (
-              <button
+              <Button
                 key={product.id}
-                type="button"
+                variant="ghost"
                 onClick={() => addProduct(product)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors duration-200 hover:bg-mist"
+                className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-mist"
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <span className="truncate text-ink" title={product.name}>
@@ -443,21 +443,21 @@ export default function CheckoutForm({ products, services, customers, branchId }
                 <span className="shrink-0 font-mono text-sm text-slate text-right">
                   {formatCurrency(product.price)} · qty {product.quantity}
                 </span>
-              </button>
+              </Button>
             )
           })}
           {filteredServices.map((service) => (
-            <button
+            <Button
               key={service.id}
-              type="button"
+              variant="ghost"
               onClick={() => addService(service)}
-              className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors duration-200 hover:bg-mist"
+              className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-mist"
             >
               <span className="truncate text-ink" title={service.name}>
                 {service.name}
               </span>
               <span className="shrink-0 font-mono text-sm text-slate text-right">{formatCurrency(service.price)}</span>
-            </button>
+            </Button>
           ))}
           {filteredProducts.length === 0 && filteredServices.length === 0 && (
             <p className="px-3 py-2 text-sm text-slate">No products or services match your search.</p>
@@ -515,17 +515,17 @@ export default function CheckoutForm({ products, services, customers, branchId }
               <p className="text-xs text-slate">Press Esc to close.</p>
               <div className="max-h-40 divide-y divide-mist overflow-y-auto rounded-lg border border-mist">
                 {filteredCustomers.map((c) => (
-                  <button
+                  <Button
                     key={c.id}
-                    type="button"
+                    variant="ghost"
                     onClick={() => selectCustomer(c.id)}
-                    className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors duration-200 hover:bg-mist"
+                    className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-mist"
                   >
                     <span className="truncate text-ink" title={c.name}>
                       {c.name}
                     </span>
                     <span className="shrink-0 text-sm text-slate">{c.phone}</span>
-                  </button>
+                  </Button>
                 ))}
                 {filteredCustomers.length === 0 && (
                   <p className="px-3 py-2 text-sm text-slate">No matches</p>

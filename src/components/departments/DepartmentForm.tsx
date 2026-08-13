@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Department } from '@/lib/types/department'
@@ -82,13 +83,13 @@ export default function DepartmentForm({ mode, departmentId, initial }: Departme
         </p>
       )}
       <div className="flex items-center gap-2">
-        <button
+        <Button
           type="submit"
           disabled={submitting}
-          className="min-h-11 rounded-lg bg-marine px-3 text-paper transition-opacity duration-200 disabled:opacity-50"
+          className="min-h-11 rounded-lg px-3"
         >
           {submitting ? 'Saving…' : mode === 'create' ? 'Create department' : 'Save changes'}
-        </button>
+        </Button>
         <Link
           href={cancelHref}
           className="inline-flex min-h-11 items-center rounded-lg border border-mist px-3 text-sm text-ink transition-colors duration-200 hover:bg-mist"

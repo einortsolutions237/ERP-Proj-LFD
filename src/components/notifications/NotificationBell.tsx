@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import type { NotificationType } from '@/lib/types/notification'
 
@@ -85,10 +86,11 @@ export default function NotificationBell() {
 
   return (
     <div className="relative">
-      <button
-        type="button"
+      <Button
+        variant="secondary"
+        size="icon"
         onClick={toggleOpen}
-        className="relative flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-mist text-ink transition-colors duration-200 hover:bg-mist"
+        className="relative rounded-lg"
         aria-label="Notifications"
         aria-expanded={open}
       >
@@ -98,7 +100,7 @@ export default function NotificationBell() {
             {unreadCount}
           </span>
         )}
-      </button>
+      </Button>
       {open && (
         <div className="absolute right-0 z-50 mt-2 max-h-96 w-80 overflow-y-auto rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
           {!loaded ? (
@@ -107,16 +109,16 @@ export default function NotificationBell() {
             <p className="p-3 text-sm text-slate">No notifications.</p>
           ) : (
             notifications.map((n) => (
-              <button
+              <Button
                 key={n.id}
-                type="button"
+                variant="ghost"
                 onClick={() => handleSelect(n)}
                 className={`block w-full min-h-11 border-b border-mist p-3 text-left text-sm transition-colors duration-200 hover:bg-mist/40 ${n.read ? '' : 'bg-marine/5 font-medium'}`}
               >
                 <div className="text-ink">{n.title}</div>
                 <div className="text-xs text-slate">{n.body}</div>
                 <div className="font-mono text-xs text-slate">{new Date(n.createdAt).toLocaleString()}</div>
-              </button>
+              </Button>
             ))
           )}
         </div>

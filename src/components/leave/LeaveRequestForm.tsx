@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import type { LeaveType } from '@/lib/types/leave-request'
 
@@ -117,13 +118,13 @@ export default function LeaveRequestForm() {
           {error}
         </p>
       )}
-      <button
+      <Button
         type="submit"
         disabled={submitting}
-        className="min-h-11 rounded-lg bg-marine px-3 text-paper transition-opacity duration-200 disabled:opacity-50"
+        className="min-h-11 rounded-lg px-3"
       >
         {submitting ? 'Submitting…' : 'Submit request'}
-      </button>
+      </Button>
     </form>
   )
 }
