@@ -151,24 +151,34 @@ export default async function PnLReportPage({
             {report.expensesByCategory.length === 0 ? (
               <p className="text-sm text-slate">No expenses in this range.</p>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-mist/40">
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Category</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-mist">
-                    {report.expensesByCategory.map((row) => (
-                      <tr key={row.category} className="hover:bg-mist/40 transition-colors duration-200">
-                        <td className="px-3 py-2 text-ink">{row.category}</td>
-                        <td className="px-3 py-2 font-mono text-right text-ink">{row.amount.toFixed(2)}</td>
+              <>
+                <div className="space-y-3 md:hidden">
+                  {report.expensesByCategory.map((row) => (
+                    <div key={row.category} className="flex items-center justify-between gap-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                      <span className="text-sm text-ink">{row.category}</span>
+                      <span className="font-mono text-sm text-ink">{row.amount.toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-mist/40">
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Category</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Amount</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-mist">
+                      {report.expensesByCategory.map((row) => (
+                        <tr key={row.category} className="hover:bg-mist/40 transition-colors duration-200">
+                          <td className="px-3 py-2 text-ink">{row.category}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{row.amount.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
         </>

@@ -64,24 +64,34 @@ export default async function InventoryReportPage() {
         {report.byBranch.length === 0 ? (
           <p className="text-sm text-slate">No stock recorded.</p>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-mist/40">
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Total value</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-mist">
-                {report.byBranch.map((row) => (
-                  <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
-                    <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                    <td className="px-3 py-2 font-mono text-right text-ink">{row.totalValue.toFixed(2)}</td>
+          <>
+            <div className="space-y-3 md:hidden">
+              {report.byBranch.map((row) => (
+                <div key={row.branchId} className="flex items-center justify-between gap-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                  <span className="text-sm text-ink">{row.branchName}</span>
+                  <span className="font-mono text-sm text-ink">{row.totalValue.toFixed(2)}</span>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-mist/40">
+                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Total value</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-mist">
+                  {report.byBranch.map((row) => (
+                    <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
+                      <td className="px-3 py-2 text-ink">{row.branchName}</td>
+                      <td className="px-3 py-2 font-mono text-right text-ink">{row.totalValue.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
 
@@ -90,35 +100,62 @@ export default async function InventoryReportPage() {
         {report.rows.length === 0 ? (
           <p className="text-sm text-slate">No stock recorded.</p>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-mist/40">
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Product</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Quantity</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Reorder threshold</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Value</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-mist">
-                {report.rows.map((row) => (
-                  <tr
-                    key={`${row.productId}:${row.branchId}`}
-                    className={`hover:bg-mist/40 transition-colors duration-200 ${row.lowStock ? 'bg-danger/5' : ''}`}
-                  >
-                    <td className="px-3 py-2 text-ink">{row.productName}</td>
-                    <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                    <td className={`px-3 py-2 font-mono text-right ${row.lowStock ? 'text-danger' : 'text-ink'}`}>
-                      {row.quantity}
-                    </td>
-                    <td className="px-3 py-2 font-mono text-right text-ink">{row.reorderThreshold}</td>
-                    <td className="px-3 py-2 font-mono text-right text-ink">{row.value.toFixed(2)}</td>
+          <>
+            <div className="space-y-3 md:hidden">
+              {report.rows.map((row) => (
+                <div
+                  key={`${row.productId}:${row.branchId}`}
+                  className={`space-y-2 rounded-2xl border border-mist p-3 shadow-[var(--shadow-card)] ${row.lowStock ? 'bg-danger/5' : 'bg-surface'}`}
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink" title={row.productName}>{row.productName}</p>
+                    <p className="text-xs text-slate">{row.branchName}</p>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate">Quantity</span>
+                    <span className={`font-mono ${row.lowStock ? 'text-danger' : 'text-ink'}`}>{row.quantity}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate">Reorder threshold</span>
+                    <span className="font-mono text-ink">{row.reorderThreshold}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate">Value</span>
+                    <span className="font-mono text-ink">{row.value.toFixed(2)}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-mist/40">
+                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Product</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Quantity</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Reorder threshold</th>
+                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Value</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-mist">
+                  {report.rows.map((row) => (
+                    <tr
+                      key={`${row.productId}:${row.branchId}`}
+                      className={`hover:bg-mist/40 transition-colors duration-200 ${row.lowStock ? 'bg-danger/5' : ''}`}
+                    >
+                      <td className="px-3 py-2 text-ink">{row.productName}</td>
+                      <td className="px-3 py-2 text-ink">{row.branchName}</td>
+                      <td className={`px-3 py-2 font-mono text-right ${row.lowStock ? 'text-danger' : 'text-ink'}`}>
+                        {row.quantity}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-right text-ink">{row.reorderThreshold}</td>
+                      <td className="px-3 py-2 font-mono text-right text-ink">{row.value.toFixed(2)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </section>
     </div>

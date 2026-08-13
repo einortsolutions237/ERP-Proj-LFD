@@ -191,26 +191,43 @@ export default async function SalesReportPage({
             {report.byBranch.length === 0 ? (
               <p className="text-sm text-slate">No sales in this range.</p>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-mist/40">
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Revenue</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Count</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-mist">
-                    {report.byBranch.map((row) => (
-                      <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
-                        <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                        <td className="px-3 py-2 font-mono text-right text-ink">{row.revenue.toFixed(2)}</td>
-                        <td className="px-3 py-2 font-mono text-right text-ink">{row.count}</td>
+              <>
+                <div className="space-y-3 md:hidden">
+                  {report.byBranch.map((row) => (
+                    <div key={row.branchId} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                      <p className="text-sm font-medium text-ink">{row.branchName}</p>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Revenue</span>
+                        <span className="font-mono text-ink">{row.revenue.toFixed(2)}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Count</span>
+                        <span className="font-mono text-ink">{row.count}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-mist/40">
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Revenue</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Count</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-mist">
+                      {report.byBranch.map((row) => (
+                        <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
+                          <td className="px-3 py-2 text-ink">{row.branchName}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{row.revenue.toFixed(2)}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{row.count}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
 
@@ -219,24 +236,34 @@ export default async function SalesReportPage({
             {report.byPaymentMethod.length === 0 ? (
               <p className="text-sm text-slate">No payments in this range.</p>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-mist/40">
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Method</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Amount</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-mist">
-                    {report.byPaymentMethod.map((row) => (
-                      <tr key={row.method} className="hover:bg-mist/40 transition-colors duration-200">
-                        <td className="px-3 py-2 text-ink">{row.method}</td>
-                        <td className="px-3 py-2 font-mono text-right text-ink">{row.amount.toFixed(2)}</td>
+              <>
+                <div className="space-y-3 md:hidden">
+                  {report.byPaymentMethod.map((row) => (
+                    <div key={row.method} className="flex items-center justify-between gap-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                      <span className="text-sm text-ink">{row.method}</span>
+                      <span className="font-mono text-sm text-ink">{row.amount.toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-mist/40">
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Method</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Amount</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-mist">
+                      {report.byPaymentMethod.map((row) => (
+                        <tr key={row.method} className="hover:bg-mist/40 transition-colors duration-200">
+                          <td className="px-3 py-2 text-ink">{row.method}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{row.amount.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
 
@@ -263,28 +290,48 @@ export default async function SalesReportPage({
             {sortedTopSellers.length === 0 ? (
               <p className="text-sm text-slate">No items sold in this range.</p>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="bg-mist/40">
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Type</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Quantity</th>
-                      <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Revenue</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-mist">
-                    {sortedTopSellers.map((row) => (
-                      <tr key={`${row.type}:${row.itemId}`} className="hover:bg-mist/40 transition-colors duration-200">
-                        <td className="px-3 py-2 text-ink">{row.type}</td>
-                        <td className="px-3 py-2 text-ink">{row.name}</td>
-                        <td className="px-3 py-2 font-mono text-right text-ink">{row.quantity}</td>
-                        <td className="px-3 py-2 font-mono text-right text-ink">{row.revenue.toFixed(2)}</td>
+              <>
+                <div className="space-y-3 md:hidden">
+                  {sortedTopSellers.map((row) => (
+                    <div key={`${row.type}:${row.itemId}`} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink" title={row.name}>{row.name}</p>
+                        <p className="text-xs text-slate">{row.type}</p>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Quantity</span>
+                        <span className="font-mono text-ink">{row.quantity}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Revenue</span>
+                        <span className="font-mono text-ink">{row.revenue.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="bg-mist/40">
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Type</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Quantity</th>
+                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Revenue</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-mist">
+                      {sortedTopSellers.map((row) => (
+                        <tr key={`${row.type}:${row.itemId}`} className="hover:bg-mist/40 transition-colors duration-200">
+                          <td className="px-3 py-2 text-ink">{row.type}</td>
+                          <td className="px-3 py-2 text-ink">{row.name}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{row.quantity}</td>
+                          <td className="px-3 py-2 font-mono text-right text-ink">{row.revenue.toFixed(2)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
         </>
