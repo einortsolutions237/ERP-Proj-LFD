@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Branch } from '@/lib/types/branch'
 import Alert from '@/components/ui/Alert'
+import Input from '@/components/ui/Input'
 
 export interface BranchFormProps {
   mode: 'create' | 'edit'
@@ -50,29 +51,15 @@ export default function BranchForm({ mode, branchId, initial }: BranchFormProps)
     <form onSubmit={handleSubmit} className="max-w-md space-y-4">
       <div>
         <label className="block text-sm font-medium text-ink">Name</label>
-        <input
-          required
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
-        />
+        <Input required value={name} onChange={(e) => setName(e.target.value)} />
       </div>
       <div>
         <label className="block text-sm font-medium text-ink">Address</label>
-        <input
-          required
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
-        />
+        <Input required value={address} onChange={(e) => setAddress(e.target.value)} />
       </div>
       <div>
         <label className="block text-sm font-medium text-ink">Phone</label>
-        <input
-          value={phone ?? ''}
-          onChange={(e) => setPhone(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
-        />
+        <Input value={phone ?? ''} onChange={(e) => setPhone(e.target.value)} />
       </div>
       {mode === 'edit' && (
         <div>

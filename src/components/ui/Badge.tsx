@@ -1,25 +1,37 @@
 import type { ReactNode } from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '@/lib/cn'
 
-export type BadgeTone = 'success' | 'warning' | 'error' | 'info' | 'neutral'
+const badgeVariants = cva(
+  'inline-block rounded-[var(--radius-badge)] px-2 py-0.5 text-xs font-medium',
+  {
+    variants: {
+      // Tinted tones use the `-light` token family (soft bg + darkened fg,
+      // every pairing >= 4.5:1 WCAG AA). `neutral` stays on the mist/slate pair.
+      tone: {
+        success: 'bg-success-light text-success-light-foreground',
+        warning: 'bg-warning-light text-warning-light-foreground',
+        error: 'bg-danger-light text-danger-light-foreground',
+        info: 'bg-info-light text-info-light-foreground',
+        neutral: 'bg-mist text-slate',
+      },
+    },
+    defaultVariants: {
+      tone: 'neutral',
+    },
+  }
+)
 
-const TONE_CLASSES: Record<BadgeTone, string> = {
-  success: 'bg-success/10 text-success',
-  warning: 'bg-warning/10 text-warning',
-  error: 'bg-danger/10 text-danger',
-  info: 'bg-info/10 text-info',
-  neutral: 'bg-mist text-slate',
-}
+// Preserve the old exported name so type-importing consumers keep compiling.
+export type BadgeTone = NonNullable<VariantProps<typeof badgeVariants>['tone']>
 
-interface BadgeProps {
-  tone?: BadgeTone
+interface BadgeProps extends VariantProps<typeof badgeVariants> {
   className?: string
   children: ReactNode
 }
 
-export default function Badge({ tone = 'neutral', className = '', children }: BadgeProps) {
-  return (
-    <span className={`inline-block rounded-[var(--radius-badge)] px-2 py-0.5 text-xs font-medium ${TONE_CLASSES[tone]} ${className}`}>
-      {children}
-    </span>
-  )
+export default function Badge({ tone, className, children }: BadgeProps) {
+  return <span className={cn(badgeVariants({ tone }), className)}>{children}</span>
 }
+
+export { badgeVariants }

@@ -35,3 +35,22 @@ with Phase 46.
 
 ## Appended during Phase 45 execution
 _(Tasks 2–11 append here when they encounter page-level work that must be deferred.)_
+
+### Task 5 — EmptyState adoption across existing empty-state markup
+Task 5 created the shared `EmptyState` primitive (`src/components/ui/EmptyState.tsx`:
+optional lucide icon + title + description + optional action slot, rendered as a centered
+dashed-border block). It was **not** retrofitted onto the ~20 existing hand-rolled empty
+states because none is a *purely mechanical* swap — every one is either a plain left-aligned
+`<p className="text-sm text-slate">No … yet.</p>` or a table-cell (`<td>`) message with
+search-aware copy, and none currently carries an icon. Converting any of them to the centered
+`EmptyState` block is a per-page **judgment call** (which icon? add a description? does a
+centered block fit inside an existing table body?), which the Task 5 brief explicitly routes
+here rather than deciding blind. Candidates to revisit in Phase 46 (non-exhaustive):
+- Page/section-level `<p>` empty states: `customers/[id]` purchase history, `leave`,
+  `expenses`, `payroll`, `seminars`, `reports/inventory`, and the clinical sections
+  (`ClinicalSection`, `IntakeSection`, `LabSection`, `NursingVisitForm`), `audit`,
+  `appointments`, `messaging/ThreadView`.
+- In-table empty rows (need a table-aware variant or a colspan wrapper, not the plain block):
+  `SupplierTable`, `StockTable`, `StaffTable`, `ServiceTable`, `ProductTable`, `SalesTable`,
+  `CustomerTable`, `BranchTable`, `DepartmentTable`, `SettingsTable`.
+Each needs an icon/copy decision and (for the tables) a layout decision before adoption.

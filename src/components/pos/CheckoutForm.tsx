@@ -479,7 +479,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                     <Button id="pos-customer-picker-trigger" variant="secondary" onClick={() => setCustomerPickerOpen(true)}>
                       Change
                     </Button>
-                    <Button variant="danger" onClick={removeCustomer}>
+                    <Button variant="destructive" onClick={removeCustomer}>
                       Remove
                     </Button>
                   </div>
@@ -627,7 +627,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                       <span className="shrink-0 font-mono text-sm text-slate">qty 1</span>
                     )}
                     <p className="w-20 shrink-0 text-right font-mono text-sm text-ink">{formatCurrency(line.unitPrice * line.quantity)}</p>
-                    <Button variant="danger" icon onClick={() => removeLine(index)} aria-label={`Remove ${line.name} from cart`}>
+                    <Button variant="destructive" icon onClick={() => removeLine(index)} aria-label={`Remove ${line.name} from cart`}>
                       ×
                     </Button>
                   </div>
