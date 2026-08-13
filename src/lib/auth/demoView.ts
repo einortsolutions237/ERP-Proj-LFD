@@ -1,0 +1,35 @@
+import { getAdminAuth } from '@/lib/firebase/admin'
+import { SESSION_MAX_AGE_SECONDS } from '@/lib/auth/session'
+
+// Mints a real Firebase session cookie for `uid` via the same
+// custom-token -> ID-token exchange this project's engineering
+// live-verification workflow already uses (.claude/skills/verify) and
+// /api/auth/login's strict path already uses for password sign-in.
+// Shared by both /api/auth/demo-view (start) and
+// /api/auth/demo-view/exit — both need to mint a session for a specific,
+// already-known UID, never a password.
+export async function mintSessionCookieForUid(uid: string): Promise<string> {
+  const auth = getAdminAuth()
+  const customToken = await auth.createCustomToken(uid)
+
+  // Environment-aware, unlike /api/auth/login's hardcoded real URL — this
+  // is what makes this route's own behavior testable against the
+  // emulator (see tests/setup/fixtures.ts's mintSessionCookie, which
+  // established this exact conditional for test fixtures already).
+  const emulatorHost = process.env.FIREBASE_AUTH_EMULATOR_HOST
+  const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY
+  const url = emulatorHost
+    ? `http://${emulatorHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=fake-key`
+    : `https://identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=${apiKey}`
+
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: customToken, returnSecureToken: true }),
+  })
+  if (!res.ok) {
+    throw new Error(`demo-view: failed to exchange custom token (${res.status})`)
+  }
+  const { idToken } = await res.json()
+  return auth.createSessionCookie(idToken, { expiresIn: SESSION_MAX_AGE_SECONDS * 1000 })
+}

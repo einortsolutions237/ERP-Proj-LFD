@@ -15,3 +15,16 @@ export function sessionCookieOptions() {
     maxAge: SESSION_MAX_AGE_SECONDS,
   }
 }
+
+export const DEMO_ACTOR_COOKIE_NAME = '__demo_actor'
+
+export function demoActorCookieOptions() {
+  return {
+    name: DEMO_ACTOR_COOKIE_NAME,
+    httpOnly: true,
+    secure: isSecureEnvironment(),
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  }
+}
