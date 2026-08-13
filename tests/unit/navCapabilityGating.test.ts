@@ -23,19 +23,26 @@ function hrefsOf(groups: ReturnType<typeof filterNavGroups>): string[] {
 }
 
 describe('nav capability gating', () => {
-  it('every nav link declares at least one valid capability (no link is ungated)', () => {
+  it('every nav link declares a valid capability OR the intentional-public sentinel', () => {
     expect(NAV_GROUPS.length).toBeGreaterThan(0)
     for (const group of NAV_GROUPS) {
       expect(group.links.length).toBeGreaterThan(0)
       for (const link of group.links) {
+        if (link.capability === null) continue // public-by-design (Dashboard), not an accidental gap
         const caps = Array.isArray(link.capability) ? link.capability : [link.capability]
-        // ungated links would have an empty or missing capability
+        // an accidentally-ungated link would have an empty or invalid capability
         expect(caps.length).toBeGreaterThan(0)
         for (const c of caps) {
           expect(VALID_CAPABILITIES.has(c)).toBe(true)
         }
       }
     }
+  })
+
+  it('the Dashboard link is public-by-design — visible even with ZERO capabilities', () => {
+    const nobody = user('nurse', [])
+    const hrefs = hrefsOf(filterNavGroups(NAV_GROUPS, nobody))
+    expect(hrefs).toContain('/dashboard')
   })
 
   it('nurse does NOT see Payroll, Audit Log, or Settings', () => {
@@ -80,10 +87,16 @@ describe('nav capability gating', () => {
     }
   })
 
-  it('returns no groups when the user holds no capabilities at all', () => {
+  it('with zero capabilities, only the public Dashboard survives — every gated group is hidden', () => {
     const nobody = user('nurse', [])
     const visible = filterNavGroups(NAV_GROUPS, nobody)
-    expect(visible).toEqual([])
+    // OVERVIEW survives solely because of the public Dashboard link; Messages
+    // (messaging.access) is filtered out, and every other group is empty->hidden.
+    expect(visible.map((g) => g.group)).toEqual(['OVERVIEW'])
+    expect(labelsOf(visible)).toEqual(['Dashboard'])
+    for (const group of visible) {
+      expect(group.links.length).toBeGreaterThan(0)
+    }
   })
 
   it('every visible link genuinely passes the real hasEffectiveCapability check', () => {
@@ -92,6 +105,7 @@ describe('nav capability gating', () => {
       const u = user(role)
       for (const group of filterNavGroups(NAV_GROUPS, u)) {
         for (const link of group.links) {
+          if (link.capability === null) continue // public link passes unconditionally by design
           const caps = Array.isArray(link.capability) ? link.capability : [link.capability]
           expect(caps.some((c) => hasEffectiveCapability(u, c))).toBe(true)
         }

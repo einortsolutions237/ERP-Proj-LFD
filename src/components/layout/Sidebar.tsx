@@ -47,11 +47,14 @@ import { hasEffectiveCapability, type Capability, type RoleId } from '@/lib/auth
 export interface NavLink {
   href: string
   label: string
-  // A link may require a SINGLE capability or ANY-OF a list. The union is
-  // resolved with `.some()` in filterNavGroups — matching the exact semantics
-  // the pre-Phase-45 sidebar used. Do NOT change these values: the sidebar is
-  // re-skinned here, never re-gated.
-  capability: Capability | Capability[]
+  // A link may require a SINGLE capability, ANY-OF a list, or be intentionally
+  // PUBLIC (`null`). The union is resolved with `.some()` in filterNavGroups —
+  // matching the exact semantics the pre-Phase-45 sidebar used. `null` is the
+  // explicit "always visible, gated by nothing" sentinel (only the Dashboard
+  // link uses it — it was rendered unconditionally before Phase 45, and must
+  // stay decoupled from any capability, including any Phase-39 override). Do
+  // NOT change these values: the sidebar is re-skinned here, never re-gated.
+  capability: Capability | Capability[] | null
   icon: LucideIcon
 }
 
@@ -61,18 +64,16 @@ export interface NavGroup {
 }
 
 // 5-group regrouping (Phase 45, confirmed). Every link's `capability` is
-// carried over verbatim from the pre-Phase-45 sidebar. The one addition is the
-// Dashboard link's gate: it was previously rendered ungated (always visible).
-// The Phase 45 regression test requires every link to declare a capability, so
-// Dashboard is gated behind `messaging.access` — the system's documented
-// "is this a valid staff account" capability, granted to ALL_ROLES (see its
-// definition in permissions.ts). Under default capabilities this is identical
-// to "always visible"; it is the only intentional gating change in this task.
+// carried over verbatim from the pre-Phase-45 sidebar. The Dashboard link is
+// PUBLIC (`capability: null`) — it was rendered unconditionally before Phase 45
+// and stays that way, decoupled from every capability (including any Phase-39
+// override). `null` is a deliberate always-visible sentinel, NOT an accidental
+// ungated link (the regression test distinguishes the two).
 export const NAV_GROUPS: NavGroup[] = [
   {
     group: 'OVERVIEW',
     links: [
-      { href: '/dashboard', label: 'Dashboard', capability: 'messaging.access', icon: LayoutDashboard },
+      { href: '/dashboard', label: 'Dashboard', capability: null, icon: LayoutDashboard },
       { href: '/messages', label: 'Messages', capability: 'messaging.access', icon: MessageSquare },
     ],
   },
@@ -139,10 +140,12 @@ export const NAV_GROUPS: NavGroup[] = [
 ]
 
 // Pure gating function — safe to import and call in a node-only test.
-// Preserves the two load-bearing behaviors verbatim:
-//  1. ANY-OF union: a link with a Capability[] is visible if the user holds
+// Preserves the load-bearing behaviors verbatim:
+//  1. Public sentinel: a link with `capability: null` is ALWAYS visible,
+//     gated by nothing (the Dashboard link's pre-Phase-45 semantics).
+//  2. ANY-OF union: a link with a Capability[] is visible if the user holds
 //     ANY listed capability (`.some`), exactly as the old inline filter did.
-//  2. Empty-group hiding: a group whose every link is filtered out is dropped
+//  3. Empty-group hiding: a group whose every link is filtered out is dropped
 //     from the result entirely (never rendered as an empty heading).
 export function filterNavGroups(
   groups: NavGroup[],
@@ -151,11 +154,12 @@ export function filterNavGroups(
   return groups
     .map((group) => ({
       ...group,
-      links: group.links.filter((link) =>
-        (Array.isArray(link.capability) ? link.capability : [link.capability]).some((c) =>
+      links: group.links.filter((link) => {
+        if (link.capability === null) return true // intentionally public
+        return (Array.isArray(link.capability) ? link.capability : [link.capability]).some((c) =>
           hasEffectiveCapability(user, c)
         )
-      ),
+      }),
     }))
     .filter((group) => group.links.length > 0)
 }
