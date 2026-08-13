@@ -34,8 +34,8 @@ export async function POST(request: Request) {
     if (!isPositiveInteger(body.durationMinutes)) {
       return NextResponse.json({ error: 'durationMinutes must be an integer of at least 1' }, { status: 400 })
     }
-    if ('description' in body && body.description !== null && !isBoundedString(body.description, MAX_TEXT)) {
-      return NextResponse.json({ error: 'description must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
+    if ('description' in body && body.description !== null && (typeof body.description !== 'string' || body.description.trim().length > MAX_TEXT)) {
+      return NextResponse.json({ error: 'description must be a string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     const db = getAdminFirestore()

@@ -35,8 +35,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if ('name' in body && !isBoundedString(body.name)) {
       return NextResponse.json({ error: 'name must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
-    if ('notes' in body && body.notes !== null && !isBoundedString(body.notes, MAX_TEXT)) {
-      return NextResponse.json({ error: 'notes must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
+    if ('notes' in body && body.notes !== null && (typeof body.notes !== 'string' || body.notes.trim().length > MAX_TEXT)) {
+      return NextResponse.json({ error: 'notes must be a string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     const updates: Record<string, unknown> = { updatedAt: new Date() }

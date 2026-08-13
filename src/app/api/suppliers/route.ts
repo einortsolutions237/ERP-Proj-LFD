@@ -57,8 +57,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: (validationErr as Error).message }, { status: 400 })
     }
 
-    if ('notes' in body && body.notes !== null && !isBoundedString(body.notes, MAX_TEXT)) {
-      return NextResponse.json({ error: 'notes must be a non-empty string of at most 5000 characters, or null' }, { status: 400 })
+    if ('notes' in body && body.notes !== null && (typeof body.notes !== 'string' || body.notes.trim().length > MAX_TEXT)) {
+      return NextResponse.json({ error: 'notes must be a string of at most 5000 characters, or null' }, { status: 400 })
     }
     const notes = isNonEmptyString(body.notes) ? body.notes.trim() : null
 

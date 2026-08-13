@@ -3,6 +3,7 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireAnyCapability, requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import type { IntakeQuestionnaire } from '@/lib/types/intakeQuestionnaire'
+import { isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 const DOC_ID = 'default'
 
@@ -32,10 +33,10 @@ export async function PUT(request: Request) {
     if (!Array.isArray(body.questions) || body.questions.length === 0) {
       return NextResponse.json({ error: 'questions must be a non-empty array' }, { status: 400 })
     }
-    if (!body.questions.every((q: unknown) => typeof q === 'string' && q.trim().length > 0)) {
-      return NextResponse.json({ error: 'every question must be a non-empty string' }, { status: 400 })
+    if (!body.questions.every((q: unknown) => isBoundedString(q, MAX_TEXT))) {
+      return NextResponse.json({ error: 'every question must be a non-empty string of at most 5000 characters' }, { status: 400 })
     }
-    const questions = body.questions.map((q: string) => q.trim())
+    const questions = body.questions.map((q: string) => (q as string).trim())
 
     const db = getAdminFirestore()
     await db.collection('intakeQuestionnaire').doc(DOC_ID).set({
