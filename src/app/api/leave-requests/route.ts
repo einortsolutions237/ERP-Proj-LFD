@@ -3,10 +3,7 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import type { LeaveType } from '@/lib/types/leave-request'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString } from '@/lib/validation'
 
 const LEAVE_TYPES: LeaveType[] = ['annual', 'sick', 'unpaid', 'other']
 
@@ -28,8 +25,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'endDate must be on or after startDate' }, { status: 400 })
     }
 
-    if ('reason' in body && body.reason !== null && !isNonEmptyString(body.reason)) {
-      return NextResponse.json({ error: 'reason must be a non-empty string or null' }, { status: 400 })
+    if ('reason' in body && body.reason !== null && !isBoundedString(body.reason)) {
+      return NextResponse.json({ error: 'reason must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
 
     const db = getAdminFirestore()

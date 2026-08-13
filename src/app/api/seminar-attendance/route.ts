@@ -4,12 +4,9 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { getSeminarAttendance } from '@/lib/clinical/getSeminarAttendance'
 import type { AttendanceMethod } from '@/lib/types/seminarAttendance'
+import { isBoundedString } from '@/lib/validation'
 
 const METHODS: AttendanceMethod[] = ['physical', 'online']
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
 
 export async function GET(request: Request) {
   try {
@@ -33,13 +30,13 @@ export async function POST(request: Request) {
     const user = await requireCapability('seminars.attendance.record')
     const body = await request.json()
 
-    if (!isNonEmptyString(body.seminarId)) {
-      return NextResponse.json({ error: 'seminarId is required' }, { status: 400 })
+    if (!isBoundedString(body.seminarId)) {
+      return NextResponse.json({ error: 'seminarId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.customerId)) {
-      return NextResponse.json({ error: 'customerId is required' }, { status: 400 })
+    if (!isBoundedString(body.customerId)) {
+      return NextResponse.json({ error: 'customerId is required and must be at most 500 characters' }, { status: 400 })
     }
-    if (!isNonEmptyString(body.method) || !METHODS.includes(body.method as AttendanceMethod)) {
+    if (!isBoundedString(body.method) || !METHODS.includes(body.method as AttendanceMethod)) {
       return NextResponse.json({ error: 'method must be physical or online' }, { status: 400 })
     }
 

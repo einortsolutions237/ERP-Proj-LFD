@@ -4,10 +4,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
 import type { LeaveRequest, LeaveStatus } from '@/lib/types/leave-request'
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
+import { isNonEmptyString, isBoundedString } from '@/lib/validation'
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -20,8 +17,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     const status = body.status as LeaveStatus
 
-    if ('reviewNote' in body && body.reviewNote !== null && !isNonEmptyString(body.reviewNote)) {
-      return NextResponse.json({ error: 'reviewNote must be a non-empty string or null' }, { status: 400 })
+    if ('reviewNote' in body && body.reviewNote !== null && !isBoundedString(body.reviewNote)) {
+      return NextResponse.json({ error: 'reviewNote must be a non-empty string of at most 500 characters, or null' }, { status: 400 })
     }
     const reviewNote = isNonEmptyString(body.reviewNote) ? body.reviewNote.trim() : null
 

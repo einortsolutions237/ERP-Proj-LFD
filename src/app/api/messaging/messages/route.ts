@@ -4,12 +4,9 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { canMessage, type MessagingParty } from '@/lib/messaging/canMessage'
 import { getMessagingParty } from '@/lib/messaging/getMessagingParty'
+import { isNonEmptyString } from '@/lib/validation'
 
 const MAX_BODY_LENGTH = 4000
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
 
 function conversationIdFor(uidA: string, uidB: string): string {
   return [uidA, uidB].sort().join('_')

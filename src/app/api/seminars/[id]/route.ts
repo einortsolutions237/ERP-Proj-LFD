@@ -3,12 +3,9 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import type { SeminarFormat } from '@/lib/types/seminar'
+import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
 
 const FORMATS: SeminarFormat[] = ['physical', 'online', 'hybrid']
-
-function isNonEmptyString(value: unknown): value is string {
-  return typeof value === 'string' && value.trim().length > 0
-}
 
 const EDITABLE_FIELDS = ['title', 'description', 'scheduledAt', 'format', 'branchId'] as const
 
@@ -24,19 +21,19 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const existing = doc.data()!
     const body = await request.json()
 
-    if ('title' in body && !isNonEmptyString(body.title)) {
-      return NextResponse.json({ error: 'title must be a non-empty string' }, { status: 400 })
+    if ('title' in body && !isBoundedString(body.title)) {
+      return NextResponse.json({ error: 'title must be a non-empty string of at most 500 characters' }, { status: 400 })
     }
     if ('scheduledAt' in body) {
-      if (!isNonEmptyString(body.scheduledAt) || Number.isNaN(new Date(body.scheduledAt).getTime())) {
+      if (!isBoundedString(body.scheduledAt) || Number.isNaN(new Date(body.scheduledAt).getTime())) {
         return NextResponse.json({ error: 'scheduledAt must be a valid date' }, { status: 400 })
       }
     }
-    if ('format' in body && (!isNonEmptyString(body.format) || !FORMATS.includes(body.format as SeminarFormat))) {
+    if ('format' in body && (!isBoundedString(body.format) || !FORMATS.includes(body.format as SeminarFormat))) {
       return NextResponse.json({ error: 'format must be physical, online, or hybrid' }, { status: 400 })
     }
-    if ('description' in body && body.description !== null && !isNonEmptyString(body.description)) {
-      return NextResponse.json({ error: 'description must be a string or null' }, { status: 400 })
+    if ('description' in body && body.description !== null && !isBoundedString(body.description, MAX_TEXT)) {
+      return NextResponse.json({ error: 'description must be a string of at most 5000 characters, or null' }, { status: 400 })
     }
 
     const nextFormat = ('format' in body ? body.format : existing.format) as SeminarFormat
@@ -48,8 +45,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         }
       } else {
         const candidateBranchId = 'branchId' in body ? body.branchId : existing.branchId
-        if (!isNonEmptyString(candidateBranchId)) {
-          return NextResponse.json({ error: 'branchId is required for a physical or hybrid seminar' }, { status: 400 })
+        if (!isBoundedString(candidateBranchId)) {
+          return NextResponse.json({ error: 'branchId is required for a physical or hybrid seminar and must be at most 500 characters' }, { status: 400 })
         }
         const branchSnap = await db.collection('branches').doc(candidateBranchId.trim()).get()
         if (!branchSnap.exists) {
