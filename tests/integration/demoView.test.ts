@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest'
-import { mockNextHeaders, withSession } from '../setup/mockSession'
+import { mockNextHeaders, withSession, withCookies } from '../setup/mockSession'
 
 mockNextHeaders()
 
@@ -98,7 +98,12 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
     expect(decoded.role).toBe('cashier')
     expect(decoded.uid).toBe(cashierUid)
 
-    expect(getSetCookieValue(res, DEMO_ACTOR_COOKIE_NAME)).toBe(superAdminUid)
+    // The marker cookie now holds an unguessable demoSessions token, never
+    // the actor's raw uid (Security Amendment / C-1 fix) — confirm it's
+    // present and is NOT the raw uid, rather than asserting an exact value.
+    const demoToken = getSetCookieValue(res, DEMO_ACTOR_COOKIE_NAME)
+    expect(demoToken).toBeTruthy()
+    expect(demoToken).not.toBe(superAdminUid)
 
     const auditSnap = await getAdminFirestore().collection('auditLogs')
       .where('action', '==', 'demo_view_start').where('actorUid', '==', superAdminUid).get()
@@ -113,14 +118,39 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
     expect(res.status).toBe(400)
   })
 
-  it('exit restores the real super_admin session, clears the marker cookie, writes a demo_view_end audit entry', async () => {
-    // The shared cookies() mock (tests/setup/mockSession.ts) exposes one
-    // active cookie value regardless of the name the route asks for — the
-    // exit route only ever reads DEMO_ACTOR_COOKIE_NAME, so passing the
-    // real super_admin's raw uid as the "active cookie" value here
-    // correctly simulates the marker cookie without touching the shared
-    // mock helper.
-    const res = await withSession(superAdminUid, () => postDemoViewExit(emptyRequest()))
+  it('exit with an unresolvable token returns 400', async () => {
+    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: 'not-a-real-token' }, () => postDemoViewExit(emptyRequest()))
+    expect(res.status).toBe(400)
+  })
+
+  it('exit with a real token but no session cookie at all returns 403 and mints no session — the exact C-1 escalation shape', async () => {
+    const startRes = await withSession(superAdminCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'cashier' })))
+    const demoToken = getSetCookieValue(startRes, DEMO_ACTOR_COOKIE_NAME)!
+
+    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: demoToken }, () => postDemoViewExit(emptyRequest()))
+    expect(res.status).toBe(403)
+    expect(getSetCookieValue(res, SESSION_COOKIE_NAME)).toBeUndefined()
+  })
+
+  it('exit with a real token but a session belonging to a different, unrelated account returns 403 — C-1 regression', async () => {
+    const startRes = await withSession(superAdminCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'cashier' })))
+    const demoToken = getSetCookieValue(startRes, DEMO_ACTOR_COOKIE_NAME)!
+
+    const other = await seedStaff({ role: 'branch_manager', branchId: branchA, email: 'other-demoview@test.local' })
+
+    const res = await withCookies({ [SESSION_COOKIE_NAME]: other.sessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken }, () => postDemoViewExit(emptyRequest()))
+    expect(res.status).toBe(403)
+  })
+
+  it('exit restores the real super_admin session, clears the marker cookie, deletes the demoSessions doc, writes a demo_view_end audit entry', async () => {
+    const startRes = await withSession(superAdminCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'cashier' })))
+    const targetSessionCookie = getSetCookieValue(startRes, SESSION_COOKIE_NAME)!
+    const demoToken = getSetCookieValue(startRes, DEMO_ACTOR_COOKIE_NAME)!
+
+    const res = await withCookies(
+      { [SESSION_COOKIE_NAME]: targetSessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken },
+      () => postDemoViewExit(emptyRequest())
+    )
     expect(res.status).toBe(200)
 
     const sessionCookieValue = getSetCookieValue(res, SESSION_COOKIE_NAME)
@@ -130,14 +160,54 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
 
     expect(hasMaxAgeZero(res, DEMO_ACTOR_COOKIE_NAME)).toBe(true)
 
+    const sessionDoc = await getAdminFirestore().collection('demoSessions').doc(demoToken).get()
+    expect(sessionDoc.exists).toBe(false)
+
     const auditSnap = await getAdminFirestore().collection('auditLogs')
       .where('action', '==', 'demo_view_end').where('actorUid', '==', superAdminUid).get()
     expect(auditSnap.empty).toBe(false)
+    const entry = auditSnap.docs.find((d) => d.data().details?.outcome === 'ok')
+    expect(entry).toBeTruthy()
+    expect(entry!.data().details.targetRole).toBe('cashier')
   })
 
-  it('exit refuses to restore access if the account is no longer super_admin, and still clears the marker cookie', async () => {
-    const demoted = await seedStaff({ role: 'branch_manager', branchId: branchA, email: 'demoted-demoview@test.local' })
-    const res = await withSession(demoted.uid, () => postDemoViewExit(emptyRequest()))
+  it('exit refuses to restore access if the actor is no longer super_admin, deletes the session doc, clears the cookie, writes a rejected audit entry', async () => {
+    const demotable = await seedStaff({ role: 'super_admin', branchId: branchA, email: 'sa-demotable@test.local' })
+    const startRes = await withSession(demotable.sessionCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'cashier' })))
+    const targetSessionCookie = getSetCookieValue(startRes, SESSION_COOKIE_NAME)!
+    const demoToken = getSetCookieValue(startRes, DEMO_ACTOR_COOKIE_NAME)!
+
+    await getAdminAuth().setCustomUserClaims(demotable.uid, { role: 'branch_manager', branchId: branchA })
+
+    const res = await withCookies(
+      { [SESSION_COOKIE_NAME]: targetSessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken },
+      () => postDemoViewExit(emptyRequest())
+    )
+    expect(res.status).toBe(403)
+    expect(hasMaxAgeZero(res, DEMO_ACTOR_COOKIE_NAME)).toBe(true)
+
+    const sessionDoc = await getAdminFirestore().collection('demoSessions').doc(demoToken).get()
+    expect(sessionDoc.exists).toBe(false)
+
+    const auditSnap = await getAdminFirestore().collection('auditLogs')
+      .where('action', '==', 'demo_view_end').where('actorUid', '==', demotable.uid).get()
+    expect(auditSnap.empty).toBe(false)
+    expect(auditSnap.docs[0].data().details.outcome).toBe('rejected')
+    expect(auditSnap.docs[0].data().details.reason).toBe('actor_no_longer_super_admin')
+  })
+
+  it('exit refuses to restore access if the actor account no longer exists, deletes the session doc, clears the cookie, writes a rejected audit entry', async () => {
+    const deletable = await seedStaff({ role: 'super_admin', branchId: branchA, email: 'sa-deletable@test.local' })
+    const startRes = await withSession(deletable.sessionCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'cashier' })))
+    const targetSessionCookie = getSetCookieValue(startRes, SESSION_COOKIE_NAME)!
+    const demoToken = getSetCookieValue(startRes, DEMO_ACTOR_COOKIE_NAME)!
+
+    await getAdminAuth().deleteUser(deletable.uid)
+
+    const res = await withCookies(
+      { [SESSION_COOKIE_NAME]: targetSessionCookie, [DEMO_ACTOR_COOKIE_NAME]: demoToken },
+      () => postDemoViewExit(emptyRequest())
+    )
     expect(res.status).toBe(403)
     expect(hasMaxAgeZero(res, DEMO_ACTOR_COOKIE_NAME)).toBe(true)
   })

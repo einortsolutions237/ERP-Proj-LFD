@@ -66,3 +66,12 @@ describe('demo-access: config collection (target account map) is fully closed', 
     expect(block).not.toMatch(/allow write[^;]*if request\.auth/)
   })
 })
+
+describe('demo-access: demoSessions collection (active demo-view records) is fully closed', () => {
+  it('demoSessions read AND write are both closed (Admin SDK only)', () => {
+    const block = matchBlock(rules, 'demoSessions')
+    expect(block).toMatch(/allow read,\s*write:\s*if false/)
+    expect(block).not.toMatch(/allow read[^;]*if request\.auth/)
+    expect(block).not.toMatch(/allow write[^;]*if request\.auth/)
+  })
+})

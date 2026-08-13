@@ -124,6 +124,9 @@ service cloud.firestore {
     match /config/{docId} {
       allow read, write: if false; // Admin SDK only — demo-view target-account map (config/demoAccounts), see docs/superpowers/specs/2026-08-13-demo-access-design.md
     }
+    match /demoSessions/{token} {
+      allow read, write: if false; // Admin SDK only — active demo-view records, see docs/superpowers/specs/2026-08-13-demo-access-design.md's Security Amendment
+    }
     match /roleCapabilityOverrides/{role} {
       allow read, write: if false; // all access goes through /api/role-capability-overrides — see CLAUDE.md's Phase 39 section for why overrides don't extend into this file's other two hardcoded role checks (auditLogs/staff)
     }

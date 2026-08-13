@@ -3,7 +3,7 @@ import { getSessionUser } from '@/lib/auth/server-guard'
 import { ASSIGNABLE_ROLES, type RoleId } from '@/lib/auth/permissions'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { sessionCookieOptions, demoActorCookieOptions } from '@/lib/auth/session'
-import { mintSessionCookieForUid } from '@/lib/auth/demoView'
+import { createDemoSession, mintSessionCookieForUid } from '@/lib/auth/demoView'
 import { writeAuditLog } from '@/lib/audit/log'
 
 // The 13 non-super_admin roles super_admin can demo-view as — reuses
@@ -33,10 +33,11 @@ export async function POST(request: Request) {
   }
 
   const sessionCookie = await mintSessionCookieForUid(targetUid)
+  const token = await createDemoSession({ actorUid: user.uid, targetUid, targetRole })
 
   const response = NextResponse.json({ ok: true })
   response.cookies.set(sessionCookieOptions().name, sessionCookie, sessionCookieOptions())
-  response.cookies.set(demoActorCookieOptions().name, user.uid, demoActorCookieOptions())
+  response.cookies.set(demoActorCookieOptions().name, token, demoActorCookieOptions())
 
   await writeAuditLog({
     action: 'demo_view_start',
