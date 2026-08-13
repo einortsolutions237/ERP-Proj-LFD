@@ -62,7 +62,25 @@ export default async function MyLeavePage() {
         {requests.length === 0 ? (
           <p className="text-sm text-slate">No leave requests yet.</p>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+          <>
+          <div className="space-y-3 md:hidden">
+            {requests.map((row) => (
+              <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink">{row.type}</p>
+                    <p className="truncate text-xs text-slate">{row.startDate} – {row.endDate}</p>
+                  </div>
+                  <span className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[row.status] ?? 'bg-slate/10 text-slate'}`}>
+                    {row.status}
+                  </span>
+                </div>
+                <p className="text-xs text-slate">Reason: <span className="text-ink">{row.reason ?? '—'}</span></p>
+                <p className="border-t border-mist pt-2 text-xs text-slate">Review note: <span className="text-ink">{row.reviewNote ?? '—'}</span></p>
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
             <table className="w-full text-sm">
               <thead>
                 <tr className="bg-mist/40">
@@ -92,6 +110,7 @@ export default async function MyLeavePage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </div>
     </div>

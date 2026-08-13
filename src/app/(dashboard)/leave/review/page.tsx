@@ -59,7 +59,24 @@ export default async function ReviewLeavePage() {
       {requests.length === 0 ? (
         <p className="text-sm text-slate">No pending leave requests.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+        <>
+        <div className="space-y-3 md:hidden">
+          {requests.map((row) => (
+            <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{row.staffName}</p>
+                  <p className="truncate text-xs text-slate">{row.type} · {row.startDate} – {row.endDate}</p>
+                </div>
+              </div>
+              <p className="text-xs text-slate">Reason: <span className="text-ink">{row.reason ?? '—'}</span></p>
+              <div className="flex items-center gap-2 border-t border-mist pt-2">
+                <LeaveReviewButtons requestId={row.id} />
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-mist/40">
@@ -87,6 +104,7 @@ export default async function ReviewLeavePage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   )

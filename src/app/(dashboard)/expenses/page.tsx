@@ -62,7 +62,43 @@ export default async function ExpensesPage() {
       ) : (
         <>
           <DownloadCsvButton filename="expenses.csv" csv={csv} />
-          <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+          <div className="space-y-3 md:hidden">
+            {expenses.map((expense) => (
+              <div key={expense.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink" title={expense.description}>
+                      {expense.description}
+                    </p>
+                    <p className="truncate text-xs text-slate">
+                      {expense.date.toDate().toISOString().slice(0, 10)} · {expense.category}
+                    </p>
+                  </div>
+                  <p className="shrink-0 font-mono text-sm text-ink">{expense.amount.toFixed(2)}</p>
+                </div>
+                <p className="text-xs text-slate">
+                  {branchNameById.get(expense.branchId) ?? expense.branchId} · {emailByUid.get(expense.recordedBy) ?? expense.recordedBy}
+                </p>
+                {expense.attachments.length > 0 ? (
+                  <ul className="space-y-0.5 border-t border-mist pt-2">
+                    {expense.attachments.map((a) => (
+                      <li key={a.id} className="text-xs">
+                        <a
+                          href={`/api/attachments/${a.id}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex min-h-11 items-center text-marine underline"
+                        >
+                          {a.fileName}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-mist/40">

@@ -43,7 +43,31 @@ export default async function PayrollPage() {
       {records.length === 0 ? (
         <p className="text-sm text-slate">No payroll records yet.</p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+        <>
+        <div className="space-y-3 md:hidden">
+          {records.map((record) => (
+            <div key={record.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">
+                    {staffNameByUid.get(record.staffId) ?? record.staffId}
+                  </p>
+                  <p className="truncate text-xs text-slate">
+                    {record.payPeriodStart.toDate().toISOString().slice(0, 10)} – {record.payPeriodEnd.toDate().toISOString().slice(0, 10)}
+                  </p>
+                </div>
+                <p className="shrink-0 font-mono text-sm text-ink">{record.grossAmount.toFixed(2)}</p>
+              </div>
+              <p className="text-xs text-slate">
+                {branchNameById.get(record.branchId) ?? record.branchId} · {staffNameByUid.get(record.recordedBy) ?? record.recordedBy}
+              </p>
+              {record.notes ? (
+                <p className="border-t border-mist pt-2 text-xs text-ink">{record.notes}</p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-mist/40">
@@ -69,6 +93,7 @@ export default async function PayrollPage() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   )

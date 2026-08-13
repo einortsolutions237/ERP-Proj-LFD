@@ -124,7 +124,26 @@ export default async function AttendancePage({
           {isHistory ? 'No attendance history.' : 'No attendance records for this day.'}
         </p>
       ) : (
-        <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
+        <>
+        <div className="space-y-3 md:hidden">
+          {rows.map((row) => (
+            <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{row.staffName}</p>
+                  {isHistory && <p className="truncate text-xs text-slate">{row.date}</p>}
+                </div>
+                <span className={`inline-block shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[row.status] ?? 'bg-slate/10 text-slate'}`}>
+                  {row.status}
+                </span>
+              </div>
+              <p className="border-t border-mist pt-2 font-mono text-xs text-ink">
+                In: {row.checkInAt} · Out: {row.checkOutAt ?? '—'}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-mist/40">
@@ -152,6 +171,7 @@ export default async function AttendancePage({
             </tbody>
           </table>
         </div>
+        </>
       )}
     </div>
   )
