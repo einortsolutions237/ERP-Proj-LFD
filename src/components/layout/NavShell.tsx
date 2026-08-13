@@ -33,7 +33,7 @@ function humanizeRole(role: string): string {
     .join(' ')
 }
 
-export default function NavShell({ user, isDemoView, children }: { user: SessionUser; isDemoView: boolean; children: React.ReactNode }) {
+export default function NavShell({ user, isDemoView, initialSidebarCollapsed = false, children }: { user: SessionUser; isDemoView: boolean; initialSidebarCollapsed?: boolean; children: React.ReactNode }) {
   const router = useRouter()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
@@ -54,7 +54,7 @@ export default function NavShell({ user, isDemoView, children }: { user: Session
       {/* Desktop/tablet: sidebar is always visible, no toggle needed. Icon
           + label at lg+, icon-only (tooltip via title attribute) at md-lg. */}
       <div className="hidden md:block print:hidden">
-        <Sidebar role={user.role} effectiveCapabilities={user.effectiveCapabilities} variant="persistent" />
+        <Sidebar role={user.role} effectiveCapabilities={user.effectiveCapabilities} variant="persistent" initialCollapsed={initialSidebarCollapsed} />
       </div>
 
       {/* Mobile: sidebar becomes a dismissible drawer over a backdrop */}

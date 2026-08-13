@@ -13,10 +13,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   const cookieStore = await cookies()
   const isDemoView = Boolean(cookieStore.get(demoActorCookieOptions().name)?.value)
+  // Sidebar collapse is a UI preference persisted in a plain cookie. Read it
+  // server-side and pass the initial value down so the sidebar's first client
+  // render matches the server (no hydration flash). The client toggle writes
+  // this same cookie (see Sidebar.tsx).
+  const initialSidebarCollapsed = cookieStore.get('sidebar_collapsed')?.value === '1'
 
   return (
     <ToastProvider>
-      <NavShell user={user} isDemoView={isDemoView}>{children}</NavShell>
+      <NavShell user={user} isDemoView={isDemoView} initialSidebarCollapsed={initialSidebarCollapsed}>{children}</NavShell>
     </ToastProvider>
   )
 }
