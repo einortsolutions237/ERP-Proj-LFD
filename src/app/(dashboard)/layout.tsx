@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { cookies } from 'next/headers'
 import { getSessionUser } from '@/lib/auth/server-guard'
 import { demoActorCookieOptions } from '@/lib/auth/session'
+import { getBranchName } from '@/lib/branches/getBranchName'
 import NavShell from '@/components/layout/NavShell'
 import ToastProvider from '@/components/ui/ToastProvider'
 
@@ -18,10 +19,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
   // render matches the server (no hydration flash). The client toggle writes
   // this same cookie (see Sidebar.tsx).
   const initialSidebarCollapsed = cookieStore.get('sidebar_collapsed')?.value === '1'
+  // Resolve the session branch's display name server-side (Admin SDK) so the
+  // header's display-only BranchSwitcher shows a real name, not the raw id.
+  const branchName = await getBranchName(user.branchId)
 
   return (
     <ToastProvider>
-      <NavShell user={user} isDemoView={isDemoView} initialSidebarCollapsed={initialSidebarCollapsed}>{children}</NavShell>
+      <NavShell user={user} isDemoView={isDemoView} initialSidebarCollapsed={initialSidebarCollapsed} branchName={branchName}>{children}</NavShell>
     </ToastProvider>
   )
 }

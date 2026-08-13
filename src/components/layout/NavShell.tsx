@@ -1,8 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import Sidebar from './Sidebar'
+import HeaderSearch from './HeaderSearch'
+import BranchSwitcher from './BranchSwitcher'
 import type { SessionUser } from '@/lib/auth/server-guard'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import QueueStatusIndicator from '@/components/pos/QueueStatusIndicator'
@@ -33,7 +36,7 @@ function humanizeRole(role: string): string {
     .join(' ')
 }
 
-export default function NavShell({ user, isDemoView, initialSidebarCollapsed = false, children }: { user: SessionUser; isDemoView: boolean; initialSidebarCollapsed?: boolean; children: React.ReactNode }) {
+export default function NavShell({ user, isDemoView, initialSidebarCollapsed = false, branchName, children }: { user: SessionUser; isDemoView: boolean; initialSidebarCollapsed?: boolean; branchName: string; children: React.ReactNode }) {
   const router = useRouter()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
 
@@ -69,29 +72,54 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
 
       <div className="flex flex-1 flex-col min-w-0">
         {isDemoView && <DemoViewBanner role={user.role} />}
-        <header className="flex items-center justify-between gap-2 border-b border-mist bg-surface px-4 md:px-6 py-3.5 sticky top-0 z-30 print:hidden">
+        <header className="sticky top-0 z-30 flex h-12 items-center gap-2 border-b border-mist bg-surface px-4 md:gap-3 md:px-6 print:hidden">
           <button
             type="button"
             onClick={() => setMobileNavOpen((v) => !v)}
-            className="md:hidden rounded-lg border border-mist px-3 py-1.5 text-sm text-ink transition-colors duration-200 hover:bg-mist"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mist text-ink transition-colors duration-200 hover:bg-mist md:hidden"
             aria-label="Toggle navigation"
             aria-expanded={mobileNavOpen}
           >
             <HamburgerIcon className="h-4 w-4" />
           </button>
-          <span className="min-w-0 flex-1 truncate text-sm text-slate">
-            {user.email} &middot; <span className="font-medium text-ink">{humanizeRole(user.role)}</span>
-          </span>
-          {/* eslint-disable-next-line no-restricted-syntax -- UI display check for which roles see the offline-queue indicator, not Firestore branch-scoping; same non-data-scoping reasoning as the 'cashier' exclusion in eslint.config.mjs */}
-          {(user.role === 'cashier' || user.role === 'branch_manager') && <QueueStatusIndicator />}
-          {!isDemoView && user.role === 'super_admin' && <DemoViewDropdown />}
-          <NotificationBell />
-          <button
-            onClick={handleLogout}
-            className="min-h-11 shrink-0 rounded-lg border border-mist px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-200 hover:border-marine hover:bg-marine hover:text-paper"
+
+          {/* Wordmark — self-hosted monogram + text (no external logo URL, which
+              would trip the Phase 42 CSP). Links home. */}
+          <Link
+            href="/dashboard"
+            aria-label="LFD Services — Dashboard"
+            className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marine"
           >
-            Sign out
-          </button>
+            <span
+              aria-hidden="true"
+              className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-badge)] bg-marine font-display text-[0.625rem] font-bold leading-none tracking-tight text-white"
+            >
+              LFD
+            </span>
+            <span className="hidden font-display text-sm font-semibold tracking-tight text-ink sm:inline">
+              LFD Services
+            </span>
+          </Link>
+
+          <HeaderSearch />
+
+          <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
+            <BranchSwitcher branchName={branchName} role={user.role} />
+            {/* eslint-disable-next-line no-restricted-syntax -- UI display check for which roles see the offline-queue indicator, not Firestore branch-scoping; same non-data-scoping reasoning as the 'cashier' exclusion in eslint.config.mjs */}
+            {(user.role === 'cashier' || user.role === 'branch_manager') && <QueueStatusIndicator />}
+            {!isDemoView && user.role === 'super_admin' && <DemoViewDropdown />}
+            <NotificationBell />
+            <span className="hidden max-w-[16rem] truncate text-sm text-slate lg:block">
+              {user.email} <span className="text-mist">&middot;</span>{' '}
+              <span className="font-medium text-ink">{humanizeRole(user.role)}</span>
+            </span>
+            <button
+              onClick={handleLogout}
+              className="min-h-11 shrink-0 rounded-lg border border-mist px-3 text-sm font-medium text-ink transition-colors duration-200 hover:border-marine hover:bg-marine hover:text-paper md:h-8 md:min-h-0"
+            >
+              Sign out
+            </button>
+          </div>
         </header>
         {/* overflow-x-auto lets wide tables scroll within the content area
             instead of forcing the whole page wider than the viewport. */}
