@@ -139,7 +139,10 @@ originally have:
   token already being unguessable: even a leaked/logged token alone is
   insufficient without also holding a live session as that exact target
   account. Failure → 403, marker cookie cleared, demo session doc left
-  intact (a legitimate caller can still retry).
+  intact — not because this makes the token retryable (it doesn't; the
+  cookie holding it is gone in the same response — see the correction
+  below), but because a session-mismatch is a pre-authorization rejection
+  about the caller, not a decision about a real actor.
 - The live-claims re-check on the *actor* (steps 2 in the original design)
   is unchanged in spirit — it still re-verifies `actorUid`'s current claims
   say `super_admin` before restoring — but now reads `actorUid` from the
@@ -154,8 +157,20 @@ originally have:
   outcome that represents genuine cleanup (successful exit; actor no
   longer `super_admin`; actor account deleted), making a token strictly
   single-use. It is deliberately *not* deleted on the new
-  session-mismatch rejection, so a legitimate caller experiencing a
-  transient failure can still retry with the same token.
+  session-mismatch rejection. **Correction, found by the final
+  whole-branch review:** the original wording here claimed this let "a
+  legitimate caller experiencing a transient failure... retry with the
+  same token" — that is not actually true, since the marker cookie is
+  cleared in that same response, so the caller has no way to present the
+  token again. The doc is genuinely orphaned in this case, not retryable.
+  The decision to leave it undeleted (rather than deleting on every
+  rejection) stands on its own merits — a session-mismatch is a
+  pre-authorization rejection about the *caller*, not a decision about a
+  real actor, so it doesn't warrant the same cleanup-as-audit-signal
+  treatment the two actor-verification failures below get — but the
+  "retryable" justification was wrong and is tracked as part of the
+  no-TTL tech debt this creates (an orphaned token accrues on every
+  session-mismatch, not only on abandoned demo views).
 - `demo_view_end`'s `details` now also carries `targetRole` (available for
   free once `demoSessions` records it), closing the original design's gap
   where the audit trail couldn't answer "which role was this `super_admin`
