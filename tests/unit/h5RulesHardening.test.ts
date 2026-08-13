@@ -57,3 +57,12 @@ describe('M-1: saleIdempotency companion collection is fully closed', () => {
     expect(block).not.toMatch(/allow write[^;]*if request\.auth/)
   })
 })
+
+describe('demo-access: config collection (target account map) is fully closed', () => {
+  it('config read AND write are both closed (Admin SDK only)', () => {
+    const block = matchBlock(rules, 'config')
+    expect(block).toMatch(/allow read,\s*write:\s*if false/)
+    expect(block).not.toMatch(/allow read[^;]*if request\.auth/)
+    expect(block).not.toMatch(/allow write[^;]*if request\.auth/)
+  })
+})
