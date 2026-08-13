@@ -83,6 +83,7 @@ export function DemoViewBanner({ role }: { role: RoleId }) {
       const body = await res.json().catch(() => ({}))
       setError(body.error ?? 'Failed to exit demo view')
       setLoading(false)
+      router.refresh()
       return
     }
     router.push('/dashboard')

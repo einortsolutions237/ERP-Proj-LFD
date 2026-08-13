@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getSessionUser } from '@/lib/auth/server-guard'
 import { ASSIGNABLE_ROLES, type RoleId } from '@/lib/auth/permissions'
-import { getAdminFirestore } from '@/lib/firebase/admin'
+import { getAdminAuth, getAdminFirestore } from '@/lib/firebase/admin'
 import { sessionCookieOptions, demoActorCookieOptions } from '@/lib/auth/session'
 import { createDemoSession, mintSessionCookieForUid } from '@/lib/auth/demoView'
 import { writeAuditLog } from '@/lib/audit/log'
@@ -30,6 +30,16 @@ export async function POST(request: Request) {
   const targetUid = configDoc.data()?.[targetRole] as string | undefined
   if (!targetUid) {
     return NextResponse.json({ error: `Demo account not configured for role '${targetRole}'` }, { status: 500 })
+  }
+
+  // The config/demoAccounts map is a point-in-time snapshot and can drift
+  // if the target account's real role changes after the map was
+  // populated — re-verify live claims before minting, mirroring the exit
+  // route's existing actor re-check, so the session (and audit trail)
+  // never claims a role the account doesn't actually currently hold.
+  const targetUserRecord = await getAdminAuth().getUser(targetUid).catch(() => null)
+  if (!targetUserRecord || targetUserRecord.customClaims?.role !== targetRole) {
+    return NextResponse.json({ error: `Demo account for role '${targetRole}' is misconfigured — its current role no longer matches` }, { status: 500 })
   }
 
   const sessionCookie = await mintSessionCookieForUid(targetUid)

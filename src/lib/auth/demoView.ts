@@ -16,8 +16,11 @@ export async function mintSessionCookieForUid(uid: string): Promise<string> {
 
   // Environment-aware, unlike /api/auth/login's hardcoded real URL — this
   // is what makes this route's own behavior testable against the
-  // emulator (see tests/setup/fixtures.ts's mintSessionCookie, which
-  // established this exact conditional for test fixtures already).
+  // emulator. tests/setup/fixtures.ts's mintSessionCookie uses the same
+  // emulator REST endpoint shape, but unconditionally (it's test-only
+  // code that always runs against the emulator) — this is the first
+  // *production* code path in this app that branches on
+  // FIREBASE_AUTH_EMULATOR_HOST.
   const emulatorHost = process.env.FIREBASE_AUTH_EMULATOR_HOST
   const apiKey = process.env.NEXT_PUBLIC_FIREBASE_API_KEY
   const url = emulatorHost
@@ -57,7 +60,10 @@ export async function createDemoSession(session: DemoSession): Promise<string> {
   return token
 }
 
+const DEMO_SESSION_TOKEN_PATTERN = /^[0-9a-f]{64}$/
+
 export async function getDemoSession(token: string): Promise<DemoSession | null> {
+  if (!DEMO_SESSION_TOKEN_PATTERN.test(token)) return null
   const doc = await getAdminFirestore().collection('demoSessions').doc(token).get()
   if (!doc.exists) return null
   const data = doc.data() as DemoSession

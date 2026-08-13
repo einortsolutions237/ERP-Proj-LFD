@@ -88,6 +88,16 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
     expect(body.error).toMatch(/not configured/i)
   })
 
+  it('returns 500 when the configured target account no longer holds the requested role (drifted config)', async () => {
+    const drifted = await seedStaff({ role: 'branch_manager', branchId: branchA, email: 'drifted-demoview@test.local' })
+    await getAdminFirestore().collection('config').doc('demoAccounts').update({ doctor: drifted.uid })
+
+    const res = await withSession(superAdminCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'doctor' })))
+    expect(res.status).toBe(500)
+    const body = await res.json()
+    expect(body.error).toMatch(/misconfigured/i)
+  })
+
   it('super_admin starting a demo view as cashier: session cookie carries cashier claims, marker cookie is the real actor, audit entry written', async () => {
     const res = await withSession(superAdminCookie, () => postDemoViewStart(jsonRequest({ targetRole: 'cashier' })))
     expect(res.status).toBe(200)
@@ -120,6 +130,11 @@ describe('POST /api/auth/demo-view (start) and /api/auth/demo-view/exit', () => 
 
   it('exit with an unresolvable token returns 400', async () => {
     const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: 'not-a-real-token' }, () => postDemoViewExit(emptyRequest()))
+    expect(res.status).toBe(400)
+  })
+
+  it('exit with a malformed (non-token-shaped) cookie value returns 400, not a 500', async () => {
+    const res = await withCookies({ [DEMO_ACTOR_COOKIE_NAME]: 'not/a/valid/token' }, () => postDemoViewExit(emptyRequest()))
     expect(res.status).toBe(400)
   })
 
