@@ -245,3 +245,45 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 **Proposed enhancement:** a future phase should give this route the same per-field cap treatment the rest of Phase 44.1 gave every other route, deciding a cap tier for each nested field (name/department → `MAX_STRING`; qualifications, if free text, → `MAX_TEXT`; etc.).
 
 **Constraints for the fix (per project decision):** should go through the same review rigor as any other staff-route change, given `PATCH /api/staff/[staffId]` is also where Phase 38.6/39/43's super_admin-protection and role-assignment guards live — a change here needs to be scoped narrowly to the validation gates, not touch those guards.
+
+## TD-17: HeaderSearch regression fix was controller-verified under quota, not subagent-reviewed
+
+**Deferred to:** Phase 45's whole-branch final review (Opus) — flagged during Phase 45 (Front-End Theming Layer), 2026-08-14.
+
+**Found during:** Phase 45, Task 8-fix (the HeaderSearch regression Task 9 surfaced).
+
+**Current state:** `src/components/**/HeaderSearch.tsx`'s fix (commit `f78157a`) replaced a `set-state-in-effect` eslint error (the post-mount `isMac` platform hint) with the `useSyncExternalStore` no-op-subscribe idiom (the exact SSR-safe pattern Task 0 established for read-once charts), and moved `preventDefault()` inside the `if (ENABLED)` guard so the browser's Ctrl+K isn't swallowed app-wide while search is disabled. Both are correct and eslint is clean (0/0). The gap is process, not code: the re-review subagent failed on an account-session quota, so the controller verified the ~3KB diff directly rather than through an independent reviewer — an honest degradation under the hard quota, not a skipped review.
+
+**Why not fixed now:** there is nothing to fix in the code — the fix is believed correct and all gates pass. This entry exists so the missing *independent* review is not silently dropped.
+
+**Proposed enhancement:** Phase 45's whole-branch final review (which re-examines `HeaderSearch` regardless) independently confirms both findings are addressed with no new breakage; on confirmation this entry can be closed. If the final review disagrees, that is the trigger to revisit.
+
+**Constraints for the fix (per project decision):** none beyond the standard — the file touches no protected path (`src/lib/auth/**`, `src/app/api/**`, `firestore.rules`, `functions/**`).
+
+## TD-18: Two Task 10 cosmetic density minors left unfixed
+
+**Deferred to:** Not scheduled (Phase 46 form/density sweep) — flagged during Phase 45, 2026-08-14.
+
+**Found during:** Phase 45, Task 10 (density touch sweep) review.
+
+**Current state:** two small, non-functional inconsistencies were left by the POS/clinical touch-density sweep: (1) `AttendanceWidget.tsx`'s Check In / Check Out buttons dropped the `text-sm` their sibling buttons kept, a within-widget font-size mismatch; (2) some `CheckoutForm.tsx` rows carry a redundant `min-h-11` alongside `size="touch"` (which already guarantees the 44px minimum), harmless duplication. Neither affects behavior, touch-target size, or the palette.
+
+**Why not fixed now:** both are cosmetic tidy-ups with no correctness or accessibility impact; folding them into a bounded density-sweep task risks scope creep, and they belong naturally with Phase 46's form/composition pass.
+
+**Proposed enhancement:** during Phase 46's form sweep, restore `text-sm` on the AttendanceWidget buttons to match peers and drop the redundant `min-h-11` where `size="touch"` already applies.
+
+**Constraints for the fix (per project decision):** purely presentational — must not change touch-target sizing or button variants.
+
+## TD-19: `TwoLineCell` and `EmptyState` primitives are exported but not yet adopted
+
+**Deferred to:** Phase 46 (page composition) — flagged during Phase 45, 2026-08-14.
+
+**Found during:** Phase 45, Tasks 5 and 6.
+
+**Current state:** Phase 45 built two primitives that intentionally ship with zero consumers: `EmptyState` (Task 5, `src/components/ui/`) and the `TwoLineCell` helper on the `DataTable` primitive (Task 6). Both were deliberately *not* adopted during Phase 45 because adopting them changes a screen's **content** (the name+ID two-line cell treatment, and replacing ~20 hand-rolled empty states enumerated in `docs/design/phase-46-candidates.md`), whereas Phase 45's DataTable rollout was strictly chrome-only. They are ready to use, just unused.
+
+**Why not fixed now:** adoption is content/composition work, which is exactly Phase 46's remit, not the theming layer's — pulling it into Phase 45 would have broken the chrome-only invariant the DataTable review verified byte-for-byte across all 18 tables.
+
+**Proposed enhancement:** Phase 46 adopts `TwoLineCell` for the name+ID columns and `EmptyState` for the hand-rolled empty states listed in `phase-46-candidates.md`, per table/screen.
+
+**Constraints for the fix (per project decision):** each adoption is a content change and should be reviewed as such, not treated as a mechanical class-string swap.
