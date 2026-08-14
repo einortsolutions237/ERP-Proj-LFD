@@ -83,8 +83,9 @@ export default function ClinicalSection({
                             <div className="flex items-center justify-end gap-2">
                               <Button
                                 variant="secondary"
+                                size="touch"
                                 onClick={() => setOrderingForTreatmentId((prev) => (prev === row.id ? null : row.id))}
-                                className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
+                                className="rounded-lg px-3 text-xs hover:bg-mist/40"
                               >
                                 Order lab test
                               </Button>
@@ -115,6 +116,7 @@ export default function ClinicalSection({
             <div className="space-y-3">
               <div className="flex items-center gap-2">
                 <Button
+                  size="touch"
                   onClick={() => {
                     setShowForm((prev) => !prev)
                     setTreatmentSaved(false)

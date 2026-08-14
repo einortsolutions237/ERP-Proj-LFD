@@ -48,7 +48,7 @@ export default async function AppointmentsPage({
           <select
             name="doctorUid"
             defaultValue={doctorUid ?? ''}
-            className="rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+            className="min-h-11 rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
           >
             <option value="">All doctors</option>
             {doctors.map((d) => (
@@ -61,7 +61,8 @@ export default async function AppointmentsPage({
         <Button
           type="submit"
           variant="secondary"
-          className="min-h-11 rounded-lg px-3 text-sm"
+          size="touch"
+          className="rounded-lg px-3 text-sm"
         >
           Filter
         </Button>

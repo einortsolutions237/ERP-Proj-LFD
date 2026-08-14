@@ -111,10 +111,10 @@ export default async function AttendancePage({
               type="date"
               name="date"
               defaultValue={date}
-              className="rounded-lg border border-mist bg-paper px-3 py-2 text-sm text-ink focus:border-marine"
+              className="min-h-11 rounded-lg border border-mist bg-paper px-3 py-2 text-sm text-ink focus:border-marine"
             />
           </div>
-          <Button type="submit" className="min-h-11 rounded-lg px-3 text-sm">
+          <Button type="submit" size="touch" className="rounded-lg px-3 text-sm">
             View day
           </Button>
         </form>

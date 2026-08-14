@@ -59,7 +59,7 @@ export default function TreatmentForm({ customerId, onDone }: TreatmentFormProps
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       <div>
@@ -68,7 +68,7 @@ export default function TreatmentForm({ customerId, onDone }: TreatmentFormProps
           required
           value={diagnosis}
           onChange={(e) => setDiagnosis(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       <div>
@@ -76,7 +76,7 @@ export default function TreatmentForm({ customerId, onDone }: TreatmentFormProps
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       <div>
@@ -84,7 +84,7 @@ export default function TreatmentForm({ customerId, onDone }: TreatmentFormProps
         <textarea
           value={prescription}
           onChange={(e) => setPrescription(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       <div>
@@ -92,12 +92,12 @@ export default function TreatmentForm({ customerId, onDone }: TreatmentFormProps
         <input
           value={linkedSaleId}
           onChange={(e) => setLinkedSaleId(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       {error && <Alert tone="error" inline>{error}</Alert>}
       <div className="space-y-1">
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" size="touch" loading={submitting}>
           Add treatment
         </Button>
         <p className="text-xs text-slate">This record can&rsquo;t be edited after saving.</p>

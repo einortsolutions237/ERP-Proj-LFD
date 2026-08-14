@@ -90,8 +90,9 @@ export default function LabSection({ customerId, orders, canOrder, canEnterResul
                   {canEnterResults && order.status === 'ordered' && (
                     <Button
                       variant="secondary"
+                      size="touch"
                       onClick={() => setResultsOrderId((prev) => (prev === order.id ? null : order.id))}
-                      className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
+                      className="rounded-lg px-3 text-xs hover:bg-mist/40"
                     >
                       Enter results
                     </Button>
@@ -186,6 +187,7 @@ export default function LabSection({ customerId, orders, canOrder, canEnterResul
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <Button
+              size="touch"
               onClick={() => {
                 setShowOrderForm((prev) => !prev)
                 setOrderSaved(false)

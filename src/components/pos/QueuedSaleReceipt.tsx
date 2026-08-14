@@ -39,6 +39,7 @@ export default function QueuedSaleReceipt({ receipt, onNewSale }: QueuedSaleRece
       <p className="text-xs text-slate">Queued at {new Date(receipt.createdAtLocal).toLocaleString()}</p>
       <Button
         onClick={onNewSale}
+        size="touch"
         className="w-full rounded-lg px-3 py-2.5 hover:opacity-90"
       >
         Start new sale

@@ -79,7 +79,7 @@ export default function NursingVisitForm({ customerId, onDone }: NursingVisitFor
           <input
             value={height}
             onChange={(e) => setHeight(e.target.value)}
-            className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+            className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
           />
         </div>
         <div>
@@ -87,7 +87,7 @@ export default function NursingVisitForm({ customerId, onDone }: NursingVisitFor
           <input
             value={weight}
             onChange={(e) => setWeight(e.target.value)}
-            className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+            className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
           />
         </div>
         <div>
@@ -95,7 +95,7 @@ export default function NursingVisitForm({ customerId, onDone }: NursingVisitFor
           <input
             value={bloodPressure}
             onChange={(e) => setBloodPressure(e.target.value)}
-            className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+            className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
           />
         </div>
       </div>
@@ -110,7 +110,7 @@ export default function NursingVisitForm({ customerId, onDone }: NursingVisitFor
               <textarea
                 value={answers[i] ?? ''}
                 onChange={(e) => setAnswers((prev) => prev.map((a, idx) => (idx === i ? e.target.value : a)))}
-                className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+                className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
               />
             </div>
           ))}
@@ -119,7 +119,7 @@ export default function NursingVisitForm({ customerId, onDone }: NursingVisitFor
 
       {error && <Alert tone="error" inline>{error}</Alert>}
       <div className="space-y-1">
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" size="touch" loading={submitting}>
           Record visit
         </Button>
         <p className="text-xs text-slate">This visit can&rsquo;t be edited after saving.</p>

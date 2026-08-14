@@ -58,7 +58,7 @@ export default function LabOrderForm({ customerId, treatmentId, onDone }: LabOrd
           value={testName}
           onChange={(e) => setTestName(e.target.value)}
           placeholder="e.g. Complete Blood Count"
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       <div>
@@ -66,12 +66,12 @@ export default function LabOrderForm({ customerId, treatmentId, onDone }: LabOrd
         <textarea
           value={instructions}
           onChange={(e) => setInstructions(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       {error && <Alert tone="error" inline>{error}</Alert>}
       <div className="space-y-1">
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" size="touch" loading={submitting}>
           Order lab test
         </Button>
         <p className="text-xs text-slate">This order can&rsquo;t be edited after saving.</p>

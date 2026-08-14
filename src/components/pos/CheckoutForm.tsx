@@ -422,6 +422,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
               <Button
                 key={product.id}
                 variant="ghost"
+                size="touch"
                 onClick={() => addProduct(product)}
                 className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-mist"
               >
@@ -450,6 +451,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
             <Button
               key={service.id}
               variant="ghost"
+              size="touch"
               onClick={() => addService(service)}
               className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-mist"
             >
@@ -476,10 +478,10 @@ export default function CheckoutForm({ products, services, customers, branchId }
                     {selectedCustomer.name} <span className="text-slate">({selectedCustomer.phone})</span>
                   </span>
                   <div className="flex shrink-0 gap-2">
-                    <Button id="pos-customer-picker-trigger" variant="secondary" onClick={() => setCustomerPickerOpen(true)}>
+                    <Button id="pos-customer-picker-trigger" variant="secondary" size="touch" onClick={() => setCustomerPickerOpen(true)}>
                       Change
                     </Button>
-                    <Button variant="destructive" onClick={removeCustomer}>
+                    <Button variant="destructive" size="touch" onClick={removeCustomer}>
                       Remove
                     </Button>
                   </div>
@@ -487,7 +489,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
               ) : (
                 <>
                   <span className="text-sm text-slate">Walk-in</span>
-                  <Button id="pos-customer-picker-trigger" variant="secondary" onClick={() => setCustomerPickerOpen(true)}>
+                  <Button id="pos-customer-picker-trigger" variant="secondary" size="touch" onClick={() => setCustomerPickerOpen(true)}>
                     Attach customer
                   </Button>
                 </>
@@ -508,7 +510,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                   placeholder="Search name or phone…"
                   className="min-h-11 flex-1 rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
                 />
-                <Button variant="secondary" className="shrink-0" onClick={() => setCustomerPickerOpen(false)}>
+                <Button variant="secondary" size="touch" className="shrink-0" onClick={() => setCustomerPickerOpen(false)}>
                   Close
                 </Button>
               </div>
@@ -518,6 +520,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                   <Button
                     key={c.id}
                     variant="ghost"
+                    size="touch"
                     onClick={() => selectCustomer(c.id)}
                     className="flex min-h-11 w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-mist"
                   >
@@ -556,6 +559,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                 />
                 {quickAddError && <Alert tone="error" inline>{quickAddError}</Alert>}
                 <Button
+                  size="touch"
                   onClick={handleQuickAdd}
                   disabled={!quickAddName.trim() || !quickAddPhone.trim()}
                   loading={quickAddSubmitting}
@@ -599,7 +603,8 @@ export default function CheckoutForm({ products, services, customers, branchId }
                       <div className="flex shrink-0 items-center gap-1">
                         <Button
                           variant="secondary"
-                          icon
+                          size="touch"
+                          className="w-11 shrink-0 px-0"
                           onClick={() => setLineQuantity(index, line.quantity - 1)}
                           aria-label={`Decrease quantity of ${line.name}`}
                         >
@@ -612,11 +617,12 @@ export default function CheckoutForm({ products, services, customers, branchId }
                           value={line.quantity}
                           onChange={(e) => setLineQuantity(index, Number(e.target.value))}
                           aria-label={`Quantity of ${line.name}`}
-                          className="w-14 rounded-lg border border-mist px-2 py-1 text-center font-mono text-ink"
+                          className="min-h-11 w-14 rounded-lg border border-mist px-2 py-1 text-center font-mono text-ink"
                         />
                         <Button
                           variant="secondary"
-                          icon
+                          size="touch"
+                          className="w-11 shrink-0 px-0"
                           onClick={() => setLineQuantity(index, line.quantity + 1)}
                           aria-label={`Increase quantity of ${line.name}`}
                         >
@@ -627,7 +633,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                       <span className="shrink-0 font-mono text-sm text-slate">qty 1</span>
                     )}
                     <p className="w-20 shrink-0 text-right font-mono text-sm text-ink">{formatCurrency(line.unitPrice * line.quantity)}</p>
-                    <Button variant="destructive" icon onClick={() => removeLine(index)} aria-label={`Remove ${line.name} from cart`}>
+                    <Button variant="destructive" size="touch" className="w-11 shrink-0 px-0" onClick={() => removeLine(index)} aria-label={`Remove ${line.name} from cart`}>
                       ×
                     </Button>
                   </div>
@@ -730,6 +736,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
 
         <Button
           type="submit"
+          size="touch"
           disabled={submitDisabled}
           loading={submitting}
           className="fixed inset-x-0 bottom-0 z-30 w-full rounded-none border-t border-mist md:static md:inset-auto md:z-auto md:w-auto md:rounded-[var(--radius-control)] md:border-0"

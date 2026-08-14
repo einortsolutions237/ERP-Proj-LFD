@@ -108,7 +108,8 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                   variant="secondary"
                   disabled={submittingId === row.id}
                   onClick={() => updateStatus(row.id, 'completed')}
-                  className="min-h-11 rounded-lg px-3 text-xs"
+                  size="touch"
+                  className="rounded-lg px-3 text-xs"
                 >
                   {submittingId === row.id && submittingAction === 'completed' ? 'Completing…' : 'Complete'}
                 </Button>
@@ -116,7 +117,8 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                   variant="secondary"
                   disabled={submittingId === row.id}
                   onClick={() => updateStatus(row.id, 'no_show')}
-                  className="min-h-11 rounded-lg px-3 text-xs"
+                  size="touch"
+                  className="rounded-lg px-3 text-xs"
                 >
                   {submittingId === row.id && submittingAction === 'no_show' ? 'Marking…' : 'No-show'}
                 </Button>
@@ -130,13 +132,14 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                       value={cancelReason}
                       onChange={(e) => setCancelReason(e.target.value)}
                       placeholder="Reason (optional)"
-                      className="rounded-lg border border-mist bg-paper px-2 py-1 text-xs text-ink placeholder:text-slate focus:border-marine"
+                      className="min-h-11 rounded-lg border border-mist bg-paper px-2 py-1 text-xs text-ink placeholder:text-slate focus:border-marine"
                     />
                     <Button
                       variant="ghost"
                       disabled={submittingId === row.id}
                       onClick={() => updateStatus(row.id, 'cancelled', cancelReason)}
-                      className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
+                      size="touch"
+                      className="rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                     >
                       {submittingId === row.id && submittingAction === 'cancelled' ? 'Cancelling…' : 'Confirm cancel'}
                     </Button>
@@ -144,8 +147,9 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                 ) : (
                   <Button
                     variant="ghost"
+                    size="touch"
                     onClick={() => setCancelingId(row.id)}
-                    className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
+                    className="rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                   >
                     Cancel
                   </Button>
@@ -191,7 +195,8 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                           variant="secondary"
                           disabled={submittingId === row.id}
                           onClick={() => updateStatus(row.id, 'completed')}
-                          className="min-h-11 rounded-lg px-3 text-xs"
+                          size="touch"
+                          className="rounded-lg px-3 text-xs"
                         >
                           {submittingId === row.id && submittingAction === 'completed' ? 'Completing…' : 'Complete'}
                         </Button>
@@ -199,7 +204,8 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                           variant="secondary"
                           disabled={submittingId === row.id}
                           onClick={() => updateStatus(row.id, 'no_show')}
-                          className="min-h-11 rounded-lg px-3 text-xs"
+                          size="touch"
+                          className="rounded-lg px-3 text-xs"
                         >
                           {submittingId === row.id && submittingAction === 'no_show' ? 'Marking…' : 'No-show'}
                         </Button>
@@ -213,13 +219,14 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                               value={cancelReason}
                               onChange={(e) => setCancelReason(e.target.value)}
                               placeholder="Reason (optional)"
-                              className="rounded-lg border border-mist bg-paper px-2 py-1 text-xs text-ink placeholder:text-slate focus:border-marine"
+                              className="min-h-11 rounded-lg border border-mist bg-paper px-2 py-1 text-xs text-ink placeholder:text-slate focus:border-marine"
                             />
                             <Button
                               variant="ghost"
                               disabled={submittingId === row.id}
                               onClick={() => updateStatus(row.id, 'cancelled', cancelReason)}
-                              className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
+                              size="touch"
+                              className="rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                             >
                               {submittingId === row.id && submittingAction === 'cancelled' ? 'Cancelling…' : 'Confirm cancel'}
                             </Button>
@@ -227,8 +234,9 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
                         ) : (
                           <Button
                             variant="ghost"
+                            size="touch"
                             onClick={() => setCancelingId(row.id)}
-                            className="min-h-11 rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
+                            className="rounded-lg border border-danger px-3 text-xs text-danger hover:bg-danger/10"
                           >
                             Cancel
                           </Button>

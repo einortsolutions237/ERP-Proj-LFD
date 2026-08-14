@@ -55,6 +55,17 @@ here rather than deciding blind. Candidates to revisit in Phase 46 (non-exhausti
   `CustomerTable`, `BranchTable`, `DepartmentTable`, `SettingsTable`.
 Each needs an icon/copy decision and (for the tables) a layout decision before adoption.
 
+### Task 10 — StatSummary KPI micro-label copy
+Task 10 restyled `StatSummary` to the sample's KPI card (uppercase micro-label + value + optional
+icon chip / delta line). The dashboard widgets that consume it pass **full descriptive sentences**
+as the `label` (e.g. "products at or below reorder threshold", "deliveries owed to customers"),
+which the uppercase micro-label treatment renders as a long all-caps string that can wrap to 2–3
+lines. It reads fine and is not broken, but the KPI micro-label convention wants a **short** label
+(e.g. "LOW STOCK", "OWED"). Shortening each widget's label copy — and optionally passing the new
+`icon`/`delta` props to fill out the KPI card — is a per-widget copy/composition decision, so it is
+deferred here rather than changed mechanically in Phase 45. The `icon`/`delta` props are optional
+and unused by current consumers; wiring them in is Phase 46's call.
+
 ### Task 6 — `TwoLineCell` adoption (name + ID two-line cells)
 Task 6 built and exported `TwoLineCell` in `src/components/ui/DataTable.tsx` (primary label + `font-mono`
 sub-label at `text-xs`, the sample's name+ID treatment) but adopted it in **zero** tables — restructuring a

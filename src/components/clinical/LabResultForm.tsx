@@ -82,7 +82,7 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
               required
               value={row.parameter}
               onChange={(e) => updateRow(i, 'parameter', e.target.value)}
-              className="w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
+              className="min-h-11 w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
             />
           </div>
           <div>
@@ -91,7 +91,7 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
               required
               value={row.value}
               onChange={(e) => updateRow(i, 'value', e.target.value)}
-              className="w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
+              className="min-h-11 w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
             />
           </div>
           <div>
@@ -99,7 +99,7 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
             <input
               value={row.unit}
               onChange={(e) => updateRow(i, 'unit', e.target.value)}
-              className="w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
+              className="min-h-11 w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
             />
           </div>
           <div>
@@ -107,7 +107,7 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
             <input
               value={row.referenceRange}
               onChange={(e) => updateRow(i, 'referenceRange', e.target.value)}
-              className="w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
+              className="min-h-11 w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
             />
           </div>
           <div className="flex items-end gap-1">
@@ -116,7 +116,7 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
               <select
                 value={row.flag}
                 onChange={(e) => updateRow(i, 'flag', e.target.value)}
-                className="w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
+                className="min-h-11 w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
               >
                 <option value="">—</option>
                 <option value="normal">Normal</option>
@@ -126,11 +126,11 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
             </div>
             <Button
               variant="secondary"
-              size="icon"
+              size="touch"
               onClick={() => removeRow(i)}
               disabled={rows.length === 1}
               aria-label={`Remove row ${i + 1}`}
-              className="rounded-lg hover:bg-mist/40"
+              className="w-11 shrink-0 rounded-lg px-0 hover:bg-mist/40"
             >
               −
             </Button>
@@ -139,8 +139,9 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
       ))}
       <Button
         variant="secondary"
+        size="touch"
         onClick={addRow}
-        className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
+        className="rounded-lg px-3 text-xs hover:bg-mist/40"
       >
         + Add row
       </Button>
@@ -149,12 +150,12 @@ export default function LabResultForm({ labOrderId, onDone }: LabResultFormProps
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-2 py-1 text-sm text-ink focus:border-marine"
         />
       </div>
       {error && <Alert tone="error" inline>{error}</Alert>}
       <div className="space-y-1">
-        <Button type="submit" loading={submitting}>
+        <Button type="submit" size="touch" loading={submitting}>
           Save results
         </Button>
         <p className="text-xs text-slate">Results can&rsquo;t be edited after saving.</p>

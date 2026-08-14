@@ -64,13 +64,13 @@ export default function AppointmentForm({ customers, doctors, defaultCustomerId 
           value={customerSearch}
           onChange={(e) => setCustomerSearch(e.target.value)}
           placeholder="Search name or phone…"
-          className="mb-2 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="mb-2 min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
         <select
           required
           value={customerId}
           onChange={(e) => setCustomerId(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
         >
           <option value="" disabled>
             Select a customer…
@@ -88,7 +88,7 @@ export default function AppointmentForm({ customers, doctors, defaultCustomerId 
           required
           value={doctorUid}
           onChange={(e) => setDoctorUid(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
         >
           <option value="" disabled>
             Select a doctor…
@@ -107,7 +107,7 @@ export default function AppointmentForm({ customers, doctors, defaultCustomerId 
           type="datetime-local"
           value={scheduledAt}
           onChange={(e) => setScheduledAt(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
         />
       </div>
       <div>
@@ -119,7 +119,7 @@ export default function AppointmentForm({ customers, doctors, defaultCustomerId 
           step={5}
           value={durationMinutes}
           onChange={(e) => setDurationMinutes(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
         />
       </div>
       <div>
@@ -127,7 +127,7 @@ export default function AppointmentForm({ customers, doctors, defaultCustomerId 
         <input
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+          className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
       {error && (
@@ -138,7 +138,8 @@ export default function AppointmentForm({ customers, doctors, defaultCustomerId 
       <Button
         type="submit"
         disabled={submitting}
-        className="min-h-11 rounded-lg px-3"
+        size="touch"
+        className="rounded-lg px-3"
       >
         {submitting ? 'Booking…' : 'Book appointment'}
       </Button>

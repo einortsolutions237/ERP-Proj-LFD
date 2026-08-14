@@ -57,13 +57,14 @@ export default function AttachScanForm({ labResultId, onDone }: AttachScanFormPr
         ref={fileInputRef}
         type="file"
         accept="image/jpeg,image/png,application/pdf"
-        className="text-xs text-ink"
+        className="min-h-11 text-xs text-ink"
       />
       <Button
         type="submit"
         variant="secondary"
+        size="touch"
         disabled={uploading}
-        className="min-h-11 shrink-0 rounded-lg px-3 text-xs hover:bg-mist/40"
+        className="shrink-0 rounded-lg px-3 text-xs hover:bg-mist/40"
       >
         {uploading ? 'Uploading…' : 'Attach scan'}
       </Button>

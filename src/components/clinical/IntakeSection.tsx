@@ -56,6 +56,7 @@ export default function IntakeSection({ customerId, demographics, visits, canRec
             <div className="flex items-center gap-2">
               <Button
                 variant="secondary"
+                size="touch"
                 onClick={() => {
                   setShowDemographicsForm((prev) => !prev)
                   setDemographicsSaved(false)
@@ -115,6 +116,7 @@ export default function IntakeSection({ customerId, demographics, visits, canRec
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <Button
+                size="touch"
                 onClick={() => {
                   setShowVisitForm((prev) => !prev)
                   setVisitSaved(false)

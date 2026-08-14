@@ -65,12 +65,13 @@ export default function QuestionnaireEditor({ initialQuestions }: QuestionnaireE
               value={q}
               onChange={(e) => updateQuestion(i, e.target.value)}
               placeholder={`Question ${i + 1}`}
-              className="flex-1 rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+              className="min-h-11 flex-1 rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
             />
             <Button
               variant="secondary"
+              size="touch"
               onClick={() => removeQuestion(i)}
-              className="min-h-11 rounded-lg px-3 text-sm"
+              className="rounded-lg px-3 text-sm"
             >
               Remove
             </Button>
@@ -80,8 +81,9 @@ export default function QuestionnaireEditor({ initialQuestions }: QuestionnaireE
 
       <Button
         variant="secondary"
+        size="touch"
         onClick={addQuestion}
-        className="min-h-11 rounded-lg px-3 text-sm"
+        className="rounded-lg px-3 text-sm"
       >
         Add question
       </Button>
@@ -102,7 +104,8 @@ export default function QuestionnaireEditor({ initialQuestions }: QuestionnaireE
         <Button
           onClick={handleSave}
           disabled={saving}
-          className="min-h-11 rounded-lg px-3"
+          size="touch"
+          className="rounded-lg px-3"
         >
           {saving ? 'Saving…' : 'Save questionnaire'}
         </Button>
