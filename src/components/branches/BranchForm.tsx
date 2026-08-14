@@ -68,7 +68,7 @@ export default function BranchForm({ mode, branchId, initial }: BranchFormProps)
           <select
             value={active ? 'active' : 'inactive'}
             onChange={(e) => setActive(e.target.value === 'active')}
-            className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+            className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine md:h-8 md:min-h-0 md:py-1"
           >
             <option value="active">active</option>
             <option value="inactive">inactive</option>

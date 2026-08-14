@@ -55,8 +55,9 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
       >
         Skip to content
       </a>
-      {/* Desktop/tablet: sidebar is always visible, no toggle needed. Icon
-          + label at lg+, icon-only (tooltip via title attribute) at md-lg. */}
+      {/* Desktop/tablet: sidebar is always visible at md+ (no toggle needed).
+          Shows icon + label in a 220px-wide rail unless the user collapses it
+          to an icon-only rail (tooltip via title attribute). */}
       <div className="hidden md:block print:hidden">
         <Sidebar role={user.role} effectiveCapabilities={user.effectiveCapabilities} variant="persistent" initialCollapsed={initialSidebarCollapsed} />
       </div>

@@ -108,8 +108,9 @@ export default function QueueStatusIndicator() {
     <div className="relative" ref={containerRef}>
       <Button
         variant="secondary"
+        size="touch"
         onClick={() => setOpen((v) => !v)}
-        className="relative min-h-11 rounded-lg px-3 text-sm"
+        className="relative rounded-lg px-3 text-sm"
         aria-expanded={open}
         aria-haspopup="true"
       >

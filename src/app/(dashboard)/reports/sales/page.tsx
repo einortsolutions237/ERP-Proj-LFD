@@ -150,7 +150,7 @@ export default async function SalesReportPage({
                 data={[...report.byBranch]
                   .sort((a, b) => b.revenue - a.revenue)
                   .map((row) => ({ label: row.branchName, value: row.revenue }))}
-                color="#2563eb"
+                color="#1d4ed8"
                 valueLabel="Revenue"
                 ariaLabel="Bar chart: revenue by branch"
               />
@@ -164,7 +164,7 @@ export default async function SalesReportPage({
                 data={[...report.byPaymentMethod]
                   .sort((a, b) => b.amount - a.amount)
                   .map((row) => ({ label: row.method, value: row.amount }))}
-                color="#2563eb"
+                color="#1d4ed8"
                 valueLabel="Revenue"
                 ariaLabel="Bar chart: revenue by payment method"
               />
@@ -178,7 +178,7 @@ export default async function SalesReportPage({
                 data={sortedTopSellers
                   .slice(0, 5)
                   .map((row) => ({ label: row.name, value: sortBy === 'quantity' ? row.quantity : row.revenue }))}
-                color="#2563eb"
+                color="#1d4ed8"
                 valueLabel={sortBy === 'quantity' ? 'Quantity' : 'Revenue'}
                 ariaLabel={`Bar chart: top 5 sellers by ${sortBy === 'quantity' ? 'quantity' : 'revenue'}`}
               />

@@ -8,8 +8,8 @@ import type { RevenueTrendPoint } from '@/lib/dashboard/revenueTrend'
 // must be updated here too if those tokens ever change. This is the one
 // deliberate, narrow exception to this app's "zero hardcoded hex" invariant
 // (confirmed clean as of Phase 21), required by the charting library itself.
-const MARINE = '#0f5c66'
-const MIST = '#e2e8f0'
+const MARINE = '#047857'
+const MIST = '#e5e7eb'
 const SLATE = '#475569'
 
 export default function RevenueTrendChart({ data }: { data: RevenueTrendPoint[] }) {

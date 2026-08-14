@@ -46,8 +46,9 @@ export default function VoidSaleButton({ saleId }: VoidSaleButtonProps) {
     return (
       <Button
         variant="destructive"
+        size="touch"
         onClick={() => setExpanded(true)}
-        className="min-h-11 rounded-lg px-3 text-sm"
+        className="rounded-lg px-3 text-sm"
       >
         Void sale
       </Button>
@@ -78,17 +79,19 @@ export default function VoidSaleButton({ saleId }: VoidSaleButtonProps) {
       <div className="flex gap-2">
         <Button
           variant="destructive"
+          size="touch"
           onClick={handleConfirm}
           disabled={submitting || reason.trim().length === 0}
-          className="min-h-11 rounded-lg px-3 text-sm"
+          className="rounded-lg px-3 text-sm"
         >
           {submitting ? 'Voiding…' : 'Confirm void'}
         </Button>
         <Button
           variant="secondary"
+          size="touch"
           onClick={handleCancel}
           disabled={submitting}
-          className="min-h-11 rounded-lg px-3 text-sm"
+          className="rounded-lg px-3 text-sm"
         >
           Cancel
         </Button>

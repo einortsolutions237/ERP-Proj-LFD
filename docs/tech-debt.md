@@ -246,33 +246,27 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 
 **Constraints for the fix (per project decision):** should go through the same review rigor as any other staff-route change, given `PATCH /api/staff/[staffId]` is also where Phase 38.6/39/43's super_admin-protection and role-assignment guards live — a change here needs to be scoped narrowly to the validation gates, not touch those guards.
 
-## TD-17: HeaderSearch regression fix was controller-verified under quota, not subagent-reviewed
-
-**Deferred to:** Phase 45's whole-branch final review (Opus) — flagged during Phase 45 (Front-End Theming Layer), 2026-08-14.
+## TD-17: HeaderSearch regression fix was controller-verified under quota, not subagent-reviewed — RESOLVED (Phase 45 final review, 2026-08-14)
 
 **Found during:** Phase 45, Task 8-fix (the HeaderSearch regression Task 9 surfaced).
 
-**Current state:** `src/components/**/HeaderSearch.tsx`'s fix (commit `f78157a`) replaced a `set-state-in-effect` eslint error (the post-mount `isMac` platform hint) with the `useSyncExternalStore` no-op-subscribe idiom (the exact SSR-safe pattern Task 0 established for read-once charts), and moved `preventDefault()` inside the `if (ENABLED)` guard so the browser's Ctrl+K isn't swallowed app-wide while search is disabled. Both are correct and eslint is clean (0/0). The gap is process, not code: the re-review subagent failed on an account-session quota, so the controller verified the ~3KB diff directly rather than through an independent reviewer — an honest degradation under the hard quota, not a skipped review.
+**Resolution:** Phase 45's whole-branch final review (Opus) independently re-examined `src/components/layout/HeaderSearch.tsx` and confirmed both parts of the fix (commit `f78157a`) sound with no new breakage: the `useSyncExternalStore` no-op-subscribe idiom that replaced the `set-state-in-effect` eslint error (the post-mount `isMac` platform hint — the exact SSR-safe pattern Task 0 established for read-once charts), and the move of `preventDefault()` inside the `if (ENABLED)` guard so the browser's Ctrl+K isn't swallowed app-wide while search is disabled. The gap was always process (the original re-review subagent failed on an account-session quota, so the controller verified the ~3KB diff directly), not code; the independent review that was missing has now happened. Closed.
 
-**Why not fixed now:** there is nothing to fix in the code — the fix is believed correct and all gates pass. This entry exists so the missing *independent* review is not silently dropped.
+## TD-18: One Task 10 cosmetic density minor left unfixed
 
-**Proposed enhancement:** Phase 45's whole-branch final review (which re-examines `HeaderSearch` regardless) independently confirms both findings are addressed with no new breakage; on confirmation this entry can be closed. If the final review disagrees, that is the trigger to revisit.
-
-**Constraints for the fix (per project decision):** none beyond the standard — the file touches no protected path (`src/lib/auth/**`, `src/app/api/**`, `firestore.rules`, `functions/**`).
-
-## TD-18: Two Task 10 cosmetic density minors left unfixed
-
-**Deferred to:** Not scheduled (Phase 46 form/density sweep) — flagged during Phase 45, 2026-08-14.
+**Deferred to:** Not scheduled (Phase 46 form/density sweep) — flagged during Phase 45, 2026-08-14; item (1) removed as factually wrong at Phase 45 final review.
 
 **Found during:** Phase 45, Task 10 (density touch sweep) review.
 
-**Current state:** two small, non-functional inconsistencies were left by the POS/clinical touch-density sweep: (1) `AttendanceWidget.tsx`'s Check In / Check Out buttons dropped the `text-sm` their sibling buttons kept, a within-widget font-size mismatch; (2) some `CheckoutForm.tsx` rows carry a redundant `min-h-11` alongside `size="touch"` (which already guarantees the 44px minimum), harmless duplication. Neither affects behavior, touch-target size, or the palette.
+**Current state:** a small, non-functional inconsistency was left by the POS/clinical touch-density sweep: some `CheckoutForm.tsx` rows carry a redundant `min-h-11` alongside `size="touch"`. The redundancy is specifically that `min-h-11` is only redundant *when `size="touch"` is also present* (touch already guarantees the 44px floor at every breakpoint); `min-h-11` on its own does NOT hold at `md:` — Button's `md:min-h-0` wins there — so it must not be stripped from a button that lacks `size="touch"`. Harmless duplication, no effect on behavior, touch-target size, or the palette.
 
-**Why not fixed now:** both are cosmetic tidy-ups with no correctness or accessibility impact; folding them into a bounded density-sweep task risks scope creep, and they belong naturally with Phase 46's form/composition pass.
+**Correction (Phase 45 final review):** a prior item (1) claimed `AttendanceWidget.tsx`'s Check In / Check Out buttons "dropped `text-sm`." That was factually wrong — `size="touch"` resolves to a class set that already includes `text-sm`, so no font size was ever lost. That item is removed, not deferred.
 
-**Proposed enhancement:** during Phase 46's form sweep, restore `text-sm` on the AttendanceWidget buttons to match peers and drop the redundant `min-h-11` where `size="touch"` already applies.
+**Why not fixed now:** the remaining item is a cosmetic tidy-up with no correctness or accessibility impact; folding it into a bounded density-sweep task risks scope creep, and it belongs naturally with Phase 46's form/composition pass.
 
-**Constraints for the fix (per project decision):** purely presentational — must not change touch-target sizing or button variants.
+**Proposed enhancement:** during Phase 46's form sweep, drop the redundant `min-h-11` only where `size="touch"` already applies.
+
+**Constraints for the fix (per project decision):** purely presentational — must not change touch-target sizing or button variants, and must not strip `min-h-11` from any button lacking `size="touch"`.
 
 ## TD-19: `TwoLineCell` and `EmptyState` primitives are exported but not yet adopted
 
@@ -287,3 +281,99 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 **Proposed enhancement:** Phase 46 adopts `TwoLineCell` for the name+ID columns and `EmptyState` for the hand-rolled empty states listed in `phase-46-candidates.md`, per table/screen.
 
 **Constraints for the fix (per project decision):** each adoption is a content change and should be reviewed as such, not treated as a mechanical class-string swap.
+
+## TD-20: `sanitizeFileName.ts` dropped its `eslint-disable no-control-regex`
+
+**Deferred to:** Not scheduled — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** `src/lib/**/sanitizeFileName.ts` uses a control-character-stripping regex but no longer carries the `// eslint-disable-next-line no-control-regex` comment it once had. This is currently harmless because the `no-control-regex` rule is not enabled in the project's ESLint config — but if that rule is ever turned on, the lint guard is gone and the file will error.
+
+**Why not fixed now:** no active rule flags it today; re-adding a disable comment for a rule that isn't enabled is speculative and would itself trip `eslint-disable` unused-directive checks under some configs.
+
+**Proposed enhancement:** if `no-control-regex` is ever enabled, re-add the scoped `// eslint-disable-next-line no-control-regex` directly above the regex.
+
+## TD-21: Active-nav and hover backgrounds are visually identical (nav + DataTable head)
+
+**Deferred to:** Phase 46 (page composition) — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** two spots use the same token for two different states: the active nav item background (`bg-marine/10`) equals the inactive nav item's hover background, and the `DataTable` `headRow` background (`bg-slate/5`) equals a body row's hover background. This is a subtle visual ambiguity, not an accessibility failure — active nav state is conveyed to assistive tech via `aria-current`, and header rows are conveyed structurally via `<th>`/`scope`.
+
+**Why not fixed now:** resolving it means choosing a distinct token for one of each pair, a visual-design decision better made in Phase 46's composition pass than mid-theming.
+
+**Proposed enhancement:** during Phase 46, differentiate active vs. hover nav background and head vs. hover row background so the two states are visually distinguishable.
+
+## TD-22: `formatCurrency` runs `Intl.NumberFormat` in SSR components (possible hydration text mismatch)
+
+**Deferred to:** Not scheduled — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** `formatCurrency` calls `Intl.NumberFormat` inside Server Components. `Intl` output can differ between the server's and the client's ICU data (notably a non-breaking space vs. regular space around the currency symbol), which can surface as a React hydration text mismatch on money values.
+
+**Why not fixed now:** no mismatch has been observed in practice; confirming and fixing it needs a live manual walkthrough rather than a code change made blind.
+
+**Proposed enhancement:** watch money-rendering screens during the manual walkthrough; if a mismatch appears, pin a fixed locale/formatting in `formatCurrency` or move formatting client-side.
+
+## TD-23: `(dashboard)/layout.tsx` awaits `getBranchName` on every full page load
+
+**Deferred to:** Not scheduled — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** the dashboard layout awaits `getBranchName` on each full page load, adding one Firestore read app-wide per navigation that isn't a client transition.
+
+**Why not fixed now:** the cost is a single small read, well within current performance budgets; optimizing preemptively isn't warranted.
+
+**Proposed enhancement:** wrap the lookup in React `cache()` (or an equivalent per-request memo) if branch-name resolution ever shows up as a latency or cost concern.
+
+## TD-24: 26 `<Button>` call sites still pin `rounded-lg` in className
+
+**Deferred to:** Phase 46 (page composition) — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** 26 `<Button>` usages still carry an explicit `rounded-lg` in their className. It is identical to the Button primitive's own token radius today, so there is zero visual difference — but it decouples those call sites from the token, so a future radius-token change would silently skip them.
+
+**Why not fixed now:** removing them is a mechanical class-string cleanup that changes nothing visually today and is better batched with Phase 46's composition sweep than scattered through the theming layer.
+
+**Proposed enhancement:** drop the redundant `rounded-lg` from Button call sites during Phase 46 so radius stays token-driven.
+
+## TD-25: 48px header can overflow horizontally at ~320px
+
+**Deferred to:** Not scheduled — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** the 48px app header has no shrinkable child below the `sm` breakpoint, so at very narrow widths (~320px) its contents can overflow horizontally.
+
+**Why not fixed now:** 320px is the extreme low end and no overflow was confirmed in the manual walkthrough; the fix needs a real narrow-viewport check to target correctly.
+
+**Proposed enhancement:** give a header child a `min-w-0`/`truncate` or `flex-shrink` treatment so the header stays within the viewport at ~320px, verified on a real narrow device.
+
+## TD-26: HeaderSearch disabled-input `title` is hover-only (no keyboard/SR affordance)
+
+**Deferred to:** Not scheduled — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** the disabled search `<input>` in `HeaderSearch` explains why it's disabled via a `title` attribute, which is only surfaced on mouse hover — keyboard-only and screen-reader users get no explanation.
+
+**Why not fixed now:** search is a disabled placeholder feature; a fuller accessible explanation is better designed alongside enabling search than bolted onto the disabled stub.
+
+**Proposed enhancement:** when search ships, convey the disabled reason via `aria-describedby`/visible helper text rather than a hover-only `title`.
+
+## TD-27: CI gate runs eslint + tsc only, not `next build`
+
+**Deferred to:** Not scheduled — flagged during Phase 45 final review, 2026-08-14.
+
+**Found during:** Phase 45, whole-branch final review.
+
+**Current state:** the CI quality gate runs `eslint` and `tsc --noEmit` but not a full `next build`. Build-only failures (the class Phase 30.1 hit, invisible to tests and typecheck) would not be caught by CI.
+
+**Why not fixed now:** adding a build step lengthens CI and is an infra decision outside Phase 45's scope.
+
+**Proposed enhancement:** add `next build` to the CI gate so build-only regressions are caught before merge.

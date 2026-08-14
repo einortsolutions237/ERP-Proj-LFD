@@ -78,9 +78,10 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
                 <div className="border-t border-mist pt-2">
                   <Button
                     variant="secondary"
+                    size="touch"
                     disabled={fulfillingId === d.id}
                     onClick={() => handleFulfill(d.id)}
-                    className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
+                    className="rounded-lg px-3 text-xs hover:bg-mist/40"
                   >
                     {fulfillingId === d.id ? 'Marking…' : 'Mark fulfilled'}
                   </Button>
@@ -118,9 +119,10 @@ export default function PendingDeliveriesSection({ deliveries }: PendingDeliveri
                       {d.status === 'pending' && (
                         <Button
                           variant="secondary"
+                          size="touch"
                           disabled={fulfillingId === d.id}
                           onClick={() => handleFulfill(d.id)}
-                          className="min-h-11 rounded-lg px-3 text-xs hover:bg-mist/40"
+                          className="rounded-lg px-3 text-xs hover:bg-mist/40"
                         >
                           {fulfillingId === d.id ? 'Marking…' : 'Mark fulfilled'}
                         </Button>

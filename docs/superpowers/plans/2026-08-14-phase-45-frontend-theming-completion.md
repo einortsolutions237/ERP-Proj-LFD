@@ -120,8 +120,32 @@ All 49 routes emitted, no errors, no font fetch. **L-3 is closed.**
 - **TD-18** — Task 10 cosmetic density minors (AttendanceWidget `text-sm`; redundant `min-h-11`).
 - **TD-19** — `TwoLineCell` and `EmptyState` are exported but not yet adopted (Phase 46 content work).
 
+## Final-review fix wave (2026-08-14)
+
+The whole-branch Opus review's batch was applied in one wave before merge:
+
+- **9 stale old-palette hex → new tokens** (the phase's own deliverable, missed at execution):
+  marine `#0f5c66`→`#047857`, brass `#c08a28`→`#7c3aed`, info `#2563eb`→`#1d4ed8`, mist
+  `#e2e8f0`→`#e5e7eb`, across `RevenueTrendChart.tsx`, `CategoryBarChart.tsx`, `RankedBarChart.tsx`,
+  and the P&L / Sales / Inventory report pages. Chart no-op subscribes hoisted to a module-level
+  `NOOP_SUBSCRIBE` (matching `HeaderSearch`).
+- **`LeaveReviewButtons` confirm-approve invisible-on-hover** — switched to `variant="default"` and
+  dropped the redundant `bg-marine text-paper` override so ghost's slate hover no longer wins.
+- **Seven POS controls given `size="touch"`** (VoidSaleButton ×3, PendingDeliveriesSection ×2,
+  QueueStatusIndicator, PrintReceiptButton) so they hold 44px at `md:`; redundant `min-h-11` dropped.
+- **BranchForm `<select>` `md:h-8` fold-in** so it aligns with its sibling `<Input>`s at `md+`.
+- **Docs:** TD-17 closed (final review confirmed the HeaderSearch fix sound); TD-18's factually-wrong
+  AttendanceWidget `text-sm` item removed and its `min-h-11` item reworded; TD-20–TD-27 opened for the
+  deferred review minors.
+
+**Three lint-only "no-touch-path" exceptions Task 0 made** — recorded here so the next phase's
+diff-vs-design check doesn't read them as drift. All are zero-behavior lint hygiene despite the
+"must not touch" constraint on those paths:
+
+- `src/app/api/auth/demo-view/exit/route.ts` — `POST(_request)` → `POST()` (unused parameter).
+- `src/app/api/settings/route.ts` — unused `MAX_STRING` import removed.
+- `src/lib/auth/roleOverrideValidation.ts` — unused `ROLE_CAPABILITIES` import removed.
+
 ## Outstanding (not code)
 
-- Whole-branch final review (Opus) over `merge-base..HEAD`, pointed at the deferred-minors roll-up,
-  then one fix wave if needed.
 - Tag `phase-45-baseline` (tag-on-request-only), after the final review.

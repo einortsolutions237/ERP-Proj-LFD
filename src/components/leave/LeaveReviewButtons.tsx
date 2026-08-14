@@ -87,12 +87,12 @@ export default function LeaveReviewButtons({ requestId }: LeaveReviewButtonsProp
       )}
       <div className="flex gap-2">
         <Button
-          variant="ghost"
+          variant={pendingAction === 'approve' ? 'default' : 'ghost'}
           onClick={handleConfirm}
           disabled={submitting}
           className={
             pendingAction === 'approve'
-              ? 'min-h-11 rounded-lg bg-marine px-3 text-xs text-paper transition-opacity duration-200 disabled:opacity-50'
+              ? 'min-h-11 rounded-lg px-3 text-xs transition-opacity duration-200 disabled:opacity-50'
               : 'min-h-11 rounded-lg border border-danger px-3 text-xs text-danger transition-colors duration-200 hover:bg-danger/10 disabled:opacity-50'
           }
         >

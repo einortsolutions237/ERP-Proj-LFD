@@ -7,8 +7,12 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 // --color-mist/--color-slate tokens (src/app/globals.css) and must be updated
 // here too if those tokens ever change. Matches the identical, already-reviewed
 // exception documented in src/components/dashboard/RevenueTrendChart.tsx.
-const MIST = '#e2e8f0'
+const MIST = '#e5e7eb'
 const SLATE = '#475569'
+
+// Hoisted so the no-op subscribe isn't recreated on every render (matches the
+// NOOP_SUBSCRIBE pattern in HeaderSearch.tsx / useOnlineStatus).
+const NOOP_SUBSCRIBE = () => () => {}
 
 export interface BarChartDatum {
   label: string
@@ -31,7 +35,7 @@ export default function CategoryBarChart({
   // the original behavior of reading the value a single time rather than
   // reacting to live preference changes, without a setState-in-effect.
   const reducedMotion = useSyncExternalStore(
-    () => () => {},
+    NOOP_SUBSCRIBE,
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     () => false
   )

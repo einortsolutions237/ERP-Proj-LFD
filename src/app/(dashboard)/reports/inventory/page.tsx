@@ -51,7 +51,7 @@ export default async function InventoryReportPage() {
             data={[...report.byBranch]
               .sort((a, b) => b.totalValue - a.totalValue)
               .map((row) => ({ label: row.branchName, value: row.totalValue }))}
-            color="#2563eb"
+            color="#1d4ed8"
             valueLabel="Value"
             ariaLabel="Bar chart: stock value by branch"
           />

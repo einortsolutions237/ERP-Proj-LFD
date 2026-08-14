@@ -138,7 +138,7 @@ export default async function PnLReportPage({
                 data={report.expensesByCategory
                   .slice(0, 5)
                   .map((row) => ({ label: row.category, value: row.amount }))}
-                color="#c08a28"
+                color="#7c3aed"
                 valueLabel="Amount"
                 ariaLabel="Bar chart: top 5 expense categories by amount"
               />

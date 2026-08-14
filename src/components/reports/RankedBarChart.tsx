@@ -5,8 +5,12 @@ import type { BarChartDatum } from './CategoryBarChart'
 
 // See CategoryBarChart.tsx for why these are hardcoded hex rather than
 // Tailwind classes — identical reasoning, same tokens.
-const MIST = '#e2e8f0'
+const MIST = '#e5e7eb'
 const SLATE = '#475569'
+
+// Hoisted so the no-op subscribe isn't recreated on every render (matches the
+// NOOP_SUBSCRIBE pattern in HeaderSearch.tsx / useOnlineStatus).
+const NOOP_SUBSCRIBE = () => () => {}
 
 export default function RankedBarChart({
   data,
@@ -23,7 +27,7 @@ export default function RankedBarChart({
   // useSyncExternalStore (server snapshot false) with a no-op subscribe, to
   // preserve the original read-once behavior without a setState-in-effect.
   const reducedMotion = useSyncExternalStore(
-    () => () => {},
+    NOOP_SUBSCRIBE,
     () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     () => false
   )
