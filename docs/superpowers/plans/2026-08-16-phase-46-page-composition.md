@@ -789,7 +789,7 @@ collapse toggle button beside it:
       <span className="flex items-center gap-2">
         <span
           aria-hidden="true"
-          className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-badge)] bg-marine font-display text-[0.625rem] font-bold leading-none tracking-tight text-white"
+          className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-badge)] bg-marine font-display text-xs font-bold leading-none tracking-tight text-white"
         >
           LFD
         </span>
@@ -978,7 +978,12 @@ git commit -m "feat(phase-46): restyle DemoViewDropdown as an icon-button popove
 **Interfaces:**
 - Consumes: `Card` (`@/components/ui/Card`, unchanged), `IconComponent` (`./icons`, unchanged).
 - Produces: `DashboardCard`'s prop shape gains an optional `action?: ReactNode`, consumed by Task 46.2.3
-  (dashboard page) for D-16's low-stock "Restock" link and any other widget wanting a header action.
+  (dashboard page) for D-16's low-stock "Restock" link and any other widget wanting a header action. It
+  also gains an optional `className?: string` passthrough (merged onto the outer `Card` via `Card`'s own
+  `className` prop) — Task 46.2.3 needs this for its `lg:col-span-2` grid placement on the Revenue card;
+  folded in here rather than left for 46.2.3 to add later, per the controller's pre-flight ruling (see
+  ledger), since both tasks touch this file and the gap was already flagged in this plan's own
+  self-review.
 
 - [ ] **Step 1: Write the failing test**
 
@@ -1003,6 +1008,15 @@ describe('DashboardCard drops the tone wash (Phase 46, D-2)', () => {
       'utf8'
     )
     expect(content).toMatch(/action\?:\s*React\.ReactNode/)
+  })
+
+  it('accepts an optional className passthrough, applied to the outer Card', () => {
+    const content = readFileSync(
+      join(__dirname, '..', '..', 'src', 'components', 'dashboard', 'DashboardCard.tsx'),
+      'utf8'
+    )
+    expect(content).toMatch(/className\?:\s*string/)
+    expect(content).toContain('<Card className={className}>')
   })
 })
 ```
@@ -1033,17 +1047,19 @@ export default function DashboardCard({
   icon: Icon,
   tone,
   action,
+  className,
   children,
 }: {
   title: string
   icon: IconComponent
   tone: Tone
   action?: React.ReactNode
+  className?: string
   children: React.ReactNode
 }) {
   const styles = TONE_STYLES[tone]
   return (
-    <Card>
+    <Card className={className}>
       <div className="mb-3 flex items-center justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${styles.badgeBg}`}>
@@ -1446,10 +1462,9 @@ Restructure the grid (D-3 — asymmetric `lg:grid-cols-3`, wide panels `lg:col-s
 </div>
 ```
 
-`DashboardCard` needs a `className` passthrough added (`Card`'s own `className` prop already merges via
-`cn`/`twMerge` — thread it through `DashboardCard`'s own props the same way, a one-line addition to Task
-46.2.1's component signature; note this back to that task's reviewer if executed as a genuinely separate
-task rather than resequenced ahead of it). The "Recent activity" card's `action="View All"` linking to
+`DashboardCard`'s `className` passthrough (added in Task 46.2.1 per the controller's pre-flight ruling —
+do not re-add it here) is what makes the Revenue card's `lg:col-span-2` placement above possible. The
+"Recent activity" card's `action="View All"` linking to
 `/audit-log` is gated implicitly by `canViewActivity` already wrapping the whole card — `admin.auditLog.view`
 is a DIFFERENT capability than `dashboard.activity.view` (confirmed via `permissions.ts`: `ADMIN_IT` vs.
 `DASHBOARD_ACTIVITY_ROLES`, not the same role lists) — **read `permissions.ts` again at implementation
@@ -1471,9 +1486,12 @@ the sub-phase-end checkpoint would normally cover it.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add "src/app/(dashboard)/dashboard/page.tsx" src/components/dashboard/DashboardCard.tsx tests/unit/dashboardKpiGating.test.ts
+git add "src/app/(dashboard)/dashboard/page.tsx" tests/unit/dashboardKpiGating.test.ts
 git commit -m "feat(phase-46): dashboard KPI row, asymmetric grid, greeting header, action buttons (D-1, D-3, D-4, D-5)"
 ```
+
+(`DashboardCard.tsx` is not touched by this task — its `className`/`action` props already exist from
+Task 46.2.1.)
 
 ---
 
