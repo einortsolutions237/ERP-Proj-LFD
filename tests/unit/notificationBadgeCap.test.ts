@@ -8,6 +8,8 @@ describe('NotificationBell badge cap (Phase 46, D-8)', () => {
       join(__dirname, '..', '..', 'src', 'components', 'notifications', 'NotificationBell.tsx'),
       'utf8'
     )
-    expect(content).toContain('9+')
+    // Assert the exact ternary expression to catch boundary-logic regressions
+    // (e.g. > 8, < 10, >= 10 would all fail to match this exact string)
+    expect(content).toContain("unreadCount > 9 ? '9+' : unreadCount")
   })
 })
