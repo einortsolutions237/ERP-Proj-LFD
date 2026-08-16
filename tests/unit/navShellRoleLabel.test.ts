@@ -22,14 +22,19 @@ describe('NavShell role label (Phase 46, D-6)', () => {
     // and does NOT have truncate/max-w, while the inner email span has its own
     // max-w-[12rem] truncate, and the role span is shrink-0.
     const identityBlockMatch = content.match(
-      /<span className="hidden ([^"]*)">\s*<span[^>]*>\{user\.email\}[\s\S]*?<span[^>]*className="([^"]*)">\{humanizeRole\(user\.role\)\}<\/span>/
+      /<span className="hidden ([^"]*)">\s*<span[^>]*className="([^"]*)">\{user\.email\}<\/span>[\s\S]*?<span[^>]*className="([^"]*)">\{humanizeRole\(user\.role\)\}<\/span>/
     )
     expect(identityBlockMatch).not.toBeNull()
     const outerWrapperClasses = identityBlockMatch![1]
     expect(outerWrapperClasses).not.toContain('truncate')
     expect(outerWrapperClasses).not.toMatch(/max-w-\[/)
+    // Verify the email span has its own max-w-[12rem] truncate scope,
+    // so the truncation behavior is preserved even if outer wrapper changes
+    const emailSpanClasses = identityBlockMatch![2]
+    expect(emailSpanClasses).toContain('truncate')
+    expect(emailSpanClasses).toContain('max-w-[12rem]')
     // Also verify the role span has shrink-0 to prevent compression
-    const roleSpanClasses = identityBlockMatch![2]
+    const roleSpanClasses = identityBlockMatch![3]
     expect(roleSpanClasses).toContain('shrink-0')
   })
 })
