@@ -214,14 +214,14 @@ export default function Sidebar({
   const groupHeadingClass = 'px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-widest text-slate first:pt-0'
 
   const linkBase =
-    'relative flex min-h-11 items-center rounded-lg text-sm font-medium transition-colors duration-200'
-  const linkLayout = isCollapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3 py-2.5'
+    'relative flex min-h-11 md:min-h-0 items-center rounded-lg text-sm font-medium transition-colors duration-200'
+  const linkLayout = isCollapsed ? 'justify-center px-2 py-2.5 md:py-1.5' : 'gap-3 px-3 py-2.5 md:py-1.5'
   const linkClassName = (active: boolean) =>
     `${linkBase} ${linkLayout} ${
       active ? 'bg-marine/10 text-marine' : 'text-ink hover:bg-marine/10 hover:text-marine'
     }`
 
-  const iconClassName = 'h-5 w-5 shrink-0'
+  const iconClassName = 'h-5 w-5 md:h-4 md:w-4 shrink-0'
 
   const visibleGroups = filterNavGroups(NAV_GROUPS, { role, effectiveCapabilities })
 
@@ -230,7 +230,23 @@ export default function Sidebar({
       {!isDrawer && (
         <div className={`flex items-center pb-1 pt-0.5 ${isCollapsed ? 'justify-center' : 'justify-between px-3'}`}>
           {!isCollapsed && (
-            <span className="font-display text-xs font-semibold uppercase tracking-widest text-slate">Menu</span>
+            // Wordmark — relocated from NavShell's header (Phase 46, D-10) to
+            // free the header's left slot for HeaderSearch. Self-hosted
+            // monogram + text (no external logo URL, which would trip the
+            // Phase 42 CSP). Links home, same as it did in the header.
+            <Link
+              href="/dashboard"
+              aria-label="LFD Services — Dashboard"
+              className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marine"
+            >
+              <span
+                aria-hidden="true"
+                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-badge)] bg-marine font-display text-xs font-bold leading-none tracking-tight text-white"
+              >
+                LFD
+              </span>
+              <span className="font-display text-sm font-semibold tracking-tight text-ink">LFD Services</span>
+            </Link>
           )}
           <Button
             variant="ghost"

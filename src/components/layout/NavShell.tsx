@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react'
 import Button from '@/components/ui/Button'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { ChevronDown } from 'lucide-react'
 import Sidebar from './Sidebar'
@@ -122,24 +121,9 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
             <HamburgerIcon className="h-4 w-4" />
           </Button>
 
-          {/* Wordmark — self-hosted monogram + text (no external logo URL, which
-              would trip the Phase 42 CSP). Links home. */}
-          <Link
-            href="/dashboard"
-            aria-label="LFD Services — Dashboard"
-            className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marine"
-          >
-            <span
-              aria-hidden="true"
-              className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-badge)] bg-marine font-display text-[0.625rem] font-bold leading-none tracking-tight text-white"
-            >
-              LFD
-            </span>
-            <span className="hidden font-display text-sm font-semibold tracking-tight text-ink sm:inline">
-              LFD Services
-            </span>
-          </Link>
-
+          {/* Wordmark relocated into Sidebar.tsx (Phase 46, D-10) — the sidebar's
+              collapse-toggle header row now carries it, freeing this slot for
+              HeaderSearch to have more room. */}
           <HeaderSearch />
 
           <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3">
