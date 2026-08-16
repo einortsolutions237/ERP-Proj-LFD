@@ -4,6 +4,8 @@ import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Department } from '@/lib/types/department'
+import EmptyState from '@/components/ui/EmptyState'
+import { Layers } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -11,6 +13,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -54,9 +57,7 @@ export default function DepartmentTable({ departments }: { departments: Departme
       )}
       <div className="space-y-3 md:hidden">
         {departments.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            No departments yet — add one to get started.
-          </p>
+          <EmptyState icon={Layers} title="No departments yet" description="Add one to get started." />
         ) : (
           departments.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -107,11 +108,7 @@ export default function DepartmentTable({ departments }: { departments: Departme
             </DataTableHead>
             <DataTableBody>
               {departments.length === 0 ? (
-                <tr>
-                  <DataTableCell colSpan={3} className="px-3 py-8 text-center text-sm text-slate">
-                    No departments yet — add one to get started.
-                  </DataTableCell>
-                </tr>
+                <EmptyStateRow colSpan={3} icon={Layers} title="No departments yet" description="Add one to get started." />
               ) : (
                 departments.map((row) => (
                   <DataTableRow key={row.id}>

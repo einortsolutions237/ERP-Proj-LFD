@@ -8,6 +8,8 @@ import { formatCurrency } from '@/lib/format'
 import { toCsv } from '@/lib/csv'
 import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import PageHeader from '@/components/ui/PageHeader'
+import EmptyState from '@/components/ui/EmptyState'
+import { Receipt } from 'lucide-react'
 import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function ExpensesPage() {
@@ -60,7 +62,11 @@ export default async function ExpensesPage() {
         }
       />
       {expenses.length === 0 ? (
-        <p className="text-sm text-slate">No expenses recorded yet.</p>
+        <EmptyState
+          icon={Receipt}
+          title="No expenses recorded yet"
+          description="Record an expense above and it will show up here."
+        />
       ) : (
         <>
           <DownloadCsvButton filename="expenses.csv" csv={csv} />

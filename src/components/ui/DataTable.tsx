@@ -4,7 +4,9 @@ import type {
   TdHTMLAttributes,
   ThHTMLAttributes,
 } from 'react'
+import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import EmptyState from './EmptyState'
 
 // ---------------------------------------------------------------------------
 // DataTable — the single table-chrome primitive (Phase 45, Task 6).
@@ -126,5 +128,26 @@ export function TwoLineCell({
         <div className={cn('truncate font-mono text-xs text-slate', secondaryClassName)}>{secondary}</div>
       )}
     </div>
+  )
+}
+
+// Table-aware wrapper around EmptyState — a single <tr> whose one <td> spans
+// every column, so a table's <tbody> can render a real empty state instead of
+// a bare "No X yet." text row. `colSpan` must match the table's own column
+// count exactly (verified per adoption site, not derivable generically here).
+interface EmptyStateRowProps {
+  colSpan: number
+  icon?: LucideIcon
+  title: string
+  description?: string
+  action?: ReactNode
+}
+export function EmptyStateRow({ colSpan, icon, title, description, action }: EmptyStateRowProps) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="p-0">
+        <EmptyState icon={icon} title={title} description={description} action={action} className="border-none" />
+      </td>
+    </tr>
   )
 }

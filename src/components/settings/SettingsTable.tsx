@@ -3,6 +3,8 @@ import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import { useRouter } from 'next/navigation'
 import Alert from '@/components/ui/Alert'
+import EmptyState from '@/components/ui/EmptyState'
+import { Settings } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -10,6 +12,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -177,9 +180,7 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
 
       <div className="space-y-3 md:hidden">
         {settings.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            No settings configured yet
-          </p>
+          <EmptyState icon={Settings} title="No settings configured yet" />
         ) : (
           settings.map((row) => (
             <div key={row.key} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -324,11 +325,7 @@ export default function SettingsTable({ settings }: { settings: SettingRow[] }) 
               </DataTableRow>
             ))}
             {settings.length === 0 && (
-              <tr>
-                <DataTableCell colSpan={4} className="px-3 py-4 text-center text-slate">
-                  No settings configured yet
-                </DataTableCell>
-              </tr>
+              <EmptyStateRow colSpan={4} icon={Settings} title="No settings configured yet" />
             )}
           </DataTableBody>
         </DataTable>

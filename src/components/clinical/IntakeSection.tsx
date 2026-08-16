@@ -2,6 +2,8 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import { ClipboardList, Activity } from 'lucide-react'
 import DemographicsForm from './DemographicsForm'
 import NursingVisitForm from './NursingVisitForm'
 import type { PatientDemographicsRow, NursingVisitRow } from '@/lib/clinical/getPatientIntake'
@@ -48,7 +50,7 @@ export default function IntakeSection({ customerId, demographics, visits, canRec
             </div>
           </div>
         ) : (
-          <p className="text-sm text-slate">No demographics recorded yet.</p>
+          <EmptyState icon={ClipboardList} title="No demographics recorded yet" />
         )}
 
         {canRecord && (
@@ -85,7 +87,7 @@ export default function IntakeSection({ customerId, demographics, visits, canRec
       <div className="space-y-3">
         <h2 className="text-lg font-medium text-ink">Nursing visits</h2>
         {visits.length === 0 ? (
-          <p className="text-sm text-slate">No nursing visits recorded yet.</p>
+          <EmptyState icon={Activity} title="No nursing visits recorded yet" />
         ) : (
           <div className="space-y-4">
             {visits.map((visit) => (

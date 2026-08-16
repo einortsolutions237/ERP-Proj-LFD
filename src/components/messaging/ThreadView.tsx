@@ -5,6 +5,8 @@ import Link from 'next/link'
 import Alert from '@/components/ui/Alert'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import { MessageSquare } from 'lucide-react'
 
 interface ThreadMessage {
   id: string
@@ -116,7 +118,14 @@ export default function ThreadView({ peerUid, ownUid }: { peerUid: string; ownUi
       </div>
 
       <Card className="flex-1 space-y-2 overflow-y-auto bg-surface" aria-live="polite">
-        {thread.messages.length === 0 && <p className="text-sm text-slate">No messages yet.</p>}
+        {thread.messages.length === 0 && (
+          <EmptyState
+            icon={MessageSquare}
+            title="No messages yet"
+            description="Say hello — your message will appear here."
+            className="border-none"
+          />
+        )}
         {thread.messages.map((m) => (
           <div key={m.id} className={m.senderUid === ownUid ? 'text-right' : 'text-left'}>
             <div

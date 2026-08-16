@@ -16,6 +16,8 @@ import { getPendingDeliveries } from '@/lib/pos/getPendingDeliveries'
 import { getPatientIntake } from '@/lib/clinical/getPatientIntake'
 import IntakeSection from '@/components/clinical/IntakeSection'
 import Card from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import { Receipt, CalendarClock } from 'lucide-react'
 import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 import type { Customer } from '@/lib/types/customer'
 import type { Sale } from '@/lib/types/sale'
@@ -168,7 +170,11 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
       <div className="space-y-3 border-t border-mist pt-8">
         <h2 className="text-lg font-medium text-ink">Purchase history</h2>
         {purchases.length === 0 ? (
-          <p className="text-sm text-slate">No purchases yet.</p>
+          <EmptyState
+            icon={Receipt}
+            title="No purchases yet"
+            description="Sales linked to this customer will appear here."
+          />
         ) : (
           <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
             <DataTable>
@@ -221,7 +227,11 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
         <div className="space-y-3 border-t border-mist pt-8">
           <h2 className="text-lg font-medium text-ink">Upcoming appointments</h2>
           {upcomingAppointments.length === 0 ? (
-            <p className="text-sm text-slate">No upcoming appointments.</p>
+            <EmptyState
+              icon={CalendarClock}
+              title="No upcoming appointments"
+              description="Appointments booked for this patient will appear here."
+            />
           ) : (
             <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
               <DataTable>

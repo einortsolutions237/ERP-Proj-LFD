@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Branch } from '@/lib/types/branch'
 import Alert from '@/components/ui/Alert'
+import EmptyState from '@/components/ui/EmptyState'
+import { Building2 } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -12,6 +14,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -51,9 +54,7 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
       {error && <Alert tone="error" inline>{error}</Alert>}
       <div className="space-y-3 md:hidden">
         {branches.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            No branches yet — add one to get started.
-          </p>
+          <EmptyState icon={Building2} title="No branches yet" description="Add one to get started." />
         ) : (
           branches.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -108,11 +109,7 @@ export default function BranchTable({ branches }: { branches: BranchRow[] }) {
           </DataTableHead>
           <DataTableBody>
             {branches.length === 0 && (
-              <tr>
-                <DataTableCell colSpan={5} className="px-3 py-8 text-center text-sm text-slate">
-                  No branches yet — add one to get started.
-                </DataTableCell>
-              </tr>
+              <EmptyStateRow colSpan={5} icon={Building2} title="No branches yet" description="Add one to get started." />
             )}
             {branches.map((row) => (
               <DataTableRow key={row.id}>

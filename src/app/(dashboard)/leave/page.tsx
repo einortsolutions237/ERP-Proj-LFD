@@ -3,6 +3,8 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import LeaveRequestForm from '@/components/leave/LeaveRequestForm'
 import type { LeaveRequest } from '@/lib/types/leave-request'
+import EmptyState from '@/components/ui/EmptyState'
+import { CalendarDays } from 'lucide-react'
 import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 // Rows are built field-by-field from the raw doc (never spread) so a
@@ -61,7 +63,11 @@ export default async function MyLeavePage() {
       <div className="space-y-3">
         <h2 className="text-lg font-medium text-ink">My requests</h2>
         {requests.length === 0 ? (
-          <p className="text-sm text-slate">No leave requests yet.</p>
+          <EmptyState
+            icon={CalendarDays}
+            title="No leave requests yet"
+            description="Submit a request above and it will show up here."
+          />
         ) : (
           <>
           <div className="space-y-3 md:hidden">

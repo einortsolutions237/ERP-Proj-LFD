@@ -4,6 +4,8 @@ import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Supplier } from '@/lib/types/supplier'
+import EmptyState from '@/components/ui/EmptyState'
+import { Truck, Search } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -11,6 +13,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -73,9 +76,11 @@ export default function SupplierTable({ suppliers }: { suppliers: SupplierRow[] 
       )}
       <div className="space-y-3 md:hidden">
         {filtered.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            {suppliers.length === 0 ? 'No suppliers yet — add one to get started.' : 'No suppliers match your search.'}
-          </p>
+          suppliers.length === 0 ? (
+            <EmptyState icon={Truck} title="No suppliers yet" description="Add one to get started." />
+          ) : (
+            <EmptyState icon={Search} title="No suppliers match your search" />
+          )
         ) : (
           filtered.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -120,11 +125,11 @@ export default function SupplierTable({ suppliers }: { suppliers: SupplierRow[] 
             </DataTableHead>
             <DataTableBody>
               {filtered.length === 0 ? (
-                <tr>
-                  <DataTableCell colSpan={4} className="px-3 py-8 text-center text-sm text-slate">
-                    {suppliers.length === 0 ? 'No suppliers yet — add one to get started.' : 'No suppliers match your search.'}
-                  </DataTableCell>
-                </tr>
+                suppliers.length === 0 ? (
+                  <EmptyStateRow colSpan={4} icon={Truck} title="No suppliers yet" description="Add one to get started." />
+                ) : (
+                  <EmptyStateRow colSpan={4} icon={Search} title="No suppliers match your search" />
+                )
               ) : (
                 filtered.map((row) => (
                   <DataTableRow key={row.id}>

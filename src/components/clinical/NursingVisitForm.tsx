@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
+import EmptyState from '@/components/ui/EmptyState'
+import { ListChecks } from 'lucide-react'
 
 export interface NursingVisitFormProps {
   customerId: string
@@ -101,7 +103,7 @@ export default function NursingVisitForm({ customerId, onDone }: NursingVisitFor
       </div>
 
       {questions.length === 0 ? (
-        <p className="text-sm text-slate">No intake questions configured yet.</p>
+        <EmptyState icon={ListChecks} title="No intake questions configured yet" />
       ) : (
         <div className="space-y-3">
           {questions.map((q, i) => (

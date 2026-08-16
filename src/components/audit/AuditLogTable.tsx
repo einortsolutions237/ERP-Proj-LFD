@@ -1,5 +1,7 @@
 'use client'
 import type { AuditLogEntry } from '@/lib/types/audit'
+import EmptyState from '@/components/ui/EmptyState'
+import { ScrollText } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -19,7 +21,7 @@ export type AuditLogRow = Omit<AuditLogEntry, 'createdAt'> & {
 
 export default function AuditLogTable({ logs }: { logs: AuditLogRow[] }) {
   if (logs.length === 0) {
-    return <p className="text-sm text-slate">No audit log entries yet.</p>
+    return <EmptyState icon={ScrollText} title="No audit log entries yet" />
   }
 
   return (

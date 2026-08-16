@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Product } from '@/lib/types/product'
 import { formatCurrency } from '@/lib/format'
+import EmptyState from '@/components/ui/EmptyState'
+import { Package, Search } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -12,6 +14,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -74,9 +77,11 @@ export default function ProductTable({ products }: { products: ProductRow[] }) {
       )}
       <div className="space-y-3 md:hidden">
         {filtered.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            {products.length === 0 ? 'No products yet — add one to get started.' : 'No products match your search.'}
-          </p>
+          products.length === 0 ? (
+            <EmptyState icon={Package} title="No products yet" description="Add one to get started." />
+          ) : (
+            <EmptyState icon={Search} title="No products match your search" />
+          )
         ) : (
           filtered.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -134,11 +139,11 @@ export default function ProductTable({ products }: { products: ProductRow[] }) {
             </DataTableHead>
             <DataTableBody>
               {filtered.length === 0 ? (
-                <tr>
-                  <DataTableCell colSpan={6} className="px-3 py-8 text-center text-sm text-slate">
-                    {products.length === 0 ? 'No products yet — add one to get started.' : 'No products match your search.'}
-                  </DataTableCell>
-                </tr>
+                products.length === 0 ? (
+                  <EmptyStateRow colSpan={6} icon={Package} title="No products yet" description="Add one to get started." />
+                ) : (
+                  <EmptyStateRow colSpan={6} icon={Search} title="No products match your search" />
+                )
               ) : (
                 filtered.map((row) => (
                   <DataTableRow key={row.id} className="group">

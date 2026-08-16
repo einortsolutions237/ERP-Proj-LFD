@@ -5,6 +5,8 @@ import StockAdjustForm from './StockAdjustForm'
 import StockTransferForm from './StockTransferForm'
 import Badge from '@/components/ui/Badge'
 import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import { Boxes, Search } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -12,6 +14,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 export interface StockRow {
@@ -76,9 +79,11 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
       />
       <div className="space-y-3 md:hidden">
         {filtered.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            {rows.length === 0 ? 'No stock records yet.' : 'No stock records match your search.'}
-          </p>
+          rows.length === 0 ? (
+            <EmptyState icon={Boxes} title="No stock records yet" />
+          ) : (
+            <EmptyState icon={Search} title="No stock records match your search" />
+          )
         ) : (
           filtered.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -184,11 +189,11 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
             </DataTableHead>
             <DataTableBody>
               {filtered.length === 0 ? (
-                <tr>
-                  <DataTableCell colSpan={columnCount} className="px-3 py-8 text-center text-sm text-slate">
-                    {rows.length === 0 ? 'No stock records yet.' : 'No stock records match your search.'}
-                  </DataTableCell>
-                </tr>
+                rows.length === 0 ? (
+                  <EmptyStateRow colSpan={columnCount} icon={Boxes} title="No stock records yet" />
+                ) : (
+                  <EmptyStateRow colSpan={columnCount} icon={Search} title="No stock records match your search" />
+                )
               ) : (
                 filtered.map((row) => (
                   <Fragment key={row.id}>

@@ -7,6 +7,8 @@ import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import PageHeader from '@/components/ui/PageHeader'
 import Card from '@/components/ui/Card'
 import CategoryBarChart from '@/components/reports/CategoryBarChart'
+import EmptyState from '@/components/ui/EmptyState'
+import { PackageSearch } from 'lucide-react'
 import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function InventoryReportPage() {
@@ -64,7 +66,7 @@ export default async function InventoryReportPage() {
       <section>
         <h2 className="text-lg font-medium text-ink mb-2">By branch</h2>
         {report.byBranch.length === 0 ? (
-          <p className="text-sm text-slate">No stock recorded.</p>
+          <EmptyState icon={PackageSearch} title="No stock recorded" description="Stock levels will appear here once recorded." />
         ) : (
           <>
             <div className="space-y-3 md:hidden">
@@ -98,7 +100,7 @@ export default async function InventoryReportPage() {
       <section>
         <h2 className="text-lg font-medium text-ink mb-2">Stock levels</h2>
         {report.rows.length === 0 ? (
-          <p className="text-sm text-slate">No stock recorded.</p>
+          <EmptyState icon={PackageSearch} title="No stock recorded" description="Stock levels will appear here once recorded." />
         ) : (
           <>
             <div className="space-y-3 md:hidden">

@@ -4,6 +4,8 @@ import { isBranchLocked } from '@/lib/auth/permissions'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import LeaveReviewButtons from '@/components/leave/LeaveReviewButtons'
 import type { LeaveRequest } from '@/lib/types/leave-request'
+import EmptyState from '@/components/ui/EmptyState'
+import { ClipboardCheck } from 'lucide-react'
 import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 // Rows are built field-by-field from the raw doc (never spread) so a
@@ -58,7 +60,11 @@ export default async function ReviewLeavePage() {
       <h1 className="font-display text-2xl font-semibold text-ink">Review Leave</h1>
 
       {requests.length === 0 ? (
-        <p className="text-sm text-slate">No pending leave requests.</p>
+        <EmptyState
+          icon={ClipboardCheck}
+          title="No pending leave requests"
+          description="Requests awaiting your review will appear here."
+        />
       ) : (
         <>
         <div className="space-y-3 md:hidden">

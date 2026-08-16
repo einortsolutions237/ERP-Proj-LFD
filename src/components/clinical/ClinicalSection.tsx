@@ -6,6 +6,8 @@ import LabOrderForm from './LabOrderForm'
 import type { TreatmentRow } from '@/lib/clinical/getPatientTreatments'
 import type { SeminarAttendanceRow } from '@/lib/clinical/getSeminarAttendance'
 import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import { Stethoscope, GraduationCap } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -61,7 +63,11 @@ export default function ClinicalSection({
         <>
           <h2 className="text-lg font-medium text-ink">Clinical record</h2>
           {treatments.length === 0 ? (
-            <p className="text-sm text-slate">No treatments recorded yet.</p>
+            <EmptyState
+              icon={Stethoscope}
+              title="No treatments recorded yet"
+              description="Add a treatment below to start this patient's clinical record."
+            />
           ) : (
             <div className="space-y-2">
               <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
@@ -146,7 +152,7 @@ export default function ClinicalSection({
         <div className="space-y-1">
           <h3 className="text-sm font-medium text-ink">Seminar attendance</h3>
           {seminarAttendance.length === 0 ? (
-            <p className="text-sm text-slate">No seminar attendance recorded.</p>
+            <EmptyState icon={GraduationCap} title="No seminar attendance recorded" />
           ) : (
             <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
               <DataTable>

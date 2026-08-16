@@ -2,6 +2,8 @@
 import Link from 'next/link'
 import type { Sale } from '@/lib/types/sale'
 import Badge from '@/components/ui/Badge'
+import EmptyState from '@/components/ui/EmptyState'
+import { Receipt } from 'lucide-react'
 import { formatCurrency } from '@/lib/format'
 import {
   DataTable,
@@ -10,6 +12,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -32,9 +35,7 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
     <div className="space-y-3">
       <div className="space-y-3 md:hidden">
         {sales.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            No sales recorded yet — completed sales will appear here.
-          </p>
+          <EmptyState icon={Receipt} title="No sales recorded yet" description="Completed sales will appear here." />
         ) : (
           sales.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -90,11 +91,7 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
             </DataTableHead>
             <DataTableBody>
               {sales.length === 0 ? (
-                <tr>
-                  <DataTableCell colSpan={7} className="px-3 py-8 text-center text-sm text-slate">
-                    No sales recorded yet — completed sales will appear here.
-                  </DataTableCell>
-                </tr>
+                <EmptyStateRow colSpan={7} icon={Receipt} title="No sales recorded yet" description="Completed sales will appear here." />
               ) : (
                 sales.map((row) => (
                   <DataTableRow key={row.id}>

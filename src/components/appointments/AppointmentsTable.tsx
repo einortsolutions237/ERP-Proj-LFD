@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
 import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import { CalendarClock } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import type { AppointmentRow } from '@/lib/clinical/getAppointments'
 import {
@@ -71,7 +73,7 @@ export default function AppointmentsTable({ appointments }: AppointmentsTablePro
   }
 
   if (appointments.length === 0) {
-    return <p className="text-sm text-slate">No appointments found.</p>
+    return <EmptyState icon={CalendarClock} title="No appointments found" />
   }
 
   return (

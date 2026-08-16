@@ -4,6 +4,8 @@ import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Staff } from '@/lib/types/staff'
+import EmptyState from '@/components/ui/EmptyState'
+import { Users } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -11,6 +13,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -64,9 +67,7 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
       )}
       <div className="space-y-3 md:hidden">
         {staff.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            No staff members yet — add one to get started.
-          </p>
+          <EmptyState icon={Users} title="No staff members yet" description="Add one to get started." />
         ) : (
           staff.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -129,11 +130,7 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
             </DataTableHead>
             <DataTableBody>
               {staff.length === 0 ? (
-                <tr>
-                  <DataTableCell colSpan={6} className="px-3 py-8 text-center text-sm text-slate">
-                    No staff members yet — add one to get started.
-                  </DataTableCell>
-                </tr>
+                <EmptyStateRow colSpan={6} icon={Users} title="No staff members yet" description="Add one to get started." />
               ) : (
                 staff.map((row) => (
                   <DataTableRow key={row.id}>

@@ -5,6 +5,8 @@ import LabOrderForm from './LabOrderForm'
 import LabResultForm from './LabResultForm'
 import AttachScanForm from './AttachScanForm'
 import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import { FlaskConical } from 'lucide-react'
 import type { LabOrderRow } from '@/lib/clinical/getLabRecords'
 import {
   DataTable,
@@ -69,7 +71,7 @@ export default function LabSection({ customerId, orders, canOrder, canEnterResul
     <div className="space-y-3">
       <h2 className="text-lg font-medium text-ink">Lab orders</h2>
       {orders.length === 0 ? (
-        <p className="text-sm text-slate">No lab orders yet.</p>
+        <EmptyState icon={FlaskConical} title="No lab orders yet" />
       ) : (
         <div className="space-y-4">
           {orders.map((order) => (

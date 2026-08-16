@@ -5,6 +5,8 @@ import { hasEffectiveCapability } from '@/lib/auth/permissions'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import type { SeminarFormat } from '@/lib/types/seminar'
 import PageHeader from '@/components/ui/PageHeader'
+import EmptyState from '@/components/ui/EmptyState'
+import { GraduationCap } from 'lucide-react'
 import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 interface SeminarRow {
@@ -61,7 +63,11 @@ export default async function SeminarsPage() {
       />
 
       {seminars.length === 0 ? (
-        <p className="text-sm text-slate">No seminars yet.</p>
+        <EmptyState
+          icon={GraduationCap}
+          title="No seminars yet"
+          description={canManage ? 'Create one to get started.' : 'Scheduled seminars will appear here.'}
+        />
       ) : (
         <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
           <DataTable>

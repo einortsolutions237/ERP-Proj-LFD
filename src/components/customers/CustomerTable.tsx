@@ -1,6 +1,8 @@
 'use client'
 import { useState } from 'react'
 import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import { Users, Search } from 'lucide-react'
 import Link from 'next/link'
 import {
   DataTable,
@@ -9,6 +11,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // List page only ever needs these fields for the row — keeping the row type
@@ -43,22 +46,19 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
       />
       <div className="space-y-3 md:hidden">
         {filtered.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            {customers.length === 0 ? (
-              'No customers yet — add one to get started.'
-            ) : (
-              <>
-                No customers match &ldquo;{search}&rdquo;.{' '}
-                <Button
-                  variant="link"
-                  onClick={() => setSearch('')}
-                  className="underline-offset-2"
-                >
+          customers.length === 0 ? (
+            <EmptyState icon={Users} title="No customers yet" description="Add one to get started." />
+          ) : (
+            <EmptyState
+              icon={Search}
+              title={`No customers match "${search}"`}
+              action={
+                <Button variant="link" onClick={() => setSearch('')} className="underline-offset-2">
                   Clear search
                 </Button>
-              </>
-            )}
-          </p>
+              }
+            />
+          )
         ) : (
           filtered.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -114,24 +114,20 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
                 </DataTableRow>
               ))}
               {filtered.length === 0 && (
-                <tr>
-                  <DataTableCell colSpan={4} className="px-3 py-8 text-center text-sm text-slate">
-                    {customers.length === 0 ? (
-                      'No customers yet — add one to get started.'
-                    ) : (
-                      <>
-                        No customers match &ldquo;{search}&rdquo;.{' '}
-                        <Button
-                          variant="link"
-                          onClick={() => setSearch('')}
-                          className="underline-offset-2"
-                        >
-                          Clear search
-                        </Button>
-                      </>
-                    )}
-                  </DataTableCell>
-                </tr>
+                customers.length === 0 ? (
+                  <EmptyStateRow colSpan={4} icon={Users} title="No customers yet" description="Add one to get started." />
+                ) : (
+                  <EmptyStateRow
+                    colSpan={4}
+                    icon={Search}
+                    title={`No customers match "${search}"`}
+                    action={
+                      <Button variant="link" onClick={() => setSearch('')} className="underline-offset-2">
+                        Clear search
+                      </Button>
+                    }
+                  />
+                )
               )}
             </DataTableBody>
         </DataTable>

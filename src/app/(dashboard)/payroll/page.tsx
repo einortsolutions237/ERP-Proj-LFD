@@ -6,6 +6,8 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability } from '@/lib/auth/permissions'
 import { formatCurrency } from '@/lib/format'
 import PageHeader from '@/components/ui/PageHeader'
+import EmptyState from '@/components/ui/EmptyState'
+import { Wallet } from 'lucide-react'
 import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function PayrollPage() {
@@ -43,7 +45,11 @@ export default async function PayrollPage() {
         }
       />
       {records.length === 0 ? (
-        <p className="text-sm text-slate">No payroll records yet.</p>
+        <EmptyState
+          icon={Wallet}
+          title="No payroll records yet"
+          description="Record payroll above and it will show up here."
+        />
       ) : (
         <>
         <div className="space-y-3 md:hidden">

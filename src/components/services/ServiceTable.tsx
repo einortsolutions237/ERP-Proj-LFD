@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { Service } from '@/lib/types/service'
 import { formatCurrency } from '@/lib/format'
+import EmptyState from '@/components/ui/EmptyState'
+import { Wrench, Search } from 'lucide-react'
 import {
   DataTable,
   DataTableHead,
@@ -12,6 +14,7 @@ import {
   DataTableBody,
   DataTableRow,
   DataTableCell,
+  EmptyStateRow,
 } from '@/components/ui/DataTable'
 
 // Server Components can't pass Firestore Timestamp instances to Client
@@ -71,9 +74,11 @@ export default function ServiceTable({ services }: { services: ServiceRow[] }) {
       )}
       <div className="space-y-3 md:hidden">
         {filtered.length === 0 ? (
-          <p className="rounded-2xl border border-mist bg-surface px-3 py-8 text-center text-sm text-slate shadow-[var(--shadow-card)]">
-            {services.length === 0 ? 'No services yet — add one to get started.' : 'No services match your search.'}
-          </p>
+          services.length === 0 ? (
+            <EmptyState icon={Wrench} title="No services yet" description="Add one to get started." />
+          ) : (
+            <EmptyState icon={Search} title="No services match your search" />
+          )
         ) : (
           filtered.map((row) => (
             <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
@@ -136,11 +141,11 @@ export default function ServiceTable({ services }: { services: ServiceRow[] }) {
             </DataTableHead>
             <DataTableBody>
               {filtered.length === 0 ? (
-                <tr>
-                  <DataTableCell colSpan={6} className="px-3 py-8 text-center text-sm text-slate">
-                    {services.length === 0 ? 'No services yet — add one to get started.' : 'No services match your search.'}
-                  </DataTableCell>
-                </tr>
+                services.length === 0 ? (
+                  <EmptyStateRow colSpan={6} icon={Wrench} title="No services yet" description="Add one to get started." />
+                ) : (
+                  <EmptyStateRow colSpan={6} icon={Search} title="No services match your search" />
+                )
               ) : (
                 filtered.map((row) => (
                   <DataTableRow key={row.id}>
