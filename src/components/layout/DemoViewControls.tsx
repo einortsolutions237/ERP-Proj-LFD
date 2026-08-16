@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { Eye } from 'lucide-react'
 import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
 import { ASSIGNABLE_ROLES, type RoleId } from '@/lib/auth/permissions'
@@ -21,11 +22,12 @@ function humanizeRole(role: string): string {
 
 export function DemoViewDropdown() {
   const router = useRouter()
+  const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   async function startDemoView(targetRole: string) {
-    if (!targetRole) return
+    setOpen(false)
     setLoading(true)
     setError(null)
     const res = await fetch('/api/auth/demo-view', {
@@ -44,23 +46,33 @@ export function DemoViewDropdown() {
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <select
-        aria-label="View as role"
-        disabled={loading}
-        defaultValue=""
-        onChange={(e) => startDemoView(e.target.value)}
-        className="min-h-11 rounded-[var(--radius-control)] border border-mist bg-surface px-2 text-sm text-ink"
+    <div className="relative">
+      <Button
+        variant="secondary"
+        size="icon"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="View as another role"
+        aria-expanded={open}
+        className="rounded-lg"
+        loading={loading}
       >
-        <option value="" disabled>
-          View as…
-        </option>
-        {DEMO_TARGET_ROLES.map((role) => (
-          <option key={role} value={role}>
-            {humanizeRole(role)}
-          </option>
-        ))}
-      </select>
+        <Eye className="h-4 w-4" aria-hidden="true" />
+      </Button>
+      {open && (
+        <div className="absolute right-0 z-50 mt-2 w-56 rounded-2xl border border-mist bg-surface p-1 shadow-[var(--shadow-popover)]">
+          <div className="px-3 py-2 text-xs font-medium uppercase tracking-wide text-slate">View as…</div>
+          {DEMO_TARGET_ROLES.map((role) => (
+            <Button
+              key={role}
+              variant="ghost"
+              onClick={() => startDemoView(role)}
+              className="w-full min-h-11 justify-start rounded-lg px-3 text-sm md:h-8 md:min-h-0"
+            >
+              {humanizeRole(role)}
+            </Button>
+          ))}
+        </div>
+      )}
       {error && (
         <Alert tone="error" inline size="xs">
           {error}
