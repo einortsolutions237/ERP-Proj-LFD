@@ -112,9 +112,10 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
             {(user.role === 'cashier' || user.role === 'branch_manager') && <QueueStatusIndicator />}
             {!isDemoView && user.role === 'super_admin' && <DemoViewDropdown />}
             <NotificationBell />
-            <span className="hidden max-w-[16rem] truncate text-sm text-slate lg:block">
-              {user.email} <span className="text-mist">&middot;</span>{' '}
-              <span className="font-medium text-ink">{humanizeRole(user.role)}</span>
+            <span className="hidden items-center gap-1 text-sm text-slate lg:flex">
+              <span className="max-w-[12rem] truncate">{user.email}</span>
+              <span className="text-mist">&middot;</span>
+              <span className="shrink-0 font-medium text-ink">{humanizeRole(user.role)}</span>
             </span>
             <Button
               variant="secondary"
