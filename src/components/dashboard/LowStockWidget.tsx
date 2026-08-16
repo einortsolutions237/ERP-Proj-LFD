@@ -8,11 +8,7 @@ export default function LowStockWidget({ summary }: { summary: LowStockSummary }
         <p className="text-sm text-slate">No products are currently low on stock.</p>
       ) : (
         <>
-          <StatSummary
-            count={summary.totalCount}
-            tone="danger"
-            label={`product${summary.totalCount === 1 ? '' : 's'} at or below reorder threshold`}
-          />
+          <StatSummary count={summary.totalCount} tone="danger" label="Low stock" />
           <ul className="divide-y divide-mist">
             {summary.rows.map((row) => (
               <li key={`${row.branchId}_${row.productId}`} className="flex items-center justify-between py-2 text-sm">

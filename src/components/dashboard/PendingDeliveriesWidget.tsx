@@ -8,11 +8,7 @@ export default function PendingDeliveriesWidget({ summary }: { summary: PendingD
         <p className="text-sm text-slate">No pending deliveries.</p>
       ) : (
         <>
-          <StatSummary
-            count={summary.totalCount}
-            tone="warning"
-            label={`${summary.totalCount === 1 ? 'delivery' : 'deliveries'} owed to customers`}
-          />
+          <StatSummary count={summary.totalCount} tone="warning" label="Receivables" />
           <ul className="divide-y divide-mist">
             {summary.rows.map((row) => (
               <li key={row.id} className="flex items-center justify-between py-2 text-sm">
