@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Button from '@/components/ui/Button'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { ChevronDown } from 'lucide-react'
 import Sidebar from './Sidebar'
 import HeaderSearch from './HeaderSearch'
 import BranchSwitcher from './BranchSwitcher'
@@ -11,6 +12,7 @@ import type { SessionUser } from '@/lib/auth/server-guard'
 import NotificationBell from '@/components/notifications/NotificationBell'
 import QueueStatusIndicator from '@/components/pos/QueueStatusIndicator'
 import { DemoViewDropdown, DemoViewBanner } from './DemoViewControls'
+import { useFocusTrap } from '@/hooks/useFocusTrap'
 
 function HamburgerIcon({ className }: { className?: string }) {
   return (
@@ -37,9 +39,43 @@ function humanizeRole(role: string): string {
     .join(' ')
 }
 
+// Display-only avatar monogram — first two letters of the email's local
+// part, uppercased. Same non-authoritative status as humanizeRole above;
+// never used for any access decision.
+function initialsOf(email: string): string {
+  const localPart = email.split('@')[0] ?? ''
+  return localPart.slice(0, 2).toUpperCase() || '?'
+}
+
 export default function NavShell({ user, isDemoView, initialSidebarCollapsed = false, branchName, children }: { user: SessionUser; isDemoView: boolean; initialSidebarCollapsed?: boolean; branchName: string; children: React.ReactNode }) {
   const router = useRouter()
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false)
+  const accountMenuRef = useRef<HTMLDivElement>(null)
+  // Tab-containment + focus-return only — Escape and click-outside are
+  // handled separately below, matching QueueStatusIndicator's established
+  // split of the same responsibilities.
+  const accountMenuTrapRef = useFocusTrap(accountMenuOpen)
+
+  useEffect(() => {
+    if (!accountMenuOpen) return
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') setAccountMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [accountMenuOpen])
+
+  useEffect(() => {
+    if (!accountMenuOpen) return
+    function onMouseDown(e: MouseEvent) {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setAccountMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', onMouseDown)
+    return () => document.removeEventListener('mousedown', onMouseDown)
+  }, [accountMenuOpen])
 
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST' })
@@ -112,18 +148,48 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
             {(user.role === 'cashier' || user.role === 'branch_manager') && <QueueStatusIndicator />}
             {!isDemoView && user.role === 'super_admin' && <DemoViewDropdown />}
             <NotificationBell />
-            <span className="hidden items-center gap-1 text-sm text-slate lg:flex">
-              <span className="max-w-[12rem] truncate">{user.email}</span>
-              <span className="text-mist">&middot;</span>
-              <span className="shrink-0 font-medium text-ink">{humanizeRole(user.role)}</span>
-            </span>
-            <Button
-              variant="secondary"
-              onClick={handleLogout}
-              className="min-h-11 shrink-0 rounded-lg px-3 text-sm hover:bg-marine hover:text-paper md:h-8 md:min-h-0"
-            >
-              Sign out
-            </Button>
+            <div className="relative" ref={accountMenuRef}>
+              <Button
+                variant="ghost"
+                onClick={() => setAccountMenuOpen((v) => !v)}
+                aria-label="Account menu"
+                aria-haspopup="true"
+                aria-expanded={accountMenuOpen}
+                className="flex items-center gap-2 rounded-lg px-2"
+              >
+                <span
+                  aria-hidden="true"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-marine/10 font-display text-xs font-semibold text-marine"
+                >
+                  {initialsOf(user.email)}
+                </span>
+                <span className="hidden text-left lg:block">
+                  <span className="block text-sm font-medium text-ink">{humanizeRole(user.role)}</span>
+                  <span className="block max-w-[10rem] truncate text-xs text-slate">{user.email}</span>
+                </span>
+                <ChevronDown
+                  aria-hidden="true"
+                  className={`hidden h-4 w-4 shrink-0 text-slate transition-transform duration-200 motion-reduce:transition-none lg:block ${accountMenuOpen ? 'rotate-180' : ''}`}
+                />
+              </Button>
+              {accountMenuOpen && (
+                <div ref={accountMenuTrapRef}>
+                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-[var(--radius-card)] border border-mist bg-surface p-1 shadow-[var(--shadow-popover)]">
+                    <div className="border-b border-mist px-3 py-2 lg:hidden">
+                      <p className="text-sm font-medium text-ink">{humanizeRole(user.role)}</p>
+                      <p className="truncate text-xs text-slate">{user.email}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      onClick={handleLogout}
+                      className="mt-1 w-full min-h-11 justify-start rounded-lg px-3 text-sm text-ink hover:bg-mist md:h-8 md:min-h-0 lg:mt-0"
+                    >
+                      Sign out
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         </header>
         {/* overflow-x-auto lets wide tables scroll within the content area
