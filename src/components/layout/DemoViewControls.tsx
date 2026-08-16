@@ -27,6 +27,7 @@ export function DemoViewDropdown() {
   const [error, setError] = useState<string | null>(null)
 
   async function startDemoView(targetRole: string) {
+    if (!targetRole) return
     setOpen(false)
     setLoading(true)
     setError(null)
