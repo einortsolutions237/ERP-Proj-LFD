@@ -92,9 +92,21 @@ describe('content width classification (Phase 46, D-9)', () => {
   })
 
   it('full-bleed pages no longer carry a max-w-* class on their outer wrapper', () => {
+    // Order-independent: this codebase's wrapper divs don't have a fixed
+    // class order (e.g. pre-diff `appointments/page.tsx` and
+    // `lab-orders/pending/page.tsx` used `mx-auto mt-12 max-w-4xl`, while
+    // most others used `max-w-4xl mx-auto mt-12`). A single sequential regex
+    // anchored to one specific order would miss a regression that
+    // reintroduced the wrapper in a different order, so this checks the
+    // three tokens independently and ANDs the results together, regardless
+    // of where each one appears in the className string.
+    const hasNarrowMaxW = /max-w-(4xl|5xl|6xl|7xl)/
+    const hasMxAuto = /mx-auto/
+    const hasMt12 = /mt-12/
     for (const file of FULL_BLEED_PAGES) {
       const content = readFileSync(join(__dirname, '..', '..', file), 'utf8')
-      expect(content).not.toMatch(/max-w-(4xl|5xl|6xl|7xl)\s+mx-auto\s+mt-12/)
+      const regressed = hasNarrowMaxW.test(content) && hasMxAuto.test(content) && hasMt12.test(content)
+      expect(regressed).toBe(false)
     }
   })
 
