@@ -16,6 +16,7 @@ import { getPendingDeliveries } from '@/lib/pos/getPendingDeliveries'
 import { getPatientIntake } from '@/lib/clinical/getPatientIntake'
 import IntakeSection from '@/components/clinical/IntakeSection'
 import Card from '@/components/ui/Card'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 import type { Customer } from '@/lib/types/customer'
 import type { Sale } from '@/lib/types/sale'
 
@@ -170,35 +171,33 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
           <p className="text-sm text-slate">No purchases yet.</p>
         ) : (
           <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-mist/40">
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date/Time</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Items</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Total</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Payment</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate" />
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-mist">
+            <DataTable>
+              <DataTableHead>
+                <DataTableHeadCell>Date/Time</DataTableHeadCell>
+                <DataTableHeadCell align="right">Items</DataTableHeadCell>
+                <DataTableHeadCell align="right">Total</DataTableHeadCell>
+                <DataTableHeadCell>Payment</DataTableHeadCell>
+                <DataTableHeadCell />
+              </DataTableHead>
+              <DataTableBody>
                 {purchases.map((row) => (
-                  <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                    <td className="px-3 py-2 text-ink">{row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}</td>
-                    <td className="px-3 py-2 font-mono text-right text-ink">{row.itemCount}</td>
-                    <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.total)}</td>
-                    <td className="px-3 py-2 text-ink">{row.payments}</td>
-                    <td className="px-3 py-2 text-ink">
+                  <DataTableRow key={row.id}>
+                    <DataTableCell>{row.createdAt ? new Date(row.createdAt).toLocaleString() : ''}</DataTableCell>
+                    <DataTableCell align="right" className="font-mono">{row.itemCount}</DataTableCell>
+                    <DataTableCell align="right" className="font-mono">{formatCurrency(row.total)}</DataTableCell>
+                    <DataTableCell>{row.payments}</DataTableCell>
+                    <DataTableCell>
                       <Link
                         href={`/pos/sales/${row.id}`}
                         className="inline-flex min-h-11 items-center rounded-lg px-2 text-marine transition-colors duration-200 hover:bg-mist"
                       >
                         View
                       </Link>
-                    </td>
-                  </tr>
+                    </DataTableCell>
+                  </DataTableRow>
                 ))}
-              </tbody>
-            </table>
+              </DataTableBody>
+            </DataTable>
           </div>
         )}
       </div>
@@ -225,31 +224,29 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             <p className="text-sm text-slate">No upcoming appointments.</p>
           ) : (
             <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-mist/40">
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date/Time</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Doctor</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Reason</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-mist">
+              <DataTable>
+                <DataTableHead>
+                  <DataTableHeadCell>Date/Time</DataTableHeadCell>
+                  <DataTableHeadCell>Doctor</DataTableHeadCell>
+                  <DataTableHeadCell>Reason</DataTableHeadCell>
+                  <DataTableHeadCell>Status</DataTableHeadCell>
+                </DataTableHead>
+                <DataTableBody>
                   {upcomingAppointments.map((row) => (
-                    <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                      <td className="px-3 py-2 text-ink">{new Date(row.scheduledAt).toLocaleString()}</td>
-                      <td className="px-3 py-2 text-ink">{row.doctorName}</td>
-                      <td className="px-3 py-2 text-ink">{row.reason ?? '—'}</td>
-                      <td className="px-3 py-2">
+                    <DataTableRow key={row.id}>
+                      <DataTableCell>{new Date(row.scheduledAt).toLocaleString()}</DataTableCell>
+                      <DataTableCell>{row.doctorName}</DataTableCell>
+                      <DataTableCell>{row.reason ?? '—'}</DataTableCell>
+                      <DataTableCell>
                         <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium text-ink ${APPOINTMENT_STATUS_BG[row.status] ?? 'bg-slate/10'}`}>
                           <span aria-hidden className={`h-1.5 w-1.5 rounded-full ${APPOINTMENT_STATUS_DOT[row.status] ?? 'bg-slate'}`} />
                           {row.status}
                         </span>
-                      </td>
-                    </tr>
+                      </DataTableCell>
+                    </DataTableRow>
                   ))}
-                </tbody>
-              </table>
+                </DataTableBody>
+              </DataTable>
             </div>
           )}
           <Link href={`/appointments/new?customerId=${id}`} className="text-sm text-marine underline-offset-2 hover:underline">

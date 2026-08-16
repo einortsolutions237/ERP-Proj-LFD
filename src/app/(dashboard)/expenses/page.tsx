@@ -8,6 +8,7 @@ import { formatCurrency } from '@/lib/format'
 import { toCsv } from '@/lib/csv'
 import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import PageHeader from '@/components/ui/PageHeader'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function ExpensesPage() {
   let user
@@ -100,28 +101,26 @@ export default async function ExpensesPage() {
             ))}
           </div>
           <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Category</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Description</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Recorded by</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Amount</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Receipts</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+          <DataTable>
+            <DataTableHead>
+              <DataTableHeadCell>Date</DataTableHeadCell>
+              <DataTableHeadCell>Category</DataTableHeadCell>
+              <DataTableHeadCell>Description</DataTableHeadCell>
+              <DataTableHeadCell>Branch</DataTableHeadCell>
+              <DataTableHeadCell>Recorded by</DataTableHeadCell>
+              <DataTableHeadCell align="right">Amount</DataTableHeadCell>
+              <DataTableHeadCell>Receipts</DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {expenses.map((expense) => (
-                <tr key={expense.id} className="hover:bg-mist/40 transition-colors duration-200">
-                  <td className="px-3 py-2 text-ink">{expense.date.toDate().toISOString().slice(0, 10)}</td>
-                  <td className="px-3 py-2 text-ink">{expense.category}</td>
-                  <td className="px-3 py-2 text-ink">{expense.description}</td>
-                  <td className="px-3 py-2 text-ink">{branchNameById.get(expense.branchId) ?? expense.branchId}</td>
-                  <td className="px-3 py-2 text-ink">{emailByUid.get(expense.recordedBy) ?? expense.recordedBy}</td>
-                  <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(expense.amount)}</td>
-                  <td className="px-3 py-2">
+                <DataTableRow key={expense.id}>
+                  <DataTableCell>{expense.date.toDate().toISOString().slice(0, 10)}</DataTableCell>
+                  <DataTableCell>{expense.category}</DataTableCell>
+                  <DataTableCell>{expense.description}</DataTableCell>
+                  <DataTableCell>{branchNameById.get(expense.branchId) ?? expense.branchId}</DataTableCell>
+                  <DataTableCell>{emailByUid.get(expense.recordedBy) ?? expense.recordedBy}</DataTableCell>
+                  <DataTableCell align="right" className="font-mono">{formatCurrency(expense.amount)}</DataTableCell>
+                  <DataTableCell>
                     {expense.attachments.length > 0 ? (
                       <ul className="space-y-0.5">
                         {expense.attachments.map((a) => (
@@ -140,11 +139,11 @@ export default async function ExpensesPage() {
                     ) : (
                       <span className="text-xs text-slate">—</span>
                     )}
-                  </td>
-                </tr>
+                  </DataTableCell>
+                </DataTableRow>
               ))}
-            </tbody>
-          </table>
+            </DataTableBody>
+          </DataTable>
         </div>
         </>
       )}

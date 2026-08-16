@@ -3,6 +3,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import LeaveRequestForm from '@/components/leave/LeaveRequestForm'
 import type { LeaveRequest } from '@/lib/types/leave-request'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 // Rows are built field-by-field from the raw doc (never spread) so a
 // Firestore Timestamp can never leak into this page's render — same
@@ -81,34 +82,32 @@ export default async function MyLeavePage() {
             ))}
           </div>
           <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-mist/40">
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Type</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Start</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">End</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Reason</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-                  <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Review note</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-mist">
+            <DataTable>
+              <DataTableHead>
+                <DataTableHeadCell>Type</DataTableHeadCell>
+                <DataTableHeadCell>Start</DataTableHeadCell>
+                <DataTableHeadCell>End</DataTableHeadCell>
+                <DataTableHeadCell>Reason</DataTableHeadCell>
+                <DataTableHeadCell>Status</DataTableHeadCell>
+                <DataTableHeadCell>Review note</DataTableHeadCell>
+              </DataTableHead>
+              <DataTableBody>
                 {requests.map((row) => (
-                  <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                    <td className="px-3 py-2 text-ink">{row.type}</td>
-                    <td className="px-3 py-2 text-ink">{row.startDate}</td>
-                    <td className="px-3 py-2 text-ink">{row.endDate}</td>
-                    <td className="px-3 py-2 text-ink">{row.reason ?? '—'}</td>
-                    <td className="px-3 py-2">
+                  <DataTableRow key={row.id}>
+                    <DataTableCell>{row.type}</DataTableCell>
+                    <DataTableCell>{row.startDate}</DataTableCell>
+                    <DataTableCell>{row.endDate}</DataTableCell>
+                    <DataTableCell>{row.reason ?? '—'}</DataTableCell>
+                    <DataTableCell>
                       <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[row.status] ?? 'bg-slate/10 text-slate'}`}>
                         {row.status}
                       </span>
-                    </td>
-                    <td className="px-3 py-2 text-ink">{row.reviewNote ?? '—'}</td>
-                  </tr>
+                    </DataTableCell>
+                    <DataTableCell>{row.reviewNote ?? '—'}</DataTableCell>
+                  </DataTableRow>
                 ))}
-              </tbody>
-            </table>
+              </DataTableBody>
+            </DataTable>
           </div>
           </>
         )}

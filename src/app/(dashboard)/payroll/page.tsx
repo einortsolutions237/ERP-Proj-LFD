@@ -6,6 +6,7 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability } from '@/lib/auth/permissions'
 import { formatCurrency } from '@/lib/format'
 import PageHeader from '@/components/ui/PageHeader'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function PayrollPage() {
   let user
@@ -69,30 +70,28 @@ export default async function PayrollPage() {
           ))}
         </div>
         <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Staff</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Pay period</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Recorded by</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Notes</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Gross</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+          <DataTable>
+            <DataTableHead>
+              <DataTableHeadCell>Staff</DataTableHeadCell>
+              <DataTableHeadCell>Pay period</DataTableHeadCell>
+              <DataTableHeadCell>Branch</DataTableHeadCell>
+              <DataTableHeadCell>Recorded by</DataTableHeadCell>
+              <DataTableHeadCell>Notes</DataTableHeadCell>
+              <DataTableHeadCell align="right">Gross</DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {records.map((record) => (
-                <tr key={record.id} className="hover:bg-mist/40 transition-colors duration-200">
-                  <td className="px-3 py-2 text-ink">{staffNameByUid.get(record.staffId) ?? record.staffId}</td>
-                  <td className="px-3 py-2 text-ink">{record.payPeriodStart.toDate().toISOString().slice(0, 10)} – {record.payPeriodEnd.toDate().toISOString().slice(0, 10)}</td>
-                  <td className="px-3 py-2 text-ink">{branchNameById.get(record.branchId) ?? record.branchId}</td>
-                  <td className="px-3 py-2 text-ink">{staffNameByUid.get(record.recordedBy) ?? record.recordedBy}</td>
-                  <td className="px-3 py-2 text-ink">{record.notes ?? ''}</td>
-                  <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(record.grossAmount)}</td>
-                </tr>
+                <DataTableRow key={record.id}>
+                  <DataTableCell>{staffNameByUid.get(record.staffId) ?? record.staffId}</DataTableCell>
+                  <DataTableCell>{record.payPeriodStart.toDate().toISOString().slice(0, 10)} – {record.payPeriodEnd.toDate().toISOString().slice(0, 10)}</DataTableCell>
+                  <DataTableCell>{branchNameById.get(record.branchId) ?? record.branchId}</DataTableCell>
+                  <DataTableCell>{staffNameByUid.get(record.recordedBy) ?? record.recordedBy}</DataTableCell>
+                  <DataTableCell>{record.notes ?? ''}</DataTableCell>
+                  <DataTableCell align="right" className="font-mono">{formatCurrency(record.grossAmount)}</DataTableCell>
+                </DataTableRow>
               ))}
-            </tbody>
-          </table>
+            </DataTableBody>
+          </DataTable>
         </div>
         </>
       )}

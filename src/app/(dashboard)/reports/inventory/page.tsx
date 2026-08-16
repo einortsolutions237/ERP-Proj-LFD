@@ -7,6 +7,7 @@ import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import PageHeader from '@/components/ui/PageHeader'
 import Card from '@/components/ui/Card'
 import CategoryBarChart from '@/components/reports/CategoryBarChart'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function InventoryReportPage() {
   let user
@@ -75,22 +76,20 @@ export default async function InventoryReportPage() {
               ))}
             </div>
             <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-mist/40">
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Total value</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-mist">
+              <DataTable>
+                <DataTableHead>
+                  <DataTableHeadCell>Branch</DataTableHeadCell>
+                  <DataTableHeadCell align="right">Total value</DataTableHeadCell>
+                </DataTableHead>
+                <DataTableBody>
                   {report.byBranch.map((row) => (
-                    <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
-                      <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                      <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.totalValue)}</td>
-                    </tr>
+                    <DataTableRow key={row.branchId}>
+                      <DataTableCell>{row.branchName}</DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{formatCurrency(row.totalValue)}</DataTableCell>
+                    </DataTableRow>
                   ))}
-                </tbody>
-              </table>
+                </DataTableBody>
+              </DataTable>
             </div>
           </>
         )}
@@ -128,33 +127,31 @@ export default async function InventoryReportPage() {
               ))}
             </div>
             <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="bg-mist/40">
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Product</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Quantity</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Reorder threshold</th>
-                    <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Value</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-mist">
+              <DataTable>
+                <DataTableHead>
+                  <DataTableHeadCell>Product</DataTableHeadCell>
+                  <DataTableHeadCell>Branch</DataTableHeadCell>
+                  <DataTableHeadCell align="right">Quantity</DataTableHeadCell>
+                  <DataTableHeadCell align="right">Reorder threshold</DataTableHeadCell>
+                  <DataTableHeadCell align="right">Value</DataTableHeadCell>
+                </DataTableHead>
+                <DataTableBody>
                   {report.rows.map((row) => (
-                    <tr
+                    <DataTableRow
                       key={`${row.productId}:${row.branchId}`}
-                      className={`hover:bg-mist/40 transition-colors duration-200 ${row.lowStock ? 'bg-danger/5' : ''}`}
+                      className={row.lowStock ? 'bg-danger/5' : ''}
                     >
-                      <td className="px-3 py-2 text-ink">{row.productName}</td>
-                      <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                      <td className={`px-3 py-2 font-mono text-right ${row.lowStock ? 'text-danger' : 'text-ink'}`}>
+                      <DataTableCell>{row.productName}</DataTableCell>
+                      <DataTableCell>{row.branchName}</DataTableCell>
+                      <DataTableCell align="right" className={`font-mono ${row.lowStock ? 'text-danger' : ''}`}>
                         {row.quantity}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-right text-ink">{row.reorderThreshold}</td>
-                      <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.value)}</td>
-                    </tr>
+                      </DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{row.reorderThreshold}</DataTableCell>
+                      <DataTableCell align="right" className="font-mono">{formatCurrency(row.value)}</DataTableCell>
+                    </DataTableRow>
                   ))}
-                </tbody>
-              </table>
+                </DataTableBody>
+              </DataTable>
             </div>
           </>
         )}

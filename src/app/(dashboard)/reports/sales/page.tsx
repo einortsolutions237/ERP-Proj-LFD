@@ -11,6 +11,7 @@ import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import CategoryBarChart from '@/components/reports/CategoryBarChart'
 import RankedBarChart from '@/components/reports/RankedBarChart'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function SalesReportPage({
   searchParams,
@@ -209,24 +210,22 @@ export default async function SalesReportPage({
                   ))}
                 </div>
                 <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-mist/40">
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Revenue</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Count</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-mist">
+                  <DataTable>
+                    <DataTableHead>
+                      <DataTableHeadCell>Branch</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Revenue</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Count</DataTableHeadCell>
+                    </DataTableHead>
+                    <DataTableBody>
                       {report.byBranch.map((row) => (
-                        <tr key={row.branchId} className="hover:bg-mist/40 transition-colors duration-200">
-                          <td className="px-3 py-2 text-ink">{row.branchName}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.revenue)}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{row.count}</td>
-                        </tr>
+                        <DataTableRow key={row.branchId}>
+                          <DataTableCell>{row.branchName}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">{formatCurrency(row.revenue)}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">{row.count}</DataTableCell>
+                        </DataTableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </DataTableBody>
+                  </DataTable>
                 </div>
               </>
             )}
@@ -247,22 +246,20 @@ export default async function SalesReportPage({
                   ))}
                 </div>
                 <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-mist/40">
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Method</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-mist">
+                  <DataTable>
+                    <DataTableHead>
+                      <DataTableHeadCell>Method</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Amount</DataTableHeadCell>
+                    </DataTableHead>
+                    <DataTableBody>
                       {report.byPaymentMethod.map((row) => (
-                        <tr key={row.method} className="hover:bg-mist/40 transition-colors duration-200">
-                          <td className="px-3 py-2 text-ink">{row.method}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.amount)}</td>
-                        </tr>
+                        <DataTableRow key={row.method}>
+                          <DataTableCell>{row.method}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">{formatCurrency(row.amount)}</DataTableCell>
+                        </DataTableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </DataTableBody>
+                  </DataTable>
                 </div>
               </>
             )}
@@ -311,26 +308,24 @@ export default async function SalesReportPage({
                   ))}
                 </div>
                 <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-mist/40">
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Type</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Name</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Quantity</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Revenue</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-mist">
+                  <DataTable>
+                    <DataTableHead>
+                      <DataTableHeadCell>Type</DataTableHeadCell>
+                      <DataTableHeadCell>Name</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Quantity</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Revenue</DataTableHeadCell>
+                    </DataTableHead>
+                    <DataTableBody>
                       {sortedTopSellers.map((row) => (
-                        <tr key={`${row.type}:${row.itemId}`} className="hover:bg-mist/40 transition-colors duration-200">
-                          <td className="px-3 py-2 text-ink">{row.type}</td>
-                          <td className="px-3 py-2 text-ink">{row.name}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{row.quantity}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.revenue)}</td>
-                        </tr>
+                        <DataTableRow key={`${row.type}:${row.itemId}`}>
+                          <DataTableCell>{row.type}</DataTableCell>
+                          <DataTableCell>{row.name}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">{row.quantity}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">{formatCurrency(row.revenue)}</DataTableCell>
+                        </DataTableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </DataTableBody>
+                  </DataTable>
                 </div>
               </>
             )}

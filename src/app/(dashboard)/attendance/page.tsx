@@ -6,6 +6,7 @@ import { isBranchLocked } from '@/lib/auth/permissions'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { getTodayDateString } from '@/lib/attendance/today'
 import type { AttendanceRecord } from '@/lib/types/attendance'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 // Rows are built field-by-field from the raw doc (never spread) so a
 // Firestore Timestamp can never leak into this page's render — same
@@ -145,32 +146,30 @@ export default async function AttendancePage({
           ))}
         </div>
         <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Staff</th>
-                {isHistory && <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date</th>}
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Status</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Check In</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Check Out</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+          <DataTable>
+            <DataTableHead>
+              <DataTableHeadCell>Staff</DataTableHeadCell>
+              {isHistory && <DataTableHeadCell>Date</DataTableHeadCell>}
+              <DataTableHeadCell>Status</DataTableHeadCell>
+              <DataTableHeadCell>Check In</DataTableHeadCell>
+              <DataTableHeadCell>Check Out</DataTableHeadCell>
+            </DataTableHead>
+            <DataTableBody>
               {rows.map((row) => (
-                <tr key={row.id} className="hover:bg-mist/40 transition-colors duration-200">
-                  <td className="px-3 py-2 text-ink">{row.staffName}</td>
-                  {isHistory && <td className="px-3 py-2 text-ink">{row.date}</td>}
-                  <td className="px-3 py-2">
+                <DataTableRow key={row.id}>
+                  <DataTableCell>{row.staffName}</DataTableCell>
+                  {isHistory && <DataTableCell>{row.date}</DataTableCell>}
+                  <DataTableCell>
                     <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[row.status] ?? 'bg-slate/10 text-slate'}`}>
                       {row.status}
                     </span>
-                  </td>
-                  <td className="px-3 py-2 font-mono text-ink">{row.checkInAt}</td>
-                  <td className="px-3 py-2 font-mono text-ink">{row.checkOutAt ?? '—'}</td>
-                </tr>
+                  </DataTableCell>
+                  <DataTableCell className="font-mono">{row.checkInAt}</DataTableCell>
+                  <DataTableCell className="font-mono">{row.checkOutAt ?? '—'}</DataTableCell>
+                </DataTableRow>
               ))}
-            </tbody>
-          </table>
+            </DataTableBody>
+          </DataTable>
         </div>
         </>
       )}

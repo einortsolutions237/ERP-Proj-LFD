@@ -11,6 +11,7 @@ import Card from '@/components/ui/Card'
 import { toCsv } from '@/lib/csv'
 import DownloadCsvButton from '@/components/reports/DownloadCsvButton'
 import RankedBarChart from '@/components/reports/RankedBarChart'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 export default async function PnLReportPage({
   searchParams,
@@ -162,22 +163,20 @@ export default async function PnLReportPage({
                   ))}
                 </div>
                 <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
-                  <table className="w-full text-sm">
-                    <thead>
-                      <tr className="bg-mist/40">
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Category</th>
-                        <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-mist">
+                  <DataTable>
+                    <DataTableHead>
+                      <DataTableHeadCell>Category</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Amount</DataTableHeadCell>
+                    </DataTableHead>
+                    <DataTableBody>
                       {report.expensesByCategory.map((row) => (
-                        <tr key={row.category} className="hover:bg-mist/40 transition-colors duration-200">
-                          <td className="px-3 py-2 text-ink">{row.category}</td>
-                          <td className="px-3 py-2 font-mono text-right text-ink">{formatCurrency(row.amount)}</td>
-                        </tr>
+                        <DataTableRow key={row.category}>
+                          <DataTableCell>{row.category}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">{formatCurrency(row.amount)}</DataTableCell>
+                        </DataTableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </DataTableBody>
+                  </DataTable>
                 </div>
               </>
             )}

@@ -5,6 +5,7 @@ import { hasEffectiveCapability } from '@/lib/auth/permissions'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import type { SeminarFormat } from '@/lib/types/seminar'
 import PageHeader from '@/components/ui/PageHeader'
+import { DataTable, DataTableHead, DataTableHeadCell, DataTableBody, DataTableRow, DataTableCell } from '@/components/ui/DataTable'
 
 interface SeminarRow {
   id: string
@@ -63,32 +64,30 @@ export default async function SeminarsPage() {
         <p className="text-sm text-slate">No seminars yet.</p>
       ) : (
         <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-mist/40">
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Date/Time</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Title</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Format</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate">Branch</th>
-                <th className="px-3 py-2 text-left text-xs font-medium uppercase tracking-wide text-slate" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-mist">
+          <DataTable>
+            <DataTableHead>
+              <DataTableHeadCell>Date/Time</DataTableHeadCell>
+              <DataTableHeadCell>Title</DataTableHeadCell>
+              <DataTableHeadCell>Format</DataTableHeadCell>
+              <DataTableHeadCell>Branch</DataTableHeadCell>
+              <DataTableHeadCell />
+            </DataTableHead>
+            <DataTableBody>
               {seminars.map((row) => (
-                <tr key={row.id} className="transition-colors duration-200 hover:bg-mist/40">
-                  <td className="px-3 py-2 text-ink">{new Date(row.scheduledAt).toLocaleString()}</td>
-                  <td className="px-3 py-2 text-ink">{row.title}</td>
-                  <td className="px-3 py-2 text-ink">{row.format}</td>
-                  <td className="px-3 py-2 text-ink">{row.branchName ?? '—'}</td>
-                  <td className="px-3 py-2 text-ink">
+                <DataTableRow key={row.id}>
+                  <DataTableCell>{new Date(row.scheduledAt).toLocaleString()}</DataTableCell>
+                  <DataTableCell>{row.title}</DataTableCell>
+                  <DataTableCell>{row.format}</DataTableCell>
+                  <DataTableCell>{row.branchName ?? '—'}</DataTableCell>
+                  <DataTableCell>
                     <Link href={`/seminars/${row.id}`} className="text-marine underline-offset-2 hover:underline">
                       View
                     </Link>
-                  </td>
-                </tr>
+                  </DataTableCell>
+                </DataTableRow>
               ))}
-            </tbody>
-          </table>
+            </DataTableBody>
+          </DataTable>
         </div>
       )}
     </div>
