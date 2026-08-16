@@ -41,7 +41,7 @@ export default async function SalesLogPage() {
   })
 
   return (
-    <div className="max-w-4xl mx-auto mt-12 space-y-6">
+    <div className="mt-6 space-y-6">
       <PageHeader title="Sales log" />
       <SalesTable sales={sales} />
     </div>

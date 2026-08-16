@@ -31,7 +31,7 @@ export default async function AppointmentsPage({
   const appointments = await getAppointments({ doctorUid: doctorUid || undefined }, user)
 
   return (
-    <div className="mx-auto mt-12 max-w-4xl space-y-6">
+    <div className="mt-6 space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-xl font-semibold text-ink">Appointments</h1>
         <Link

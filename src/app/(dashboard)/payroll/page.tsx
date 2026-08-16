@@ -28,7 +28,7 @@ export default async function PayrollPage() {
   const staffNameByUid = new Map(staffDocs.filter((d) => d.exists).map((d) => [d.id, d.data()!.name as string]))
 
   return (
-    <div className="max-w-4xl mx-auto mt-12 space-y-6">
+    <div className="mt-6 space-y-6">
       <PageHeader
         title="Payroll"
         actions={

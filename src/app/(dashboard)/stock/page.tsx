@@ -56,7 +56,7 @@ export default async function StockPage() {
   const canTransfer = hasEffectiveCapability(user, 'inventory.stock.transfer')
 
   return (
-    <div className="max-w-4xl mx-auto mt-12 space-y-6">
+    <div className="mt-6 space-y-6">
       <PageHeader title="Stock" />
       <StockTable
         rows={rows}

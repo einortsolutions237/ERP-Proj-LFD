@@ -153,7 +153,7 @@ export default async function DashboardPage({
   ].filter((card): card is Exclude<typeof card, false | null | undefined | 0 | ''> => Boolean(card))
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       {error === 'not-authorized' && <Alert tone="error">You don&apos;t have permission to view that page.</Alert>}
       <PageHeader
         title={`${timeGreeting(now.getHours())}, ${displayNameFromEmail(user.email)}`}

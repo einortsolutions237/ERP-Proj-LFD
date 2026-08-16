@@ -59,7 +59,7 @@ export default async function PnLReportPage({
   const branches = branchesSnap.docs.map((d) => ({ id: d.id, name: d.data().name as string }))
 
   return (
-    <div className="max-w-4xl mx-auto mt-12 space-y-8">
+    <div className="mt-6 space-y-8">
       <PageHeader
         title="Profit & loss"
         filters={

@@ -129,7 +129,7 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
   const intake = canViewIntake ? await getPatientIntake(id, user) : { demographics: null, visits: [] }
 
   return (
-    <div className="max-w-4xl mx-auto mt-12 space-y-8">
+    <div className="mt-6 space-y-8">
       <div className="flex items-center justify-between gap-4">
         <h1 className="min-w-0 truncate font-display text-2xl font-semibold text-ink" title={data.name}>
           {data.name}

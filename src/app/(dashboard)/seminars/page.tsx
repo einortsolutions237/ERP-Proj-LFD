@@ -45,7 +45,7 @@ export default async function SeminarsPage() {
   const canManage = hasEffectiveCapability(user, 'seminars.manage')
 
   return (
-    <div className="mx-auto mt-12 max-w-4xl space-y-6">
+    <div className="mt-6 space-y-6">
       <PageHeader
         title="Seminars"
         actions={

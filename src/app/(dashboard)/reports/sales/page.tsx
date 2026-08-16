@@ -83,7 +83,7 @@ export default async function SalesReportPage({
     : ''
 
   return (
-    <div className="max-w-4xl mx-auto mt-12 space-y-8">
+    <div className="mt-6 space-y-8">
       <PageHeader
         title="Sales report"
         filters={

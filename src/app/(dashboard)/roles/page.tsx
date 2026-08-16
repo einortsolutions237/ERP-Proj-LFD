@@ -49,7 +49,7 @@ export default async function RolesPage() {
   const overrides = await getAllRoleOverrides()
 
   return (
-    <div className="mx-auto mt-12 max-w-7xl space-y-10">
+    <div className="mt-6 space-y-10">
       <div className="max-w-4xl">
         <PageHeader
           title="Roles & permissions"

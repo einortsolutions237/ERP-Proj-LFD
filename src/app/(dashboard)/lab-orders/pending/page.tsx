@@ -16,7 +16,7 @@ export default async function PendingLabOrdersPage() {
   const orders = await getPendingLabOrders(user)
 
   return (
-    <div className="mx-auto mt-12 max-w-4xl space-y-6">
+    <div className="mt-6 space-y-6">
       <h1 className="font-display text-xl font-semibold text-ink">Pending Lab Orders</h1>
       {orders.length === 0 ? (
         <p className="text-sm text-slate">No pending lab orders.</p>

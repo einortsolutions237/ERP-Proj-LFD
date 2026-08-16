@@ -12,7 +12,7 @@ export default async function MessagesPage() {
   }
 
   return (
-    <div className="mx-auto mt-12 max-w-2xl space-y-6">
+    <div className="mt-6 space-y-6">
       <PageHeader title="Messages" />
       <ConversationList />
     </div>
