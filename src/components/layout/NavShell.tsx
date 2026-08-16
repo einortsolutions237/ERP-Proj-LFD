@@ -155,7 +155,7 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
                 aria-label="Account menu"
                 aria-haspopup="true"
                 aria-expanded={accountMenuOpen}
-                className="flex items-center gap-2 rounded-lg px-2"
+                className="flex min-h-11 items-center gap-2 rounded-lg px-2 md:h-8 md:min-h-0"
               >
                 <span
                   aria-hidden="true"
@@ -173,20 +173,21 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
                 />
               </Button>
               {accountMenuOpen && (
-                <div ref={accountMenuTrapRef}>
-                  <div className="absolute right-0 z-50 mt-2 w-56 rounded-[var(--radius-card)] border border-mist bg-surface p-1 shadow-[var(--shadow-popover)]">
-                    <div className="border-b border-mist px-3 py-2 lg:hidden">
-                      <p className="text-sm font-medium text-ink">{humanizeRole(user.role)}</p>
-                      <p className="truncate text-xs text-slate">{user.email}</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      onClick={handleLogout}
-                      className="mt-1 w-full min-h-11 justify-start rounded-lg px-3 text-sm text-ink hover:bg-mist md:h-8 md:min-h-0 lg:mt-0"
-                    >
-                      Sign out
-                    </Button>
+                <div
+                  ref={accountMenuTrapRef}
+                  className="absolute right-0 z-50 mt-2 w-56 rounded-[var(--radius-card)] border border-mist bg-surface p-1 shadow-[var(--shadow-popover)]"
+                >
+                  <div className="border-b border-mist px-3 py-2 lg:hidden">
+                    <p className="text-sm font-medium text-ink">{humanizeRole(user.role)}</p>
+                    <p className="truncate text-xs text-slate">{user.email}</p>
                   </div>
+                  <Button
+                    variant="ghost"
+                    onClick={handleLogout}
+                    className="mt-1 w-full min-h-11 justify-start rounded-lg px-3 text-sm text-ink hover:bg-mist md:h-8 md:min-h-0 lg:mt-0"
+                  >
+                    Sign out
+                  </Button>
                 </div>
               )}
             </div>
