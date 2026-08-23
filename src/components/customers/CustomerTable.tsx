@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import Button from '@/components/ui/Button'
 import EmptyState from '@/components/ui/EmptyState'
+import Input from '@/components/ui/Input'
 import { Users, Search } from 'lucide-react'
 import Link from 'next/link'
 import {
@@ -37,12 +38,11 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
       <label htmlFor="customer-search" className="sr-only">
         Search customers by name or phone
       </label>
-      <input
+      <Input
         id="customer-search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Search by name or phone…"
-        className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
       />
       <div className="space-y-3 md:hidden">
         {filtered.length === 0 ? (
@@ -61,7 +61,7 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
           )
         ) : (
           filtered.map((row) => (
-            <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+            <div key={row.id} className="space-y-2 rounded-[var(--radius-card)] border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
               <div className="min-w-0">
                 <p className="truncate text-sm font-medium text-ink" title={row.name}>
                   {row.name}
@@ -83,7 +83,7 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
           ))
         )}
       </div>
-      <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+      <div className="hidden overflow-hidden rounded-[var(--radius-card)] border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <DataTable>
             <DataTableHead>
                 <DataTableHeadCell>Name</DataTableHeadCell>
