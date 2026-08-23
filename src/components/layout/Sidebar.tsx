@@ -239,12 +239,13 @@ export default function Sidebar({
               aria-label="LFD Services — Dashboard"
               className="flex shrink-0 items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marine"
             >
-              <span
+              {/* eslint-disable-next-line @next/next/no-img-element -- fixed small local asset (public/logo.png), next/image's runtime optimizer is unneeded overhead for a single 128x128 static icon */}
+              <img
+                src="/logo.png"
+                alt=""
                 aria-hidden="true"
-                className="flex h-7 w-7 items-center justify-center rounded-[var(--radius-badge)] bg-marine font-display text-xs font-bold leading-none tracking-tight text-white"
-              >
-                LFD
-              </span>
+                className="h-7 w-7 shrink-0 rounded-[var(--radius-badge)] object-cover"
+              />
               <span className="font-display text-sm font-semibold tracking-tight text-ink">LFD Services</span>
             </Link>
           )}
