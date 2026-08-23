@@ -179,7 +179,7 @@ export default function NavShell({ user, isDemoView, initialSidebarCollapsed = f
         </header>
         {/* overflow-x-auto lets wide tables scroll within the content area
             instead of forcing the whole page wider than the viewport. */}
-        <main id="main-content" className="flex-1 overflow-x-auto bg-paper p-4 md:p-6 print:overflow-visible print:bg-white print:p-0">{children}</main>
+        <main id="main-content" className="flex-1 overflow-x-auto bg-paper p-3 sm:p-4 md:p-6 lg:p-8 print:overflow-visible print:bg-white print:p-0">{children}</main>
       </div>
     </div>
   )
