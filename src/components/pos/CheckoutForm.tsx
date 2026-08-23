@@ -50,19 +50,23 @@ const BALANCE_EPSILON = 0.01
 // (neutral default). Phase 25 replaced MTN MoMo/Orange Money's solid brand
 // fills with the same /10-badge, /5-wash tint idiom DashboardCard's
 // TONE_STYLES established in Phase 24, instead of flooding the section
-// with a loud solid color block.
+// with a loud solid color block. MTN/Orange now use dedicated brand-color
+// tokens (--color-mtn/--color-orange, text-safe darkened members of each
+// real brand hue, since the literal MTN yellow / Orange orange both fail
+// WCAG contrast as text/icon color) instead of the unrelated brass/info
+// accent tokens they borrowed before.
 const TENDER_CHIP_CARD: Record<PaymentMethod, string> = {
   cash: 'bg-mist text-ink',
-  mtn_momo: 'bg-brass/5 text-ink border border-brass/30',
-  orange_money: 'bg-info/5 text-ink border border-info/30',
+  mtn_momo: 'bg-mtn/10 text-ink border border-mtn/30',
+  orange_money: 'bg-orange/10 text-ink border border-orange/30',
 }
 
 // Icon color per method — carries the brand identity that used to come
 // from the solid fill; the label text stays neutral ink, matching
 // DashboardCard's badge-icon-colored/title-neutral split.
 const TENDER_GLYPH_COLOR: Record<'mtn_momo' | 'orange_money', string> = {
-  mtn_momo: 'text-brass',
-  orange_money: 'text-info',
+  mtn_momo: 'text-mtn',
+  orange_money: 'text-orange',
 }
 
 // Small geometric glyphs — not the real MTN/Orange logos, just an abstract

@@ -28,6 +28,17 @@
   --color-brass-light: #ede9fe;
   --color-brass-light-foreground: #7c3aed;
 
+  /* POS tender-method brand colors (MTN MoMo / Orange Money). Literal brand
+     hexes (MTN #FFCC08, Orange #FF7900) fail 4.5:1 as text/icon color, same
+     problem the warning token already solves — these are darkened, text-safe
+     members of each brand's hue family, not the literal brand hex. */
+  --color-mtn: #7a5f00;
+  --color-mtn-light: #fef9c3;
+  --color-mtn-light-foreground: #7a5f00;
+  --color-orange: #9a3412;
+  --color-orange-light: #ffedd5;
+  --color-orange-light-foreground: #9a3412;
+
   /* Conventional Tailwind v4 names other utilities may already reference. */
   --color-background: var(--color-paper);
   --color-foreground: var(--color-ink);

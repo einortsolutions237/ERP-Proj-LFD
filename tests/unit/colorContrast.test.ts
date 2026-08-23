@@ -59,6 +59,8 @@ const DANGER = readCssToken('color-danger')
 const MARINE = readCssToken('color-marine')
 const BRASS = readCssToken('color-brass')
 const INFO = readCssToken('color-info')
+const MTN = readCssToken('color-mtn')
+const ORANGE = readCssToken('color-orange')
 
 describe('success/warning token contrast (WCAG AA, 4.5:1)', () => {
   it('success text passes against the app paper background', () => {
@@ -89,6 +91,8 @@ describe('accent/info token contrast (WCAG AA, 4.5:1)', () => {
     ['marine', MARINE],
     ['brass', BRASS],
     ['info', INFO],
+    ['mtn', MTN],
+    ['orange', ORANGE],
   ]
   for (const [name, value] of accents) {
     it(`${name} text passes against the app paper background`, () => {
@@ -105,7 +109,7 @@ describe('accent/info token contrast (WCAG AA, 4.5:1)', () => {
 
 describe('-light badge family contrast (WCAG AA, 4.5:1)', () => {
   // Each tone's -light foreground must pass against its -light tint background.
-  const tones = ['success', 'danger', 'warning', 'info', 'marine', 'brass']
+  const tones = ['success', 'danger', 'warning', 'info', 'marine', 'brass', 'mtn', 'orange']
   for (const tone of tones) {
     it(`${tone}-light foreground passes against ${tone}-light background`, () => {
       const bg = readCssToken(`color-${tone}-light`)
