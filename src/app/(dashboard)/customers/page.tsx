@@ -4,6 +4,9 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability } from '@/lib/auth/permissions'
 import CustomerTable, { type CustomerRow } from '@/components/customers/CustomerTable'
+import PageHeader from '@/components/ui/PageHeader'
+import { buttonVariants } from '@/components/ui/Button'
+import { cn } from '@/lib/cn'
 
 export default async function CustomersPage() {
   let user
@@ -31,17 +34,17 @@ export default async function CustomersPage() {
 
   return (
     <div className="mt-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl font-semibold text-ink">Customers</h1>
-        {canCreate && (
-          <Link
-            href="/customers/new"
-            className="inline-flex min-h-11 items-center rounded-lg bg-marine px-3 text-paper transition-opacity duration-200"
-          >
-            Add customer
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        title="Customers"
+        description="Manage customer relationships and purchase history."
+        actions={
+          canCreate ? (
+            <Link href="/customers/new" className={cn(buttonVariants())}>
+              Add customer
+            </Link>
+          ) : undefined
+        }
+      />
       <CustomerTable customers={customers} />
     </div>
   )
