@@ -5,6 +5,9 @@ import { hasEffectiveCapability, isBranchLocked } from '@/lib/auth/permissions'
 import { isLowStock } from '@/lib/inventory/lowStock'
 import StockTable, { type StockRow } from '@/components/stock/StockTable'
 import PageHeader from '@/components/ui/PageHeader'
+import Card from '@/components/ui/Card'
+import StatSummary from '@/components/ui/StatSummary'
+import { Package, AlertTriangle } from 'lucide-react'
 
 export default async function StockPage() {
   let user
@@ -55,9 +58,24 @@ export default async function StockPage() {
   const canAdjust = hasEffectiveCapability(user, 'inventory.stock.adjust')
   const canTransfer = hasEffectiveCapability(user, 'inventory.stock.transfer')
 
+  const criticalCount = rows.filter((r) => r.lowStock).length
+
   return (
     <div className="mt-6 space-y-6">
       <PageHeader title="Stock" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card>
+          <StatSummary count={rows.length} label="Total products tracked" icon={Package} />
+        </Card>
+        <Card>
+          <StatSummary
+            count={criticalCount}
+            label="Critical stock"
+            tone="danger"
+            icon={AlertTriangle}
+          />
+        </Card>
+      </div>
       <StockTable
         rows={rows}
         branches={branches}
