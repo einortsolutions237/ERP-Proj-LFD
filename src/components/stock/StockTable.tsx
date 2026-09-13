@@ -15,6 +15,7 @@ import {
   DataTableRow,
   DataTableCell,
   EmptyStateRow,
+  TwoLineCell,
 } from '@/components/ui/DataTable'
 
 export interface StockRow {
@@ -58,7 +59,7 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
   }
 
   const showActions = canAdjust || canTransfer
-  const columnCount = (showBranch ? 6 : 5) + (showActions ? 1 : 0)
+  const columnCount = (showBranch ? 5 : 4) + (showActions ? 1 : 0)
 
   const query = search.trim().toLowerCase()
   const filtered = rows.filter(
@@ -174,7 +175,6 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
         <DataTable>
             <DataTableHead>
                 <DataTableHeadCell>Product</DataTableHeadCell>
-                <DataTableHeadCell>SKU</DataTableHeadCell>
                 {showBranch && (
                   <DataTableHeadCell>Branch</DataTableHeadCell>
                 )}
@@ -198,10 +198,9 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
                 filtered.map((row) => (
                   <Fragment key={row.id}>
                     <DataTableRow>
-                      <DataTableCell className="max-w-[14rem] truncate" title={row.productName}>
-                        {row.productName}
+                      <DataTableCell className="max-w-[14rem]">
+                        <TwoLineCell primary={row.productName} secondary={row.sku} />
                       </DataTableCell>
-                      <DataTableCell>{row.sku}</DataTableCell>
                       {showBranch && (
                         <DataTableCell>{branchNameById.get(row.branchId) ?? '—'}</DataTableCell>
                       )}
