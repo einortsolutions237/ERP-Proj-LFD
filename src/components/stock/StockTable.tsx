@@ -199,7 +199,7 @@ export default function StockTable({ rows, branches, canAdjust, canTransfer, sho
                   <Fragment key={row.id}>
                     <DataTableRow>
                       <DataTableCell className="max-w-[14rem]">
-                        <TwoLineCell primary={row.productName} secondary={row.sku} />
+                        <TwoLineCell primary={row.productName} secondary={row.sku} title={row.productName} />
                       </DataTableCell>
                       {showBranch && (
                         <DataTableCell>{branchNameById.get(row.branchId) ?? '—'}</DataTableCell>

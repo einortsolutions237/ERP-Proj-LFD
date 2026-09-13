@@ -23,6 +23,8 @@ describe('StockTable merges Product+SKU into TwoLineCell (Phase 47, TD-19)', () 
   })
 
   it('renders the merged cell with productName as primary and sku as secondary', () => {
-    expect(content).toContain('<TwoLineCell primary={row.productName} secondary={row.sku} />')
+    expect(content).toContain(
+      '<TwoLineCell primary={row.productName} secondary={row.sku} title={row.productName} />'
+    )
   })
 })

@@ -45,8 +45,9 @@ export default async function AppointmentsPage({
         filters={
           <form method="GET" className="flex items-end gap-2">
             <div>
-              <label className="block text-sm font-medium text-ink">Doctor</label>
+              <label htmlFor="appointments-doctor-filter" className="block text-sm font-medium text-ink">Doctor</label>
               <select
+                id="appointments-doctor-filter"
                 name="doctorUid"
                 defaultValue={doctorUid ?? ''}
                 className="min-h-11 rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"

@@ -97,7 +97,7 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
               {filtered.map((row) => (
                 <DataTableRow key={row.id}>
                   <DataTableCell className="max-w-[14rem]">
-                    <TwoLineCell primary={row.name} secondary={row.phone} />
+                    <TwoLineCell primary={row.name} secondary={row.phone} title={row.name} />
                   </DataTableCell>
                   <DataTableCell className="max-w-[12rem] truncate" title={row.email ?? undefined}>
                     {row.email ?? '—'}

@@ -13,8 +13,8 @@ describe('Stock page shows a KPI row (Phase 47)', () => {
     expect(content).toContain("import StatSummary from '@/components/ui/StatSummary'")
   })
 
-  it('computes total tracked products and critical (low-stock) count from the existing rows array', () => {
-    expect(content).toContain('rows.length')
+  it('computes total tracked products (distinct by productId) and critical (low-stock) count from the existing rows array', () => {
+    expect(content).toContain('new Set(rows.map((r) => r.productId)).size')
     expect(content).toMatch(/rows\.filter\(\(r\) => r\.lowStock\)\.length/)
   })
 

@@ -19,7 +19,9 @@ describe('CustomerTable merges Name+Phone into TwoLineCell (Phase 47, TD-19)', (
   })
 
   it('renders the merged cell with name as primary and phone as secondary', () => {
-    expect(content).toContain('<TwoLineCell primary={row.name} secondary={row.phone} />')
+    expect(content).toContain(
+      '<TwoLineCell primary={row.name} secondary={row.phone} title={row.name} />'
+    )
   })
 
   it('both EmptyStateRow colSpans are reduced by one to 3', () => {

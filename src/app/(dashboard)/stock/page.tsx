@@ -58,6 +58,7 @@ export default async function StockPage() {
   const canAdjust = hasEffectiveCapability(user, 'inventory.stock.adjust')
   const canTransfer = hasEffectiveCapability(user, 'inventory.stock.transfer')
 
+  const totalProducts = new Set(rows.map((r) => r.productId)).size
   const criticalCount = rows.filter((r) => r.lowStock).length
 
   return (
@@ -65,7 +66,7 @@ export default async function StockPage() {
       <PageHeader title="Stock" />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Card>
-          <StatSummary count={rows.length} label="Total products tracked" icon={Package} />
+          <StatSummary count={totalProducts} label="Total products tracked" icon={Package} />
         </Card>
         <Card>
           <StatSummary

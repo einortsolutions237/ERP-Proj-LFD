@@ -113,6 +113,7 @@ interface TwoLineCellProps {
   className?: string
   primaryClassName?: string
   secondaryClassName?: string
+  title?: string
 }
 export function TwoLineCell({
   primary,
@@ -120,9 +121,10 @@ export function TwoLineCell({
   className,
   primaryClassName,
   secondaryClassName,
+  title,
 }: TwoLineCellProps) {
   return (
-    <div className={cn('min-w-0', className)}>
+    <div className={cn('min-w-0', className)} title={title}>
       <div className={cn('truncate text-ink', primaryClassName)}>{primary}</div>
       {secondary != null && (
         <div className={cn('truncate font-mono text-xs text-slate', secondaryClassName)}>{secondary}</div>
