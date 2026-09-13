@@ -5,6 +5,9 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { getAppointments } from '@/lib/clinical/getAppointments'
 import AppointmentsTable from '@/components/appointments/AppointmentsTable'
+import PageHeader from '@/components/ui/PageHeader'
+import { buttonVariants } from '@/components/ui/Button'
+import { cn } from '@/lib/cn'
 
 export default async function AppointmentsPage({
   searchParams,
@@ -32,41 +35,36 @@ export default async function AppointmentsPage({
 
   return (
     <div className="mt-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-xl font-semibold text-ink">Appointments</h1>
-        <Link
-          href="/appointments/new"
-          className="inline-flex min-h-11 items-center rounded-lg bg-marine px-3 text-paper transition-opacity duration-200"
-        >
-          Book appointment
-        </Link>
-      </div>
-
-      <form method="GET" className="flex items-end gap-2">
-        <div>
-          <label className="block text-sm font-medium text-ink">Doctor</label>
-          <select
-            name="doctorUid"
-            defaultValue={doctorUid ?? ''}
-            className="min-h-11 rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
-          >
-            <option value="">All doctors</option>
-            {doctors.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.name}
-              </option>
-            ))}
-          </select>
-        </div>
-        <Button
-          type="submit"
-          variant="secondary"
-          size="touch"
-          className="rounded-lg px-3 text-sm"
-        >
-          Filter
-        </Button>
-      </form>
+      <PageHeader
+        title="Appointments"
+        actions={
+          <Link href="/appointments/new" className={cn(buttonVariants())}>
+            Book appointment
+          </Link>
+        }
+        filters={
+          <form method="GET" className="flex items-end gap-2">
+            <div>
+              <label className="block text-sm font-medium text-ink">Doctor</label>
+              <select
+                name="doctorUid"
+                defaultValue={doctorUid ?? ''}
+                className="min-h-11 rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+              >
+                <option value="">All doctors</option>
+                {doctors.map((d) => (
+                  <option key={d.id} value={d.id}>
+                    {d.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <Button type="submit" variant="secondary" size="touch" className="rounded-lg px-3 text-sm">
+              Filter
+            </Button>
+          </form>
+        }
+      />
 
       <AppointmentsTable appointments={appointments} />
     </div>
