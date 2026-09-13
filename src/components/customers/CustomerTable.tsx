@@ -13,6 +13,7 @@ import {
   DataTableRow,
   DataTableCell,
   EmptyStateRow,
+  TwoLineCell,
 } from '@/components/ui/DataTable'
 
 // List page only ever needs these fields for the row — keeping the row type
@@ -86,8 +87,7 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
       <div className="hidden overflow-hidden rounded-[var(--radius-card)] border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
         <DataTable>
             <DataTableHead>
-                <DataTableHeadCell>Name</DataTableHeadCell>
-                <DataTableHeadCell>Phone</DataTableHeadCell>
+                <DataTableHeadCell>Customer</DataTableHeadCell>
                 <DataTableHeadCell>Email</DataTableHeadCell>
                 <DataTableHeadCell align="right">
                   <span className="sr-only">Actions</span>
@@ -96,10 +96,9 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
             <DataTableBody>
               {filtered.map((row) => (
                 <DataTableRow key={row.id}>
-                  <DataTableCell className="max-w-[14rem] truncate" title={row.name}>
-                    {row.name}
+                  <DataTableCell className="max-w-[14rem]">
+                    <TwoLineCell primary={row.name} secondary={row.phone} />
                   </DataTableCell>
-                  <DataTableCell>{row.phone}</DataTableCell>
                   <DataTableCell className="max-w-[12rem] truncate" title={row.email ?? undefined}>
                     {row.email ?? '—'}
                   </DataTableCell>
@@ -115,10 +114,10 @@ export default function CustomerTable({ customers }: { customers: CustomerRow[] 
               ))}
               {filtered.length === 0 && (
                 customers.length === 0 ? (
-                  <EmptyStateRow colSpan={4} icon={Users} title="No customers yet" description="Add one to get started." />
+                  <EmptyStateRow colSpan={3} icon={Users} title="No customers yet" description="Add one to get started." />
                 ) : (
                   <EmptyStateRow
-                    colSpan={4}
+                    colSpan={3}
                     icon={Search}
                     title={`No customers match "${search}"`}
                     action={
