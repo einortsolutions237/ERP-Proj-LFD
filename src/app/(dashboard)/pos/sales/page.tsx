@@ -4,6 +4,18 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import SalesTable, { type SaleRow } from '@/components/pos/SalesTable'
 import PageHeader from '@/components/ui/PageHeader'
+import Card from '@/components/ui/Card'
+import StatSummary from '@/components/ui/StatSummary'
+import { formatCurrency } from '@/lib/format'
+import { TrendingUp, Receipt } from 'lucide-react'
+
+function isSameDay(a: Date, b: Date): boolean {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
+}
 
 export default async function SalesLogPage() {
   let user
@@ -40,9 +52,27 @@ export default async function SalesLogPage() {
     } as SaleRow
   })
 
+  const today = new Date()
+  const todaySales = sales.filter((s) => s.createdAt && isSameDay(new Date(s.createdAt), today))
+  const todayRevenue = todaySales.filter((s) => !s.voided).reduce((sum, s) => sum + s.total, 0)
+  const todayVoidedCount = todaySales.filter((s) => s.voided).length
+
   return (
     <div className="mt-6 space-y-6">
       <PageHeader title="Sales log" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Card>
+          <StatSummary
+            count={formatCurrency(todayRevenue)}
+            label="Revenue today"
+            icon={TrendingUp}
+            delta={todayVoidedCount > 0 ? `${todayVoidedCount} voided sale${todayVoidedCount === 1 ? '' : 's'} excluded` : undefined}
+          />
+        </Card>
+        <Card>
+          <StatSummary count={todaySales.length} label="Transactions today" icon={Receipt} />
+        </Card>
+      </div>
       <SalesTable sales={sales} />
     </div>
   )
