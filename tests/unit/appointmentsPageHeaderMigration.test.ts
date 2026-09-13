@@ -16,7 +16,7 @@ describe('Appointments page adopts PageHeader (Phase 47)', () => {
 
   it('styles the Book appointment action with buttonVariants, matching the Customers page pattern', () => {
     expect(content).toContain("import { buttonVariants } from '@/components/ui/Button'")
-    expect(content).toContain('buttonVariants()')
+    expect(content).toContain('buttonVariants(')
   })
 
   it('moves the doctor filter form into the filters prop', () => {

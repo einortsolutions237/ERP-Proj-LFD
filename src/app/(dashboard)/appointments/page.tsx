@@ -38,7 +38,7 @@ export default async function AppointmentsPage({
       <PageHeader
         title="Appointments"
         actions={
-          <Link href="/appointments/new" className={cn(buttonVariants())}>
+          <Link href="/appointments/new" className={cn(buttonVariants({ size: 'touch' }))}>
             Book appointment
           </Link>
         }
