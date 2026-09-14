@@ -280,6 +280,8 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 
 **Proposed enhancement:** Phase 46 adopts `TwoLineCell` for the name+ID columns and `EmptyState` for the hand-rolled empty states listed in `phase-46-candidates.md`, per table/screen.
 
+**Progress (Phase 47, 2026-09-13):** `TwoLineCell` adopted in two more tables, driven by a design-reference diff rather than this entry's own backlog note — `StockTable.tsx` (Product+SKU merged into one column) and `CustomerTable.tsx` (Name+Phone merged into one column), both desktop-only per this project's established mobile-card/desktop-table split, both with a `title` tooltip preserved on the primary label (a real gap the final whole-branch review caught: `TwoLineCell` shipped with no `title` prop, silently dropping the tooltip both tables previously had on their truncated identity cell — fixed in the same phase by adding an optional `title?: string` prop to `TwoLineCell` itself). **TD-19 remains open, not resolved** — Products (`ProductTable.tsx`) and Staff (`StaffTable.tsx`) name+ID/name+role columns, named in this entry's original scope, are still unaddressed, as is the ~20-spot `EmptyState` adoption from Phase 45 Task 5's list in `phase-46-candidates.md`.
+
 **Constraints for the fix (per project decision):** each adoption is a content change and should be reviewed as such, not treated as a mechanical class-string swap.
 
 ## TD-20: `sanitizeFileName.ts` dropped its `eslint-disable no-control-regex`
