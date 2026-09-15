@@ -16,6 +16,7 @@ export interface SaleDetailPendingDelivery {
 
 export interface SaleDetail {
   id: string
+  receiptNumber: number | null
   branchId: string
   branchName: string
   createdAt: string
@@ -88,6 +89,7 @@ export async function getSaleDetail(saleId: string, viewer: SessionUser): Promis
 
   return {
     id: saleId,
+    receiptNumber: sale.receiptNumber ?? null,
     branchId: sale.branchId,
     branchName: (branchDoc.data()?.name as string | undefined) ?? sale.branchId,
     createdAt: sale.createdAt.toDate().toISOString(),

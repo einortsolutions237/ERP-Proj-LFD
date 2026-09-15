@@ -105,6 +105,7 @@ export async function POST(request: Request) {
 
     const db = getAdminFirestore()
     const saleRef = db.collection('sales').doc()
+    const counterRef = db.collection('counters').doc('salesReceiptNumber')
     const normalized = normalizeCartLines(rawLines)
     const movementRefs = new Map(normalized.productLines.map((pl) => [pl.itemId, db.collection('stockMovements').doc()]))
 
@@ -231,6 +232,15 @@ export async function POST(request: Request) {
           throw new AuthError('A sale with a backordered item must have a customer attached', 409)
         }
 
+        // Sequential receipt number: the last read before the WRITES section
+        // (Firestore transactions require every read before any write), and
+        // written back below in the SAME transaction, so two concurrent
+        // sales can never be assigned the same number. The two idempotent-
+        // replay paths above both return before this line, so a replay never
+        // consumes a number it didn't already have.
+        const counterSnap = await tx.get(counterRef)
+        const receiptNumber = ((counterSnap.data()?.current as number | undefined) ?? 0) + 1
+
         // ---- WRITES ----
         tx.set(saleRef, {
           branchId: user.branchId,
@@ -239,6 +249,7 @@ export async function POST(request: Request) {
           discountAmount,
           taxAmount,
           total,
+          receiptNumber,
           payments,
           cashierUid: user.uid,
           customerId,
@@ -248,6 +259,8 @@ export async function POST(request: Request) {
           voidReason: null,
           createdAt: new Date(),
         })
+
+        tx.set(counterRef, { current: receiptNumber }, { merge: true })
 
         if (idemRef) {
           // tx.create (not tx.set) so a redundant claim fails loudly. Combined

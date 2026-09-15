@@ -147,6 +147,51 @@ describe('POST /api/sales — full transaction behavior', () => {
     const countAfterSecond = (await getAdminFirestore().collection('sales').get()).size
     expect(countAfterSecond).toBe(countAfterFirst)
   })
+
+  it('assigns a sequential receiptNumber, incrementing by exactly 1 per sale', async () => {
+    const first = await withSession(cashierCookie, () =>
+      postSale(saleRequest({ lineItems: [{ type: 'product', itemId: productId, quantity: 1 }], payments: [{ method: 'cash', amount: 1000 }] }))
+    )
+    const firstBody = await first.json()
+    const firstSaleDoc = await getAdminFirestore().collection('sales').doc(firstBody.id).get()
+    const firstNumber = firstSaleDoc.data()!.receiptNumber as number
+    expect(typeof firstNumber).toBe('number')
+
+    const second = await withSession(cashierCookie, () =>
+      postSale(saleRequest({ lineItems: [{ type: 'product', itemId: productId, quantity: 1 }], payments: [{ method: 'cash', amount: 1000 }] }))
+    )
+    const secondBody = await second.json()
+    const secondSaleDoc = await getAdminFirestore().collection('sales').doc(secondBody.id).get()
+    const secondNumber = secondSaleDoc.data()!.receiptNumber as number
+
+    expect(secondNumber).toBe(firstNumber + 1)
+
+    const counterDoc = await getAdminFirestore().collection('counters').doc('salesReceiptNumber').get()
+    expect(counterDoc.data()!.current).toBe(secondNumber)
+  })
+
+  it('does not consume a new receiptNumber when a request is replayed via clientIdempotencyKey', async () => {
+    const key = 'idempotency-key-receipt-number-test'
+    const body = { lineItems: [{ type: 'product', itemId: productId, quantity: 1 }], payments: [{ method: 'cash', amount: 1000 }], clientIdempotencyKey: key }
+
+    const first = await withSession(cashierCookie, () => postSale(saleRequest(body)))
+    const firstBody = await first.json()
+    const firstSaleDoc = await getAdminFirestore().collection('sales').doc(firstBody.id).get()
+    const firstNumber = firstSaleDoc.data()!.receiptNumber as number
+
+    const counterAfterFirst = await getAdminFirestore().collection('counters').doc('salesReceiptNumber').get()
+    const counterValueAfterFirst = counterAfterFirst.data()!.current as number
+
+    const second = await withSession(cashierCookie, () => postSale(saleRequest(body)))
+    const secondBody = await second.json()
+    expect(secondBody.id).toBe(firstBody.id)
+
+    const secondSaleDoc = await getAdminFirestore().collection('sales').doc(secondBody.id).get()
+    expect(secondSaleDoc.data()!.receiptNumber).toBe(firstNumber)
+
+    const counterAfterSecond = await getAdminFirestore().collection('counters').doc('salesReceiptNumber').get()
+    expect(counterAfterSecond.data()!.current).toBe(counterValueAfterFirst)
+  })
 })
 
 describe('GET /api/sales — requires pos.sale.view', () => {

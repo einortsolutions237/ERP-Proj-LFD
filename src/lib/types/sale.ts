@@ -29,4 +29,5 @@ export interface Sale {
   voidedBy: string | null
   voidReason: string | null
   createdAt: FirebaseFirestore.Timestamp
+  receiptNumber: number | null
 }
