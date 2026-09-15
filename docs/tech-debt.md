@@ -379,3 +379,31 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 **Why not fixed now:** adding a build step lengthens CI and is an infra decision outside Phase 45's scope.
 
 **Proposed enhancement:** add `next build` to the CI gate so build-only regressions are caught before merge.
+
+## TD-28: `counters/salesReceiptNumber` is a global write hotspot with a real failure mode, not just contention
+
+**Deferred to:** Not scheduled — flagged during Phase 48's final whole-branch review, 2026-09-15.
+
+**Found during:** Phase 48 (Custom Receipt Redesign), final review.
+
+**Current state:** every sale, in every branch, now reads and writes a single global `counters/salesReceiptNumber` document inside its own creation transaction, to assign a gapless sequential receipt number. Firestore's guidance of roughly one sustained write per second per document now applies across the whole app's sale volume, not per-branch/per-product as everywhere else in this codebase. This is not merely a slowdown: a sale transaction that repeatedly loses the contention race on this one document exhausts its retries and returns a 500, which the Phase 18.1 offline queue marks `needs_attention` — a failed sale, not just a slow one.
+
+**Why not fixed now:** at this project's current volume (single digits to low tens of sales per day, one till per branch), contention on one document is effectively nil — the same "not a concern at current volumes" conclusion Phase 38.6 reached for the mobile-card/desktop-table doubling pattern. Fixing this preemptively (e.g. sharded counters, per-branch counters reconciled later) is real design work not justified by today's traffic.
+
+**Proposed enhancement:** if sale volume grows enough that this becomes real (multiple branches transacting concurrently at meaningful frequency), consider a sharded-counter pattern (several sub-documents summed periodically) or revisit whether a strictly gapless global sequence is actually required versus an approximately-ordered one.
+
+**Constraints for the fix (per project decision):** any change here touches `api/sales/route.ts`'s core transaction and needs the same Opus-tier review rigor as any other change to that file.
+
+## TD-29: Receipt numbers are a single global sequence, not per-branch
+
+**Deferred to:** Before a second branch goes live — flagged during Phase 48's final whole-branch review, 2026-09-15.
+
+**Found during:** Phase 48 (Custom Receipt Redesign), final review.
+
+**Current state:** `receiptNumber` (`api/sales/route.ts`) is assigned from one global counter shared across every branch. Correct and unambiguous for LFD Services' current single-location operation. Once a second branch is transacting, each branch's own printed receipts will show gaps in their local sequence (e.g. Branch A sees 1, 4, 7…) since numbers assigned to other branches' sales are invisible to it.
+
+**Why not fixed now:** this project is architected for multi-branch growth but currently operates one location; per-branch numbering is a real product decision (does "gapless per branch" or "one global sequence across the company" matter more to the business?) that should be made deliberately, not as a side effect of whichever phase happens to add the second branch.
+
+**Proposed enhancement:** if per-branch gapless numbering turns out to matter, switch to `counters/salesReceiptNumber_{branchId}` (one counter doc per branch) — a small, contained change to the same transaction code this phase already added.
+
+**Constraints for the fix (per project decision):** decide explicitly with the user before implementing either direction — this is a business-records question (what a printed receipt number means to the company), not a technical one.
