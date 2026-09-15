@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* A5 landscape sizing for the one thing this app prints today — the sale
+   receipt (src/app/(dashboard)/pos/sales/[id]/page.tsx). Unscoped: no other
+   page in the app has print-specific styling, so an app-wide default costs
+   nothing today. If print support is ever added for another page, scope
+   this with a named `@page` rule instead of widening it. */
+@page {
+  size: A5 landscape;
+  margin: 10mm;
+}
+
 @theme inline {
   --color-ink: #061732;
   --color-paper: #f9fafb;

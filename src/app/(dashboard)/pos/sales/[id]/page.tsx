@@ -15,6 +15,7 @@ import {
   DataTableCell,
 } from '@/components/ui/DataTable'
 import type { PendingDeliveryStatus } from '@/lib/types/pendingDelivery'
+import { MessageCircle, Mail, Globe } from 'lucide-react'
 
 const DELIVERY_STATUS_TONE: Record<PendingDeliveryStatus, BadgeTone> = {
   pending: 'warning',
@@ -191,59 +192,94 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
       </div>
 
       {/* ---- Print-only receipt (invisible on screen, the only thing that
-          prints). Plain black-on-white — receipts print on B/W printers, so
-          this deliberately does not use the ink/marine/etc. color tokens. ---- */}
-      <div className="hidden print:block print:p-6 print:text-black">
-        <div className="mx-auto max-w-sm space-y-3 text-sm">
+          prints). Matches the company's paper REÇU form exactly, per
+          docs/superpowers/plans/2026-09-15-phase-48-custom-receipt-design.md
+          — unlike the rest of this app's print styling, this uses the real
+          brand colors (green/red) by explicit design request, not the
+          plain-black-and-white convention the old version of this block
+          used. ---- */}
+      <div className="hidden print:block print:p-2 print:text-black">
+        <div className="mx-auto max-w-2xl space-y-3 text-sm">
+          <div className="flex items-start gap-4">
+            {/* eslint-disable-next-line @next/next/no-img-element -- fixed small local asset (public/logo.png), next/image's runtime optimizer is unneeded overhead for a single 128x128 static icon */}
+            <img src="/logo.png" alt="LFD Services" className="h-20 w-20 shrink-0 object-contain" />
+            <div className="flex-1 pt-4 text-center">
+              <p className="text-lg font-extrabold uppercase leading-tight text-[#0f7a3c]">
+                {"L'AMBASSADE DU BIEN-ETRE & L'ACCOMPLISSEMENT"}
+              </p>
+            </div>
+          </div>
+
           <div className="text-center">
-            <p className="text-base font-semibold">LFD Services</p>
-            <p>{sale.branchName}</p>
-            <p>{createdAtDisplay}</p>
+            <span className="text-xl font-bold">REÇU</span>{' '}
+            <span className="text-xl font-bold text-[#c0392b]">
+              {sale.receiptNumber != null ? String(sale.receiptNumber).padStart(7, '0') : '—'}
+            </span>
           </div>
-          {sale.voided && <p className="text-center font-semibold">*** VOIDED ***</p>}
-          <div className="border-t border-black/40 pt-2">
-            {sale.lineItems.map((line, i) => (
-              <div key={i} className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 truncate">
-                  {line.name} × {line.quantity}
-                </span>
-                <span className="shrink-0 font-mono">{formatCurrency(line.lineTotal)}</span>
-              </div>
-            ))}
+
+          <div className="flex items-baseline justify-between gap-4 border-b border-black pb-1 text-xs">
+            <span>NOM DU BÉNÉFICIAIRE: {sale.customerName ?? 'Client de passage'}</span>
+            <span className="shrink-0">Date: {createdAtDisplay}</span>
           </div>
-          <div className="space-y-1 border-t border-black/40 pt-2">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span className="font-mono">{formatCurrency(sale.subtotal)}</span>
+
+          {sale.voided && <p className="text-center text-sm font-semibold">*** ANNULÉ ***</p>}
+
+          <table className="w-full border-collapse border border-black text-xs">
+            <thead>
+              <tr>
+                <th className="border border-black px-2 py-1 text-left">Qté</th>
+                <th className="border border-black px-2 py-1 text-left">Désignation</th>
+                <th className="border border-black px-2 py-1 text-right">P.U</th>
+                <th className="border border-black px-2 py-1 text-right">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sale.lineItems.map((line, i) => (
+                <tr key={i}>
+                  <td className="border border-black px-2 py-1">{line.quantity}</td>
+                  <td className="border border-black px-2 py-1">{line.name}</td>
+                  <td className="border border-black px-2 py-1 text-right font-mono">{formatCurrency(line.unitPrice)}</td>
+                  <td className="border border-black px-2 py-1 text-right font-mono">{formatCurrency(line.lineTotal)}</td>
+                </tr>
+              ))}
+              <tr>
+                <td className="border border-black px-2 py-1 text-right font-bold" colSpan={3}>
+                  TOTAL
+                </td>
+                <td className="border border-black px-2 py-1 text-right font-mono font-bold">{formatCurrency(sale.total)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div className="flex items-center justify-between gap-6 pt-1">
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold">Avance</span>
+              <span className="border border-black px-3 py-1 font-mono text-xs">{formatCurrency(sale.total)}</span>
             </div>
-            <div className="flex justify-between">
-              <span>Discount</span>
-              <span className="font-mono">{formatCurrency(sale.discountAmount)}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Tax</span>
-              <span className="font-mono">{formatCurrency(sale.taxAmount)}</span>
-            </div>
-            <div className="flex justify-between font-semibold">
-              <span>Total</span>
-              <span className="font-mono">{formatCurrency(sale.total)}</span>
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-bold">Reste</span>
+              <span className="border border-black px-3 py-1 font-mono text-xs">{formatCurrency(0)}</span>
             </div>
           </div>
-          <div className="space-y-1 border-t border-black/40 pt-2">
-            {sale.payments.map((p, i) => (
-              <div key={i} className="flex items-baseline justify-between gap-2">
-                <span className="min-w-0 truncate">
-                  {p.method}
-                  {p.reference ? ` (${p.reference})` : ''}
-                </span>
-                <span className="shrink-0 font-mono">{formatCurrency(p.amount)}</span>
-              </div>
-            ))}
+
+          <div className="flex items-center justify-between gap-6 pt-4 text-xs">
+            <span className="font-medium">La Caisse</span>
+            <span className="font-medium">Le Client</span>
           </div>
-          <div className="border-t border-black/40 pt-2 text-xs">
-            <p>Cashier: {sale.cashierName}</p>
-            {sale.customerName && <p>Customer: {sale.customerName}</p>}
+
+          <div className="flex items-center justify-between gap-4 border-y-2 border-[#0f7a3c] py-1 text-[10px] text-[#0f7a3c]">
+            <span className="flex items-center gap-1">
+              <MessageCircle className="h-3 w-3" aria-hidden="true" /> (+237) 671 83 60 02
+            </span>
+            <span className="flex items-center gap-1">
+              <Mail className="h-3 w-3" aria-hidden="true" /> lfd-services@yahoo.com
+            </span>
+            <span className="flex items-center gap-1">
+              <Globe className="h-3 w-3" aria-hidden="true" /> www.lfdstableproductshop.org
+            </span>
           </div>
+
+          <p className="text-[10px] text-slate">Cashier: {sale.cashierName}</p>
         </div>
       </div>
     </div>
