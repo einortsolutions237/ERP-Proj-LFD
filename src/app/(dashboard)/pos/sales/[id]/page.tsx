@@ -23,6 +23,12 @@ const DELIVERY_STATUS_TONE: Record<PendingDeliveryStatus, BadgeTone> = {
   cancelled: 'neutral',
 }
 
+const PAYMENT_METHOD_LABELS: Record<'cash' | 'mtn_momo' | 'orange_money', string> = {
+  cash: 'Cash',
+  mtn_momo: 'MTN MoMo',
+  orange_money: 'Orange Money',
+}
+
 export default async function SaleDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
 
@@ -250,6 +256,18 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
               </tr>
             </tbody>
           </table>
+
+          <div className="space-y-0.5 text-xs">
+            {sale.payments.map((p, i) => (
+              <div key={i} className="flex items-baseline justify-between gap-2">
+                <span className="min-w-0 truncate">
+                  {PAYMENT_METHOD_LABELS[p.method]}
+                  {p.reference ? ` (${p.reference})` : ''}
+                </span>
+                <span className="shrink-0 font-mono">{formatCurrency(p.amount)}</span>
+              </div>
+            ))}
+          </div>
 
           <div className="flex items-center justify-between gap-6 pt-1">
             <div className="flex items-center gap-2">

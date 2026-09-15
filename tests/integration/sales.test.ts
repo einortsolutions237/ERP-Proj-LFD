@@ -152,6 +152,7 @@ describe('POST /api/sales — full transaction behavior', () => {
     const first = await withSession(cashierCookie, () =>
       postSale(saleRequest({ lineItems: [{ type: 'product', itemId: productId, quantity: 1 }], payments: [{ method: 'cash', amount: 1000 }] }))
     )
+    expect(first.status).toBe(201)
     const firstBody = await first.json()
     const firstSaleDoc = await getAdminFirestore().collection('sales').doc(firstBody.id).get()
     const firstNumber = firstSaleDoc.data()!.receiptNumber as number
@@ -160,6 +161,7 @@ describe('POST /api/sales — full transaction behavior', () => {
     const second = await withSession(cashierCookie, () =>
       postSale(saleRequest({ lineItems: [{ type: 'product', itemId: productId, quantity: 1 }], payments: [{ method: 'cash', amount: 1000 }] }))
     )
+    expect(second.status).toBe(201)
     const secondBody = await second.json()
     const secondSaleDoc = await getAdminFirestore().collection('sales').doc(secondBody.id).get()
     const secondNumber = secondSaleDoc.data()!.receiptNumber as number
@@ -175,6 +177,7 @@ describe('POST /api/sales — full transaction behavior', () => {
     const body = { lineItems: [{ type: 'product', itemId: productId, quantity: 1 }], payments: [{ method: 'cash', amount: 1000 }], clientIdempotencyKey: key }
 
     const first = await withSession(cashierCookie, () => postSale(saleRequest(body)))
+    expect(first.status).toBe(201)
     const firstBody = await first.json()
     const firstSaleDoc = await getAdminFirestore().collection('sales').doc(firstBody.id).get()
     const firstNumber = firstSaleDoc.data()!.receiptNumber as number
@@ -184,6 +187,7 @@ describe('POST /api/sales — full transaction behavior', () => {
 
     const second = await withSession(cashierCookie, () => postSale(saleRequest(body)))
     const secondBody = await second.json()
+    expect(second.status).toBe(200)
     expect(secondBody.id).toBe(firstBody.id)
 
     const secondSaleDoc = await getAdminFirestore().collection('sales').doc(secondBody.id).get()

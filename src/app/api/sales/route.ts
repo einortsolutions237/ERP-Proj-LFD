@@ -239,7 +239,9 @@ export async function POST(request: Request) {
         // replay paths above both return before this line, so a replay never
         // consumes a number it didn't already have.
         const counterSnap = await tx.get(counterRef)
-        const receiptNumber = ((counterSnap.data()?.current as number | undefined) ?? 0) + 1
+        const currentReceiptNumber = counterSnap.data()?.current
+        const receiptNumber =
+          (typeof currentReceiptNumber === 'number' && Number.isFinite(currentReceiptNumber) ? currentReceiptNumber : 0) + 1
 
         // ---- WRITES ----
         tx.set(saleRef, {

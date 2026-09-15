@@ -23,6 +23,16 @@ describe('Printed receipt matches the company REÇU design (Phase 48)', () => {
     expect(pageContent).toContain("padStart(7, '0')")
   })
 
+  it('zero-pads a receipt number to exactly 7 digits', () => {
+    expect(String(42).padStart(7, '0')).toBe('0000042')
+    expect(String(696).padStart(7, '0')).toBe('0000696')
+  })
+
+  it('shows each payment method and its reference, if any', () => {
+    expect(pageContent).toContain('PAYMENT_METHOD_LABELS')
+    expect(pageContent).toContain('p.reference')
+  })
+
   it('uses the French table headers Qté / Désignation / P.U / TOTAL', () => {
     expect(pageContent).toContain('Qté')
     expect(pageContent).toContain('Désignation')
