@@ -37,14 +37,23 @@ export default async function EditStaffPage({ params }: { params: Promise<{ staf
 
   const data = doc.data() as Staff
   assertBranchAccessible(user.role, data.branchId, user.branchId)
+
+  // Unfiltered on purpose, same reasoning as the create page: every role
+  // holding admin.staff.edit (GENERAL_MANAGER_HR) is org-wide, never
+  // branch-locked.
+  const branchesSnap = await getAdminFirestore().collection('branches').get()
+  const branches = branchesSnap.docs
+    .map((d) => ({ id: d.id, name: d.data().name as string }))
+    .sort((a, b) => a.name.localeCompare(b.name))
+
   // Pass only the plain, serializable fields StaffForm actually renders —
-  // uid/branchId/createdBy/createdAt/updatedAt are Admin-SDK/Timestamp-shaped
-  // and either unused by the form or unsafe to cross the Server->Client
-  // Component boundary unconverted.
+  // uid/createdBy/createdAt/updatedAt are Admin-SDK/Timestamp-shaped and
+  // unused by the form. branchId IS plain and used (the Branch field).
   const initial: Partial<Staff> = {
     name: data.name,
     email: data.email,
     role: data.role,
+    branchId: data.branchId,
     department: data.department ?? null,
     contact: data.contact ?? { phone: null, address: null },
     emergencyContact: data.emergencyContact ?? { name: null, phone: null, relationship: null },
@@ -59,7 +68,7 @@ export default async function EditStaffPage({ params }: { params: Promise<{ staf
   return (
     <div className="max-w-4xl mx-auto mt-12 space-y-6">
       <PageHeader title="Edit staff member" />
-      <StaffForm mode="edit" staffId={staffId} initial={initial} viewerRole={user.role} viewerUid={user.uid} />
+      <StaffForm mode="edit" staffId={staffId} initial={initial} viewerRole={user.role} viewerUid={user.uid} branches={branches} />
     </div>
   )
 }

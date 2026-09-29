@@ -35,13 +35,15 @@ export interface StaffFormProps {
   initial?: Partial<Staff>
   viewerRole?: RoleId
   viewerUid?: string
+  branches?: { id: string; name: string }[]
 }
 
-export default function StaffForm({ mode, staffId, initial, viewerRole, viewerUid }: StaffFormProps) {
+export default function StaffForm({ mode, staffId, initial, viewerRole, viewerUid, branches }: StaffFormProps) {
   const router = useRouter()
   const [name, setName] = useState(initial?.name ?? '')
   const [email, setEmail] = useState(initial?.email ?? '')
   const [role, setRole] = useState<RoleId>((initial?.role as RoleId) ?? SELECTABLE_ROLE_OPTIONS[0])
+  const [branchId, setBranchId] = useState(initial?.branchId ?? branches?.[0]?.id ?? '')
   const [department, setDepartment] = useState(initial?.department ?? '')
   const [phone, setPhone] = useState(initial?.contact?.phone ?? '')
   const [address, setAddress] = useState(initial?.contact?.address ?? '')
@@ -74,6 +76,10 @@ export default function StaffForm({ mode, staffId, initial, viewerRole, viewerUi
       name,
       email,
       role,
+      // Sent unconditionally, same as `role` — the server no-ops when it
+      // matches the existing value and only acts (validate + custom-claims
+      // sync + forced re-auth) on an actual change.
+      branchId,
       department: department || null,
       contact: { phone: phone || null, address: address || null },
       emergencyContact: {
@@ -216,6 +222,35 @@ export default function StaffForm({ mode, staffId, initial, viewerRole, viewerUi
             onChange={(e) => setDepartment(e.target.value)}
             className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
           />
+        </div>
+      </FormSection>
+      <FormSection>
+        <div>
+          <label htmlFor="staff-branch" className="block text-sm font-medium text-ink">
+            Branch
+          </label>
+          {branches && branches.length > 0 ? (
+            <select
+              id="staff-branch"
+              required
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+              className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+            >
+              {branches.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input
+              id="staff-branch"
+              disabled
+              value="No branches exist yet — create one first"
+              className="w-full rounded-lg border border-mist bg-mist/40 px-3 py-2 text-ink"
+            />
+          )}
         </div>
       </FormSection>
       <FormSection>

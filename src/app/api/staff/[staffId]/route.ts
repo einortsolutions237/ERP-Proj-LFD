@@ -3,10 +3,15 @@ import { getAdminAuth, getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { ROLES, isBranchLocked, canAssignRole } from '@/lib/auth/permissions'
+import { isBoundedString } from '@/lib/validation'
 
-// Fields a caller is ever allowed to change via this endpoint. branchId, uid,
-// createdBy, createdAt are immutable/derived server-side and must never be
-// settable from the request body, no matter what the client sends.
+// Fields a caller is ever allowed to change via this generic per-field loop.
+// uid, createdBy, createdAt are immutable/derived server-side and must never
+// be settable from the request body, no matter what the client sends.
+// branchId is also editable, but NOT through this list — it gets its own
+// dedicated validation + Firebase Auth custom-claims sync further down,
+// since a plain pass-through here would skip the "must reference a real
+// branch" check the create route already enforces.
 const EDITABLE_FIELDS = ['name', 'role', 'department', 'contact', 'emergencyContact', 'employment', 'qualifications', 'baseSalary'] as const
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ staffId: string }> }) {
@@ -66,7 +71,33 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ st
       }
     }
 
+    // branchId is deliberately NOT in EDITABLE_FIELDS — it needs its own
+    // validation (a real branches/{id} doc, same rule POST /api/staff already
+    // enforces at creation) plus a Firebase Auth custom-claims sync, so it's
+    // handled here rather than the generic per-field loop below. Only a
+    // non-branch-locked actor may ever change a target's branch — the same
+    // "never let a client-supplied value override a branch-locked actor's own
+    // scope" reasoning the sibling create route already applies. In practice
+    // every role holding admin.staff.edit today is org-wide anyway, but a
+    // Phase 39 capability override could someday hand this out to a
+    // branch-locked role, so the guard stays real rather than assumed.
+    let branchChanged = false
+    let newBranchId = existing.branchId as string
+    if (!isBranchLocked(user.role) && 'branchId' in body && body.branchId !== undefined && body.branchId !== existing.branchId) {
+      if (!isBoundedString(body.branchId)) {
+        return NextResponse.json({ error: 'branchId must be a non-empty string of at most 500 characters' }, { status: 400 })
+      }
+      const requestedBranchId = body.branchId.trim()
+      const branchSnap = await db.collection('branches').doc(requestedBranchId).get()
+      if (!branchSnap.exists) {
+        return NextResponse.json({ error: 'branchId does not reference an existing branch' }, { status: 400 })
+      }
+      newBranchId = requestedBranchId
+      branchChanged = true
+    }
+
     const updates: Record<string, unknown> = { updatedAt: new Date() }
+    if (branchChanged) updates.branchId = newBranchId
     for (const field of EDITABLE_FIELDS) {
       if (field in body) updates[field] = body[field]
     }
@@ -85,9 +116,22 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ st
     const statusChangedToInactive = body.employment?.status === 'inactive' && existing.employment?.status !== 'inactive'
     const statusChangedToActive = body.employment?.status === 'active' && existing.employment?.status !== 'active'
 
+    if (roleChanged || branchChanged) {
+      // One combined claims write covers all four combinations (role only,
+      // branch only, both, or — unreachable here since the block above only
+      // runs — neither), so a request changing both in one submission can
+      // never leave claims reflecting only one of the two.
+      await auth.setCustomUserClaims(staffId, {
+        role: roleChanged ? body.role : existing.role,
+        branchId: branchChanged ? newBranchId : existing.branchId,
+        superAdmin: false,
+      })
+    }
     if (roleChanged) {
-      await auth.setCustomUserClaims(staffId, { role: body.role, branchId: existing.branchId, superAdmin: false })
       await writeAuditLog({ action: 'permission_change', actorUid: user.uid, actorEmail: user.email, targetUid: staffId, branchId: existing.branchId, details: { from: existing.role, to: body.role } })
+    }
+    if (branchChanged) {
+      await writeAuditLog({ action: 'staff_branch_change', actorUid: user.uid, actorEmail: user.email, targetUid: staffId, branchId: newBranchId, details: { from: existing.branchId, to: newBranchId } })
     }
     if (statusChangedToInactive) {
       // Firebase Auth is the enforcement point for deactivation (Design Decision #2) —
@@ -98,7 +142,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ st
     if (statusChangedToActive) {
       await auth.updateUser(staffId, { disabled: false })
     }
-    if (roleChanged || statusChangedToInactive) {
+    if (roleChanged || branchChanged || statusChangedToInactive) {
       // Forces immediate re-authentication instead of waiting out the old token's lifetime.
       await auth.revokeRefreshTokens(staffId)
     }

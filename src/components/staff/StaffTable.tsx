@@ -22,6 +22,7 @@ import {
 // rows to this table.
 export type StaffRow = Omit<Staff, 'createdAt' | 'updatedAt'> & {
   id: string
+  branchName: string
   createdAt: string
   updatedAt: string
 }
@@ -93,6 +94,9 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
                 )}
               </div>
               <p className="text-sm text-ink">{humanizeRole(row.role)}</p>
+              <p className="truncate text-xs text-slate" title={row.branchName}>
+                {row.branchName}
+              </p>
               <p className="truncate text-xs text-slate" title={row.department ?? undefined}>
                 {row.department ?? '—'}
               </p>
@@ -122,6 +126,7 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
                 <DataTableHeadCell>Name</DataTableHeadCell>
                 <DataTableHeadCell>Email</DataTableHeadCell>
                 <DataTableHeadCell>Role</DataTableHeadCell>
+                <DataTableHeadCell>Branch</DataTableHeadCell>
                 <DataTableHeadCell>Department</DataTableHeadCell>
                 <DataTableHeadCell>Status</DataTableHeadCell>
                 <DataTableHeadCell align="right">
@@ -130,7 +135,7 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
             </DataTableHead>
             <DataTableBody>
               {staff.length === 0 ? (
-                <EmptyStateRow colSpan={6} icon={Users} title="No staff members yet" description="Add one to get started." />
+                <EmptyStateRow colSpan={7} icon={Users} title="No staff members yet" description="Add one to get started." />
               ) : (
                 staff.map((row) => (
                   <DataTableRow key={row.id}>
@@ -141,6 +146,9 @@ export default function StaffTable({ staff }: { staff: StaffRow[] }) {
                       {row.email}
                     </DataTableCell>
                     <DataTableCell>{humanizeRole(row.role)}</DataTableCell>
+                    <DataTableCell className="max-w-[10rem] truncate" title={row.branchName}>
+                      {row.branchName}
+                    </DataTableCell>
                     <DataTableCell className="max-w-[10rem] truncate" title={row.department ?? undefined}>
                       {row.department ?? '—'}
                     </DataTableCell>

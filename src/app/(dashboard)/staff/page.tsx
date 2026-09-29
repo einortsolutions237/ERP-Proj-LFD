@@ -14,15 +14,19 @@ export default async function StaffPage() {
     throw err
   }
 
-  const collection = getAdminFirestore().collection('staff')
-  const snap = isBranchLocked(user.role)
-    ? await collection.where('branchId', '==', user.branchId).get()
-    : await collection.get()
+  const db = getAdminFirestore()
+  const collection = db.collection('staff')
+  const [snap, branchesSnap] = await Promise.all([
+    isBranchLocked(user.role) ? collection.where('branchId', '==', user.branchId).get() : collection.get(),
+    db.collection('branches').get(),
+  ])
+  const branchNameById = new Map(branchesSnap.docs.map((d) => [d.id, d.data().name as string]))
   const staff: StaffRow[] = snap.docs.map((d) => {
     const data = d.data()
     return {
       id: d.id,
       ...data,
+      branchName: branchNameById.get(data.branchId) ?? '—',
       createdAt: data.createdAt?.toDate?.().toISOString() ?? '',
       updatedAt: data.updatedAt?.toDate?.().toISOString() ?? '',
       employment: {
