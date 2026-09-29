@@ -22,6 +22,10 @@ export function isNonZeroInteger(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value !== 0
 }
 
+export function isNonNegativeInteger(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && Number.isInteger(value) && value >= 0
+}
+
 // Non-empty AND within `max` trimmed chars — the string-gate helper (M-3).
 // Covers both required gates and the optional gates (which keep their own
 // "'field' in body && field !== null" guard before calling this), since the

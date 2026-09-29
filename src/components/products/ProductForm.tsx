@@ -10,14 +10,24 @@ export interface SupplierOption {
   name: string
 }
 
+export interface BranchOption {
+  id: string
+  name: string
+}
+
 export interface ProductFormProps {
   mode: 'create' | 'edit'
   productId?: string
   initial?: Partial<Product>
   suppliers: SupplierOption[]
+  // Only needed in create mode — a product's initial branch+quantity is a
+  // one-time input at creation, not an editable product field (quantity is
+  // never editable directly anywhere in this app; existing stock changes go
+  // through the dedicated Adjust/Transfer flows on the Stock page).
+  branches?: BranchOption[]
 }
 
-export default function ProductForm({ mode, productId, initial, suppliers }: ProductFormProps) {
+export default function ProductForm({ mode, productId, initial, suppliers, branches }: ProductFormProps) {
   const router = useRouter()
   const [name, setName] = useState(initial?.name ?? '')
   const [sku, setSku] = useState(initial?.sku ?? '')
@@ -27,6 +37,8 @@ export default function ProductForm({ mode, productId, initial, suppliers }: Pro
   const [reorderThreshold, setReorderThreshold] = useState(initial?.reorderThreshold?.toString() ?? '')
   const [supplierId, setSupplierId] = useState(initial?.supplierId ?? '')
   const [active, setActive] = useState(initial?.active ?? true)
+  const [branchId, setBranchId] = useState(branches?.[0]?.id ?? '')
+  const [quantity, setQuantity] = useState('0')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -43,6 +55,10 @@ export default function ProductForm({ mode, productId, initial, suppliers }: Pro
       price: Number(price),
       reorderThreshold: Number(reorderThreshold),
       supplierId: supplierId ? supplierId : null,
+    }
+    if (mode === 'create') {
+      payload.branchId = branchId
+      payload.quantity = Number(quantity)
     }
     if (mode === 'edit') payload.active = active
 
@@ -148,6 +164,52 @@ export default function ProductForm({ mode, productId, initial, suppliers }: Pro
           className="w-full rounded-lg border border-mist bg-paper px-3 py-2 font-mono text-ink placeholder:text-slate focus:border-marine"
         />
       </div>
+      {mode === 'create' && (
+        <>
+          <div>
+            <label htmlFor="product-branch" className="block text-sm font-medium text-ink">
+              Branch
+            </label>
+            {branches && branches.length > 0 ? (
+              <select
+                id="product-branch"
+                required
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+                className="w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+              >
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id="product-branch"
+                disabled
+                value="No branches exist yet — create one first"
+                className="w-full rounded-lg border border-mist bg-mist/40 px-3 py-2 text-ink"
+              />
+            )}
+          </div>
+          <div>
+            <label htmlFor="product-quantity" className="block text-sm font-medium text-ink">
+              Initial quantity at this branch
+            </label>
+            <input
+              id="product-quantity"
+              required
+              type="number"
+              min={0}
+              step={1}
+              value={quantity}
+              onChange={(e) => setQuantity(e.target.value)}
+              className="w-full rounded-lg border border-mist bg-paper px-3 py-2 font-mono text-ink placeholder:text-slate focus:border-marine"
+            />
+          </div>
+        </>
+      )}
       <div>
         <label htmlFor="product-supplier" className="block text-sm font-medium text-ink">
           Supplier
