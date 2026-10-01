@@ -94,6 +94,12 @@ service cloud.firestore {
     match /pendingDeliveries/{deliveryId} {
       allow read, write: if false; // all access goes through /api/sales (create, inside the sale transaction) and /api/pending-deliveries/[id]/fulfill — stock/sales-adjacent operational data, same fully-closed treatment as treatments/appointments/labOrders/seminars
     }
+    match /treatmentPlans/{planId} {
+      allow read, write: if false; // all access goes through /api/treatment-plans — treatment planning data, same fully-closed treatment as treatments/appointments
+    }
+    match /treatmentPayments/{paymentId} {
+      allow read, write: if false; // all access goes through /api/treatment-payments — treatment payment tracking, same fully-closed treatment as treatments/appointments
+    }
     match /conversations/{conversationId} {
       allow read, write: if false; // all access goes through /api/messaging — private staff communication, same fully-closed treatment as leaveRequests/notifications
     }
