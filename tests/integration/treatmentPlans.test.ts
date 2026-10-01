@@ -5,6 +5,7 @@ mockNextHeaders()
 
 import { GET as getTreatmentPlans, POST as postTreatmentPlan } from '@/app/api/treatment-plans/route'
 import { PATCH as patchTreatmentPlan } from '@/app/api/treatment-plans/[planId]/route'
+import { POST as postTreatmentPayment } from '@/app/api/treatment-plans/[planId]/payments/route'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { resetEmulator, seedBranch, seedStaff, seedCustomer, seedTreatment } from '../setup/fixtures'
 
@@ -182,5 +183,118 @@ describe('PATCH /api/treatment-plans/[planId] — edit cost', () => {
       })
     )
     expect(res.status).toBe(404)
+  })
+})
+
+describe('POST /api/treatment-plans/[planId]/payments — record payment', () => {
+  let branchId: string
+  let customerId: string
+  let doctorCookie: string
+  let cashierCookie: string
+  let planId: string
+
+  beforeAll(async () => {
+    await resetEmulator()
+    branchId = (await seedBranch('Payment Branch')).id
+    customerId = (await seedCustomer({ name: 'Payment Patient', phone: '555-0400' })).id
+    doctorCookie = (await seedStaff({ role: 'doctor', branchId, email: 'doctor-pay@test.local' })).sessionCookie
+    cashierCookie = (await seedStaff({ role: 'cashier', branchId, email: 'cashier-pay@test.local' })).sessionCookie
+    const createRes = await withSession(doctorCookie, () =>
+      postTreatmentPlan(jsonRequest('http://localhost', 'POST', { customerId, totalCost: 400000 }))
+    )
+    planId = (await createRes.json()).id
+  })
+
+  it('a doctor cannot record a payment (only cashier/super_admin can)', async () => {
+    const res = await withSession(doctorCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${planId}/payments`, 'POST', { amount: 100000, method: 'cash' }),
+        { params: Promise.resolve({ planId }) }
+      )
+    )
+    expect(res.status).toBe(403)
+  })
+
+  it('the first payment sets firstPaymentAt and increments amountPaid', async () => {
+    const res = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${planId}/payments`, 'POST', { amount: 100000, method: 'cash' }),
+        { params: Promise.resolve({ planId }) }
+      )
+    )
+    expect(res.status).toBe(201)
+    const plan = (await getAdminFirestore().collection('treatmentPlans').doc(planId).get()).data()!
+    expect(plan.amountPaid).toBe(100000)
+    expect(plan.firstPaymentAt).not.toBeNull()
+    expect(plan.status).toBe('active')
+  })
+
+  it('a second payment does not reset firstPaymentAt, and method/reference are recorded on the ledger', async () => {
+    const planBefore = (await getAdminFirestore().collection('treatmentPlans').doc(planId).get()).data()!
+    const res = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${planId}/payments`, 'POST', {
+          amount: 50000,
+          method: 'mtn_momo',
+          reference: 'MOMO-123',
+        }),
+        { params: Promise.resolve({ planId }) }
+      )
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    const planAfter = (await getAdminFirestore().collection('treatmentPlans').doc(planId).get()).data()!
+    expect(planAfter.amountPaid).toBe(150000)
+    expect(planAfter.firstPaymentAt.toMillis()).toBe(planBefore.firstPaymentAt.toMillis())
+
+    const payment = (await getAdminFirestore().collection('treatmentPayments').doc(body.id).get()).data()!
+    expect(payment.method).toBe('mtn_momo')
+    expect(payment.reference).toBe('MOMO-123')
+  })
+
+  it('a payment that reaches the total cost flips status to completed', async () => {
+    const res = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${planId}/payments`, 'POST', { amount: 250000, method: 'cash' }),
+        { params: Promise.resolve({ planId }) }
+      )
+    )
+    expect(res.status).toBe(201)
+    const plan = (await getAdminFirestore().collection('treatmentPlans').doc(planId).get()).data()!
+    expect(plan.amountPaid).toBe(400000)
+    expect(plan.status).toBe('completed')
+  })
+
+  it('rejects a further payment against a completed plan with 409', async () => {
+    const res = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${planId}/payments`, 'POST', { amount: 1000, method: 'cash' }),
+        { params: Promise.resolve({ planId }) }
+      )
+    )
+    expect(res.status).toBe(409)
+  })
+
+  it('rejects a non-positive amount and an invalid method', async () => {
+    const freshPlanRes = await withSession(doctorCookie, () =>
+      postTreatmentPlan(jsonRequest('http://localhost', 'POST', { customerId, totalCost: 100000 }))
+    )
+    const freshPlanId = (await freshPlanRes.json()).id
+
+    const badAmountRes = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${freshPlanId}/payments`, 'POST', { amount: 0, method: 'cash' }),
+        { params: Promise.resolve({ planId: freshPlanId }) }
+      )
+    )
+    expect(badAmountRes.status).toBe(400)
+
+    const badMethodRes = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${freshPlanId}/payments`, 'POST', { amount: 1000, method: 'bitcoin' }),
+        { params: Promise.resolve({ planId: freshPlanId }) }
+      )
+    )
+    expect(badMethodRes.status).toBe(400)
   })
 })
