@@ -24,6 +24,9 @@ export type AuditAction =
   | 'expense_create'
   | 'payroll_record_create'
   | 'attachment_upload'
+  | 'treatment_plan_create'
+  | 'treatment_plan_cost_change'
+  | 'treatment_payment_record'
   | 'role_capability_override_change'
   | 'demo_view_start' | 'demo_view_end'
 
