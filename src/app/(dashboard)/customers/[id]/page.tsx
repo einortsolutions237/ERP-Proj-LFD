@@ -15,6 +15,8 @@ import PendingDeliveriesSection from '@/components/pos/PendingDeliveriesSection'
 import { getPendingDeliveries } from '@/lib/pos/getPendingDeliveries'
 import { getPatientIntake } from '@/lib/clinical/getPatientIntake'
 import IntakeSection from '@/components/clinical/IntakeSection'
+import { getTreatmentPlans } from '@/lib/clinical/getTreatmentPlans'
+import TreatmentPlanSection from '@/components/clinical/TreatmentPlanSection'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import { Receipt, CalendarClock } from 'lucide-react'
@@ -130,6 +132,17 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
   const canRecordIntake = hasEffectiveCapability(user, 'clinical.intake.record')
   const intake = canViewIntake ? await getPatientIntake(id, user) : { demographics: null, visits: [] }
 
+  // No change needed to the top-level requireAnyCapability([...]) guard above:
+  // every role that can hold any of these three new capabilities already
+  // passes it today — doctor/medical_secretary/general_manager via
+  // clinical.record.view, cashier via crm.customer.view, super_admin via
+  // everything. finance_admin (reports.treatmentIncome.view) never needs to
+  // reach this per-patient page at all.
+  const canViewTreatmentPlans = hasEffectiveCapability(user, 'clinical.treatmentPlan.view')
+  const canManageTreatmentPlans = hasEffectiveCapability(user, 'clinical.treatmentPlan.manage')
+  const canRecordTreatmentPayment = hasEffectiveCapability(user, 'clinical.treatmentPayment.record')
+  const treatmentPlans = canViewTreatmentPlans ? await getTreatmentPlans(id, user) : []
+
   return (
     <div className="mt-6 space-y-8">
       <div className="flex items-center justify-between gap-4">
@@ -219,6 +232,18 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             canOrderLab={canOrderLab}
             seminarAttendance={seminarAttendance}
             canViewSeminarAttendance={canViewSeminarAttendance}
+          />
+        </div>
+      )}
+
+      {canViewTreatmentPlans && (
+        <div className="border-t border-mist pt-8">
+          <TreatmentPlanSection
+            customerId={id}
+            plans={treatmentPlans}
+            treatmentOptions={treatments.map((t) => ({ id: t.id, label: `${t.date} — ${t.diagnosis}` }))}
+            canManage={canManageTreatmentPlans}
+            canRecordPayment={canRecordTreatmentPayment}
           />
         </div>
       )}
