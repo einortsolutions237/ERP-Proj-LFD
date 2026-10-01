@@ -96,6 +96,13 @@ export type Capability =
   // validateRoleCapabilityOverride's self-referential-escalation check:
   // no override may ever grant this capability to any role.
   | 'admin.roleOverrides.manage'
+  // Phase 49 — Treatment Payment Plans. See the three standalone role-list
+  // constants below for why none of these is composed from CLINICAL_ROLES/
+  // CLINICAL_VIEW_ROLES by reference.
+  | 'clinical.treatmentPlan.manage'
+  | 'clinical.treatmentPayment.record'
+  | 'clinical.treatmentPlan.view'
+  | 'reports.treatmentIncome.view'
 
 export const CAPABILITY_MODULE: Record<Capability, ModuleId> = {
   'admin.staff.view': 'admin',
@@ -146,6 +153,10 @@ export const CAPABILITY_MODULE: Record<Capability, ModuleId> = {
   'payroll.record.create': 'accounting',
   'payroll.record.view': 'accounting',
   'admin.roleOverrides.manage': 'admin',
+  'clinical.treatmentPlan.manage': 'clinical',
+  'clinical.treatmentPayment.record': 'clinical',
+  'clinical.treatmentPlan.view': 'clinical',
+  'reports.treatmentIncome.view': 'reporting',
 }
 
 const ALL_ROLES: RoleId[] = [...ROLES]
@@ -326,6 +337,32 @@ const QUESTIONNAIRE_MANAGE_ROLES: RoleId[] = ['super_admin', 'general_manager', 
 // live verification, not just that this capability works.
 const INTAKE_VIEW_ROLES: RoleId[] = ['super_admin', 'doctor', 'medical_secretary', 'general_manager', 'nurse']
 
+// Phase 49 — Treatment Payment Plans. Doctor/cashier/super_admin all need to
+// set or revise a patient's total treatment cost — this is information made
+// known to all three (illness severity from the doctor, the actual
+// negotiation with the patient from the cashier at the till). Standalone
+// list, not composed from CLINICAL_ROLES — cashier must never become part
+// of the clinical-diagnosis wall just because it needs this one financial
+// capability.
+const TREATMENT_PLAN_MANAGE_ROLES: RoleId[] = ['super_admin', 'doctor', 'cashier']
+// Recording money received is narrower than setting the cost — doctors
+// don't handle cash/MoMo at the till, so doctor is deliberately absent here
+// despite being in TREATMENT_PLAN_MANAGE_ROLES above.
+const TREATMENT_PAYMENT_RECORD_ROLES: RoleId[] = ['super_admin', 'cashier']
+// Viewing a patient's plan/balance/payment history is broader than acting
+// on it — adds medical_secretary/general_manager, the same clinical-view-
+// adjacent roles CLINICAL_VIEW_ROLES already covers, without reusing that
+// constant by reference: this list also includes cashier (who needs the
+// running balance to take the next payment), and CLINICAL_VIEW_ROLES must
+// never silently gain cashier through an unrelated future change.
+const TREATMENT_PLAN_VIEW_ROLES: RoleId[] = ['super_admin', 'doctor', 'cashier', 'medical_secretary', 'general_manager']
+// The aggregate income report is a financial-oversight surface, not a
+// per-patient operational one — finance_admin/general_manager/super_admin
+// only. Deliberately excludes cashier (narrow per-patient access already
+// covered by TREATMENT_PLAN_VIEW_ROLES above) and doctor (no financial-
+// oversight role anywhere else in this app).
+const TREATMENT_INCOME_VIEW_ROLES: RoleId[] = ['super_admin', 'finance_admin', 'general_manager']
+
 export const ROLE_CAPABILITIES: Record<Capability, RoleId[]> = {
   'admin.staff.view': GENERAL_MANAGER_HR,
   'admin.staff.create': ADMIN_HR,
@@ -375,6 +412,10 @@ export const ROLE_CAPABILITIES: Record<Capability, RoleId[]> = {
   'payroll.record.create': PAYROLL_RECORD_CREATE_ROLES,
   'payroll.record.view': PAYROLL_RECORD_VIEW_ROLES,
   'admin.roleOverrides.manage': ROLE_OVERRIDES_MANAGE_ROLES,
+  'clinical.treatmentPlan.manage': TREATMENT_PLAN_MANAGE_ROLES,
+  'clinical.treatmentPayment.record': TREATMENT_PAYMENT_RECORD_ROLES,
+  'clinical.treatmentPlan.view': TREATMENT_PLAN_VIEW_ROLES,
+  'reports.treatmentIncome.view': TREATMENT_INCOME_VIEW_ROLES,
 }
 
 export function hasCapability(role: RoleId, capability: Capability): boolean {
