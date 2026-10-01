@@ -98,6 +98,24 @@ export async function seedCustomer(input: { name: string; phone: string }): Prom
   return { id: ref.id }
 }
 
+export async function seedTreatment(input: { customerId: string; doctorUid: string; branchId: string }): Promise<{ id: string }> {
+  const db = getAdminFirestore()
+  const ref = db.collection('treatments').doc()
+  await ref.set({
+    customerId: input.customerId,
+    doctorUid: input.doctorUid,
+    branchId: input.branchId,
+    date: new Date(),
+    diagnosis: 'Test diagnosis',
+    notes: null,
+    prescription: null,
+    linkedSaleId: null,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  })
+  return { id: ref.id }
+}
+
 export async function seedSale(input: {
   branchId: string
   total: number
