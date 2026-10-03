@@ -26,6 +26,7 @@ import {
   Wallet,
   ChartColumn,
   ChartLine,
+  Banknote,
   UsersRound,
   ShieldCheck,
   LayoutGrid,
@@ -125,6 +126,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: '/payroll', label: 'Payroll', capability: 'payroll.record.view', icon: Wallet },
       { href: '/reports/sales', label: 'Sales Report', capability: 'reports.sales.view', icon: ChartColumn },
       { href: '/reports/inventory', label: 'Stock Report', capability: 'reports.inventory.view', icon: ChartLine },
+      { href: '/reports/treatment-income', label: 'Treatment Income', capability: 'reports.treatmentIncome.view', icon: Banknote },
     ],
   },
   {
