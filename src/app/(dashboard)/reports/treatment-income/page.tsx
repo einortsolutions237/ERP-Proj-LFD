@@ -131,28 +131,45 @@ export default async function TreatmentIncomeReportPage({
             {report.byBranch.length === 0 ? (
               <p className="text-sm text-slate">No treatment payments in this range.</p>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                <DataTable>
-                  <DataTableHead>
-                    <DataTableHeadCell>Branch</DataTableHeadCell>
-                    <DataTableHeadCell align="right">Amount</DataTableHeadCell>
-                    <DataTableHeadCell align="right">Count</DataTableHeadCell>
-                  </DataTableHead>
-                  <DataTableBody>
-                    {report.byBranch.map((row) => (
-                      <DataTableRow key={row.branchId}>
-                        <DataTableCell>{row.branchName}</DataTableCell>
-                        <DataTableCell align="right" className="font-mono">
-                          {formatCurrency(row.amount)}
-                        </DataTableCell>
-                        <DataTableCell align="right" className="font-mono">
-                          {row.count}
-                        </DataTableCell>
-                      </DataTableRow>
-                    ))}
-                  </DataTableBody>
-                </DataTable>
-              </div>
+              <>
+                <div className="space-y-3 md:hidden">
+                  {report.byBranch.map((row) => (
+                    <div key={row.branchId} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                      <p className="text-sm font-medium text-ink">{row.branchName}</p>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Amount</span>
+                        <span className="font-mono text-ink">{formatCurrency(row.amount)}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Count</span>
+                        <span className="font-mono text-ink">{row.count}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+                  <DataTable>
+                    <DataTableHead>
+                      <DataTableHeadCell>Branch</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Amount</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Count</DataTableHeadCell>
+                    </DataTableHead>
+                    <DataTableBody>
+                      {report.byBranch.map((row) => (
+                        <DataTableRow key={row.branchId}>
+                          <DataTableCell>{row.branchName}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">
+                            {formatCurrency(row.amount)}
+                          </DataTableCell>
+                          <DataTableCell align="right" className="font-mono">
+                            {row.count}
+                          </DataTableCell>
+                        </DataTableRow>
+                      ))}
+                    </DataTableBody>
+                  </DataTable>
+                </div>
+              </>
             )}
           </section>
 
@@ -161,28 +178,50 @@ export default async function TreatmentIncomeReportPage({
             {report.payments.length === 0 ? (
               <p className="text-sm text-slate">No treatment payments in this range.</p>
             ) : (
-              <div className="overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)]">
-                <DataTable>
-                  <DataTableHead>
-                    <DataTableHeadCell>Date</DataTableHeadCell>
-                    <DataTableHeadCell>Patient</DataTableHeadCell>
-                    <DataTableHeadCell align="right">Amount</DataTableHeadCell>
-                    <DataTableHeadCell>Method</DataTableHeadCell>
-                  </DataTableHead>
-                  <DataTableBody>
-                    {report.payments.map((row) => (
-                      <DataTableRow key={row.id}>
-                        <DataTableCell>{new Date(row.createdAt).toLocaleString()}</DataTableCell>
-                        <DataTableCell>{row.customerName}</DataTableCell>
-                        <DataTableCell align="right" className="font-mono">
-                          {formatCurrency(row.amount)}
-                        </DataTableCell>
-                        <DataTableCell>{row.method}</DataTableCell>
-                      </DataTableRow>
-                    ))}
-                  </DataTableBody>
-                </DataTable>
-              </div>
+              <>
+                <div className="space-y-3 md:hidden">
+                  {report.payments.map((row) => (
+                    <div key={row.id} className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-ink" title={row.customerName}>
+                          {row.customerName}
+                        </p>
+                        <p className="text-xs text-slate">{new Date(row.createdAt).toLocaleString()}</p>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Amount</span>
+                        <span className="font-mono text-ink">{formatCurrency(row.amount)}</span>
+                      </div>
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-slate">Method</span>
+                        <span className="text-ink">{row.method}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden overflow-hidden rounded-2xl border border-mist bg-surface shadow-[var(--shadow-card)] md:block">
+                  <DataTable>
+                    <DataTableHead>
+                      <DataTableHeadCell>Date</DataTableHeadCell>
+                      <DataTableHeadCell>Patient</DataTableHeadCell>
+                      <DataTableHeadCell align="right">Amount</DataTableHeadCell>
+                      <DataTableHeadCell>Method</DataTableHeadCell>
+                    </DataTableHead>
+                    <DataTableBody>
+                      {report.payments.map((row) => (
+                        <DataTableRow key={row.id}>
+                          <DataTableCell>{new Date(row.createdAt).toLocaleString()}</DataTableCell>
+                          <DataTableCell>{row.customerName}</DataTableCell>
+                          <DataTableCell align="right" className="font-mono">
+                            {formatCurrency(row.amount)}
+                          </DataTableCell>
+                          <DataTableCell>{row.method}</DataTableCell>
+                        </DataTableRow>
+                      ))}
+                    </DataTableBody>
+                  </DataTable>
+                </div>
+              </>
             )}
           </section>
         </>
