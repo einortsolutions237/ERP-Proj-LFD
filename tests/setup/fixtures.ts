@@ -116,6 +116,48 @@ export async function seedTreatment(input: { customerId: string; doctorUid: stri
   return { id: ref.id }
 }
 
+export async function seedTreatmentPlan(input: { customerId: string; branchId: string; totalCost: number; createdBy?: string }): Promise<{ id: string }> {
+  const db = getAdminFirestore()
+  const ref = db.collection('treatmentPlans').doc()
+  await ref.set({
+    customerId: input.customerId,
+    treatmentId: null,
+    branchId: input.branchId,
+    totalCost: input.totalCost,
+    amountPaid: 0,
+    firstPaymentAt: null,
+    status: 'active',
+    createdBy: input.createdBy ?? 'test-doctor',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  })
+  return { id: ref.id }
+}
+
+export async function seedTreatmentPayment(input: {
+  planId: string
+  customerId: string
+  branchId: string
+  amount: number
+  method?: 'cash' | 'mtn_momo' | 'orange_money'
+  createdAt?: Date
+  recordedBy?: string
+}): Promise<{ id: string }> {
+  const db = getAdminFirestore()
+  const ref = db.collection('treatmentPayments').doc()
+  await ref.set({
+    planId: input.planId,
+    customerId: input.customerId,
+    branchId: input.branchId,
+    amount: input.amount,
+    method: input.method ?? 'cash',
+    reference: null,
+    recordedBy: input.recordedBy ?? 'test-cashier',
+    createdAt: input.createdAt ?? new Date(),
+  })
+  return { id: ref.id }
+}
+
 export async function seedSale(input: {
   branchId: string
   total: number
