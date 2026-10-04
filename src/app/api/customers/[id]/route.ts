@@ -111,6 +111,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
       return NextResponse.json({ error: 'Cannot delete a customer that is still referenced by a pending delivery' }, { status: 409 })
     }
 
+    // treatmentPayments needs no separate check: a payment can only be
+    // recorded against an existing plan, so this check already covers it.
+    const treatmentPlansSnap = await db.collection('treatmentPlans').where('customerId', '==', id).limit(1).get()
+    if (!treatmentPlansSnap.empty) {
+      return NextResponse.json({ error: 'Cannot delete a customer that is still referenced by a treatment plan' }, { status: 409 })
+    }
+
     await docRef.delete()
 
     await writeAuditLog({ action: 'customer_delete', actorUid: user.uid, actorEmail: user.email, targetUid: id, branchId: null })

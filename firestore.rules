@@ -98,7 +98,7 @@ service cloud.firestore {
       allow read, write: if false; // all access goes through /api/treatment-plans — treatment planning data, same fully-closed treatment as treatments/appointments
     }
     match /treatmentPayments/{paymentId} {
-      allow read, write: if false; // all access goes through /api/treatment-payments — treatment payment tracking, same fully-closed treatment as treatments/appointments
+      allow read, write: if false; // all access goes through /api/treatment-plans/[planId]/payments — treatment payment tracking, same fully-closed treatment as treatments/appointments
     }
     match /conversations/{conversationId} {
       allow read, write: if false; // all access goes through /api/messaging — private staff communication, same fully-closed treatment as leaveRequests/notifications

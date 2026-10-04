@@ -17,26 +17,49 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ pl
 
     const db = getAdminFirestore()
     const planRef = db.collection('treatmentPlans').doc(planId)
-    const planSnap = await planRef.get()
-    if (!planSnap.exists) {
-      return NextResponse.json({ error: 'Treatment plan not found' }, { status: 404 })
-    }
-    const plan = planSnap.data() as TreatmentPlan
-    // A completed plan is read-only history — editing its cost after the
-    // fact could un-complete it in a way nothing in the UI expects.
-    if (plan.status !== 'active') {
-      return NextResponse.json({ error: 'Cannot edit the cost of a completed treatment plan' }, { status: 409 })
-    }
+    let planCustomerId = ''
+    let planBranchId = ''
+    let previousTotalCost = 0
 
-    const previousTotalCost = plan.totalCost
-    await planRef.update({ totalCost: body.totalCost, updatedAt: new Date() })
+    try {
+      await db.runTransaction(async (tx) => {
+        // Read before any write, per this project's standing transaction rule —
+        // the status check below must see the in-transaction value, or a
+        // concurrent payment completing the plan could slip in between.
+        const planSnap = await tx.get(planRef)
+        if (!planSnap.exists) {
+          throw new AuthError('Treatment plan not found', 404)
+        }
+        const plan = planSnap.data() as TreatmentPlan
+        // A completed plan is read-only history — editing its cost after the
+        // fact could un-complete it in a way nothing in the UI expects.
+        if (plan.status !== 'active') {
+          throw new AuthError('Cannot edit the cost of a completed treatment plan', 409)
+        }
+        planCustomerId = plan.customerId
+        planBranchId = plan.branchId
+        previousTotalCost = plan.totalCost
+
+        tx.update(planRef, {
+          totalCost: body.totalCost,
+          // Same invariant the payment route enforces: a plan is completed
+          // the instant amountPaid >= totalCost, including when the cost is
+          // lowered to (or below) what has already been paid.
+          status: plan.amountPaid >= body.totalCost ? 'completed' : 'active',
+          updatedAt: new Date(),
+        })
+      })
+    } catch (err) {
+      if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
+      throw err
+    }
 
     await writeAuditLog({
       action: 'treatment_plan_cost_change',
       actorUid: user.uid,
       actorEmail: user.email,
-      targetUid: plan.customerId,
-      branchId: plan.branchId,
+      targetUid: planCustomerId,
+      branchId: planBranchId,
       details: { planId, from: previousTotalCost, to: body.totalCost },
     })
 

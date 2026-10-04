@@ -6,6 +6,7 @@ mockNextHeaders()
 import { GET as getTreatmentPlans, POST as postTreatmentPlan } from '@/app/api/treatment-plans/route'
 import { PATCH as patchTreatmentPlan } from '@/app/api/treatment-plans/[planId]/route'
 import { POST as postTreatmentPayment } from '@/app/api/treatment-plans/[planId]/payments/route'
+import { DELETE as deleteCustomer } from '@/app/api/customers/[id]/route'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { resetEmulator, seedBranch, seedStaff, seedCustomer, seedTreatment } from '../setup/fixtures'
 
@@ -183,6 +184,85 @@ describe('PATCH /api/treatment-plans/[planId] — edit cost', () => {
       })
     )
     expect(res.status).toBe(404)
+  })
+
+  it('lowering the cost to at or below amountPaid flips status to completed', async () => {
+    const createRes = await withSession(doctorCookie, () =>
+      postTreatmentPlan(jsonRequest('http://localhost', 'POST', { customerId, totalCost: 200000 }))
+    )
+    const lowerPlanId = (await createRes.json()).id
+    const payRes = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${lowerPlanId}/payments`, 'POST', { amount: 120000, method: 'cash' }),
+        { params: Promise.resolve({ planId: lowerPlanId }) }
+      )
+    )
+    expect(payRes.status).toBe(201)
+
+    const res = await withSession(doctorCookie, () =>
+      patchTreatmentPlan(jsonRequest(`http://localhost/api/treatment-plans/${lowerPlanId}`, 'PATCH', { totalCost: 100000 }), {
+        params: Promise.resolve({ planId: lowerPlanId }),
+      })
+    )
+    expect(res.status).toBe(200)
+    const plan = (await getAdminFirestore().collection('treatmentPlans').doc(lowerPlanId).get()).data()!
+    expect(plan.totalCost).toBe(100000)
+    expect(plan.amountPaid).toBe(120000)
+    expect(plan.status).toBe('completed')
+  })
+
+  it('rejects a cost edit against an already-completed plan with 409', async () => {
+    const createRes = await withSession(doctorCookie, () =>
+      postTreatmentPlan(jsonRequest('http://localhost', 'POST', { customerId, totalCost: 50000 }))
+    )
+    const completedPlanId = (await createRes.json()).id
+    const payRes = await withSession(cashierCookie, () =>
+      postTreatmentPayment(
+        jsonRequest(`http://localhost/api/treatment-plans/${completedPlanId}/payments`, 'POST', { amount: 50000, method: 'cash' }),
+        { params: Promise.resolve({ planId: completedPlanId }) }
+      )
+    )
+    expect(payRes.status).toBe(201)
+
+    const res = await withSession(doctorCookie, () =>
+      patchTreatmentPlan(jsonRequest(`http://localhost/api/treatment-plans/${completedPlanId}`, 'PATCH', { totalCost: 80000 }), {
+        params: Promise.resolve({ planId: completedPlanId }),
+      })
+    )
+    expect(res.status).toBe(409)
+    const plan = (await getAdminFirestore().collection('treatmentPlans').doc(completedPlanId).get()).data()!
+    expect(plan.totalCost).toBe(50000)
+    expect(plan.status).toBe('completed')
+  })
+})
+
+describe('DELETE /api/customers/[id] — blocked by a treatment plan (TD-3)', () => {
+  let branchId: string
+  let customerId: string
+  let doctorCookie: string
+  let branchManagerCookie: string
+
+  beforeAll(async () => {
+    await resetEmulator()
+    branchId = (await seedBranch('Delete Branch')).id
+    customerId = (await seedCustomer({ name: 'Plan Holder', phone: '555-0500' })).id
+    doctorCookie = (await seedStaff({ role: 'doctor', branchId, email: 'doctor-del@test.local' })).sessionCookie
+    branchManagerCookie = (await seedStaff({ role: 'branch_manager', branchId, email: 'bm-del@test.local' })).sessionCookie
+    const createRes = await withSession(doctorCookie, () =>
+      postTreatmentPlan(jsonRequest('http://localhost', 'POST', { customerId, totalCost: 100000 }))
+    )
+    expect(createRes.status).toBe(201)
+  })
+
+  it('refuses to delete a customer still referenced by a treatment plan, with 409', async () => {
+    const res = await withSession(branchManagerCookie, () =>
+      deleteCustomer(new Request(`http://localhost/api/customers/${customerId}`, { method: 'DELETE' }), {
+        params: Promise.resolve({ id: customerId }),
+      })
+    )
+    expect(res.status).toBe(409)
+    const customerDoc = await getAdminFirestore().collection('customers').doc(customerId).get()
+    expect(customerDoc.exists).toBe(true)
   })
 })
 
