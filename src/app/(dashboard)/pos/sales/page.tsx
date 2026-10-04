@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { isBranchLocked } from '@/lib/auth/permissions'
+import { isBackdatedSale } from '@/lib/pos/isBackdatedSale'
 import SalesTable, { type SaleRow } from '@/components/pos/SalesTable'
 import PageHeader from '@/components/ui/PageHeader'
 import Card from '@/components/ui/Card'
@@ -42,12 +43,13 @@ export default async function SalesLogPage() {
   })
 
   const sales: SaleRow[] = snap.docs.map((d) => {
-    const { voidedAt, ...data } = d.data()
+    const { voidedAt, saleDate, ...data } = d.data()
     return {
       id: d.id,
       ...data,
       createdAt: data.createdAt?.toDate?.().toISOString() ?? '',
       voided: voidedAt != null,
+      backdated: saleDate && data.createdAt ? isBackdatedSale(saleDate.toDate(), data.createdAt.toDate()) : false,
       cashierName: cashierNames[data.cashierUid as string] ?? (data.cashierUid as string),
     } as SaleRow
   })

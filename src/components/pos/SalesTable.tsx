@@ -23,10 +23,11 @@ import {
 // cashierName is resolved server-side (same staff-doc lookup + graceful
 // fallback-to-uid pattern getSaleDetail.ts already established for the sale
 // detail page) rather than looked up here, keeping this component pure UI.
-export type SaleRow = Omit<Sale, 'createdAt' | 'voidedAt'> & {
+export type SaleRow = Omit<Sale, 'createdAt' | 'voidedAt' | 'saleDate'> & {
   id: string
   createdAt: string
   voided: boolean
+  backdated: boolean
   cashierName: string
 }
 
@@ -46,7 +47,10 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
                     {row.cashierName}
                   </p>
                 </div>
-                {row.voided && <Badge tone="error" className="shrink-0">Voided</Badge>}
+                <div className="flex shrink-0 gap-1">
+                  {row.voided && <Badge tone="error">Voided</Badge>}
+                  {row.backdated && <Badge tone="warning">Backdated</Badge>}
+                </div>
               </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-slate">
@@ -105,7 +109,10 @@ export default function SalesTable({ sales }: { sales: SaleRow[] }) {
                     <DataTableCell align="right" className="font-mono">{formatCurrency(row.total)}</DataTableCell>
                     <DataTableCell>{row.payments.map((p) => p.method).join(' + ')}</DataTableCell>
                     <DataTableCell>
-                      {row.voided && <Badge tone="error">Voided</Badge>}
+                      <div className="flex gap-1">
+                        {row.voided && <Badge tone="error">Voided</Badge>}
+                        {row.backdated && <Badge tone="warning">Backdated</Badge>}
+                      </div>
                     </DataTableCell>
                     <DataTableCell align="right">
                       <Link
