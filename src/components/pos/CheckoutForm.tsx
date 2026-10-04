@@ -6,6 +6,7 @@ import { saveCatalogCache, loadCatalogCache } from '@/lib/pos/catalogCache'
 import { useOnlineStatus } from '@/hooks/useOnlineStatus'
 import { isLowStock } from '@/lib/inventory/lowStock'
 import { useFocusTrap } from '@/hooks/useFocusTrap'
+import { CalendarClock } from 'lucide-react'
 import QueuedSaleReceipt from './QueuedSaleReceipt'
 import { useToast } from '@/components/ui/ToastProvider'
 import Button from '@/components/ui/Button'
@@ -126,6 +127,19 @@ export default function CheckoutForm({ products, services, customers, branchId }
       wasPickerOpenRef.current = false
     }
   }, [customerPickerOpen])
+  const [backdatePanelOpen, setBackdatePanelOpen] = useState(false)
+  const [saleDateInput, setSaleDateInput] = useState('')
+  const [saleDateReason, setSaleDateReason] = useState('')
+  const backdateTrapRef = useFocusTrap(backdatePanelOpen)
+
+  const todayStr = new Date().toISOString().slice(0, 10)
+  const minSaleDateStr = (() => {
+    const d = new Date()
+    d.setUTCDate(d.getUTCDate() - 30)
+    return d.toISOString().slice(0, 10)
+  })()
+  const isBackdating = saleDateInput !== '' && saleDateInput !== todayStr
+
   const [customerSearch, setCustomerSearch] = useState('')
   const [quickAddName, setQuickAddName] = useState('')
   const [quickAddPhone, setQuickAddPhone] = useState('')
@@ -297,6 +311,12 @@ export default function CheckoutForm({ products, services, customers, branchId }
     setError(null)
     setSubmitting(true)
 
+    if (isBackdating && saleDateReason.trim() === '') {
+      setError('A reason is required when backdating a sale.')
+      setSubmitting(false)
+      return
+    }
+
     let idempotencyKey: string
     try {
       idempotencyKey = crypto.randomUUID()
@@ -313,6 +333,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
         .filter((p) => Number(p.amount) > 0)
         .map((p) => ({ method: p.method, amount: Number(p.amount), reference: p.reference.trim() || null })),
       customerId: customerId ?? null,
+      ...(isBackdating ? { saleDate: saleDateInput, saleDateReason: saleDateReason.trim() } : {}),
     }
 
     async function queueOffline() {
@@ -571,6 +592,79 @@ export default function CheckoutForm({ products, services, customers, branchId }
                   Add customer
                 </Button>
               </div>
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-2 rounded-2xl border border-mist bg-surface p-3 shadow-[var(--shadow-card)]">
+          {!backdatePanelOpen && (
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-sm text-ink">
+                {isBackdating ? `Dated ${saleDateInput}` : 'Dated today'}
+              </span>
+              <Button
+                id="pos-backdate-trigger"
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => setBackdatePanelOpen(true)}
+              >
+                <CalendarClock size={16} aria-hidden className="mr-1" />
+                Backdate this sale
+              </Button>
+            </div>
+          )}
+
+          {backdatePanelOpen && (
+            <div
+              ref={backdateTrapRef}
+              className="space-y-3"
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation()
+                  setBackdatePanelOpen(false)
+                }
+              }}
+            >
+              <div>
+                <label htmlFor="pos-sale-date" className="block text-sm font-medium text-ink">
+                  Sale date
+                </label>
+                <input
+                  id="pos-sale-date"
+                  type="date"
+                  min={minSaleDateStr}
+                  max={todayStr}
+                  value={saleDateInput}
+                  onChange={(e) => setSaleDateInput(e.target.value)}
+                  className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink focus:border-marine"
+                />
+              </div>
+              {isBackdating && (
+                <div>
+                  <label htmlFor="pos-sale-date-reason" className="block text-sm font-medium text-ink">
+                    Reason (required)
+                  </label>
+                  <textarea
+                    id="pos-sale-date-reason"
+                    required
+                    value={saleDateReason}
+                    onChange={(e) => setSaleDateReason(e.target.value)}
+                    className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
+                  />
+                </div>
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setBackdatePanelOpen(false)
+                  document.getElementById('pos-backdate-trigger')?.focus()
+                }}
+              >
+                Done
+              </Button>
             </div>
           )}
         </div>
