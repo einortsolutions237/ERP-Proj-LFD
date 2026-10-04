@@ -30,4 +30,6 @@ export interface Sale {
   voidReason: string | null
   createdAt: FirebaseFirestore.Timestamp
   receiptNumber: number | null
+  saleDate: FirebaseFirestore.Timestamp
+  saleDateReason: string | null
 }
