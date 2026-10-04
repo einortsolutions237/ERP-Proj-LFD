@@ -131,6 +131,19 @@ export default function CheckoutForm({ products, services, customers, branchId }
   const [saleDateInput, setSaleDateInput] = useState('')
   const [saleDateReason, setSaleDateReason] = useState('')
   const backdateTrapRef = useFocusTrap(backdatePanelOpen)
+  // Same stale-ref issue as the customer picker above — the backdate
+  // trigger button is also conditionally unmounted while its panel is
+  // open, so useFocusTrap's captured reference is stale by close time.
+  // Restore focus ourselves via a stable id lookup on every close path.
+  const wasBackdatePanelOpenRef = useRef(false)
+  useEffect(() => {
+    if (backdatePanelOpen) {
+      wasBackdatePanelOpenRef.current = true
+    } else if (wasBackdatePanelOpenRef.current) {
+      document.getElementById('pos-backdate-trigger')?.focus()
+      wasBackdatePanelOpenRef.current = false
+    }
+  }, [backdatePanelOpen])
 
   const todayStr = new Date().toISOString().slice(0, 10)
   const minSaleDateStr = (() => {
@@ -658,10 +671,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                 type="button"
                 variant="secondary"
                 size="sm"
-                onClick={() => {
-                  setBackdatePanelOpen(false)
-                  document.getElementById('pos-backdate-trigger')?.focus()
-                }}
+                onClick={() => setBackdatePanelOpen(false)}
               >
                 Done
               </Button>
