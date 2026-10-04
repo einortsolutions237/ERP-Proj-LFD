@@ -103,6 +103,41 @@ export async function POST(request: Request) {
       clientIdempotencyKey = body.clientIdempotencyKey.trim()
     }
 
+    let saleDate: Date | null = null
+    let saleDateReason: string | null = null
+    const todayUtc = new Date()
+    todayUtc.setUTCHours(0, 0, 0, 0)
+
+    if ('saleDate' in body && body.saleDate !== undefined && body.saleDate !== null && body.saleDate !== '') {
+      if (typeof body.saleDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(body.saleDate)) {
+        return NextResponse.json({ error: 'saleDate must be a string in YYYY-MM-DD format, or omitted' }, { status: 400 })
+      }
+      const parsedSaleDate = new Date(`${body.saleDate}T00:00:00.000Z`)
+      if (isNaN(parsedSaleDate.getTime())) {
+        return NextResponse.json({ error: 'saleDate is not a valid date' }, { status: 400 })
+      }
+      if (parsedSaleDate.getTime() > todayUtc.getTime()) {
+        return NextResponse.json({ error: 'saleDate cannot be in the future' }, { status: 400 })
+      }
+      const thirtyDaysAgoUtc = new Date(todayUtc)
+      thirtyDaysAgoUtc.setUTCDate(thirtyDaysAgoUtc.getUTCDate() - 30)
+      if (parsedSaleDate.getTime() < thirtyDaysAgoUtc.getTime()) {
+        return NextResponse.json({ error: 'saleDate cannot be more than 30 days in the past' }, { status: 400 })
+      }
+      saleDate = parsedSaleDate
+    }
+
+    // Backdated iff an explicit saleDate was given AND it's strictly before
+    // today — a chosen date of "today" behaves identically to omitting the
+    // field entirely, matching isBackdatedSale's own calendar-day semantics.
+    const isBackdatedRequest = saleDate !== null && saleDate.getTime() < todayUtc.getTime()
+    if (isBackdatedRequest) {
+      if (!isBoundedString(body.saleDateReason)) {
+        return NextResponse.json({ error: 'saleDateReason is required when saleDate is not today' }, { status: 400 })
+      }
+      saleDateReason = body.saleDateReason.trim()
+    }
+
     const db = getAdminFirestore()
     const saleRef = db.collection('sales').doc()
     const counterRef = db.collection('counters').doc('salesReceiptNumber')
@@ -244,6 +279,7 @@ export async function POST(request: Request) {
           (typeof currentReceiptNumber === 'number' && Number.isFinite(currentReceiptNumber) ? currentReceiptNumber : 0) + 1
 
         // ---- WRITES ----
+        const now = new Date()
         tx.set(saleRef, {
           branchId: user.branchId,
           lineItems: resolvedLineItems,
@@ -259,7 +295,9 @@ export async function POST(request: Request) {
           voidedAt: null,
           voidedBy: null,
           voidReason: null,
-          createdAt: new Date(),
+          createdAt: now,
+          saleDate: saleDate ?? now,
+          saleDateReason,
         })
 
         tx.set(counterRef, { current: receiptNumber }, { merge: true })
@@ -344,6 +382,7 @@ export async function POST(request: Request) {
         payments,
         customerId,
         backorders: committed.backorders,
+        ...(isBackdatedRequest ? { backdated: true, saleDate: saleDate!.toISOString(), reason: saleDateReason } : {}),
       },
     })
 

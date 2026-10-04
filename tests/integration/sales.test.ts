@@ -196,6 +196,131 @@ describe('POST /api/sales — full transaction behavior', () => {
     const counterAfterSecond = await getAdminFirestore().collection('counters').doc('salesReceiptNumber').get()
     expect(counterAfterSecond.data()!.current).toBe(counterValueAfterFirst)
   })
+
+  it('defaults saleDate to the same calendar day as createdAt when omitted', async () => {
+    const res = await withSession(cashierCookie, () =>
+      postSale(saleRequest({ lineItems: [{ type: 'product', itemId: productId, quantity: 1 }], payments: [{ method: 'cash', amount: 1000 }] }))
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    const saleDoc = await getAdminFirestore().collection('sales').doc(body.id).get()
+    const sale = saleDoc.data()!
+    expect(sale.saleDate.toMillis()).toBe(sale.createdAt.toMillis())
+    expect(sale.saleDateReason).toBeNull()
+  })
+
+  it('accepts an explicit saleDate of today with no reason required', async () => {
+    const todayStr = new Date().toISOString().slice(0, 10)
+    const res = await withSession(cashierCookie, () =>
+      postSale(
+        saleRequest({
+          lineItems: [{ type: 'product', itemId: productId, quantity: 1 }],
+          payments: [{ method: 'cash', amount: 1000 }],
+          saleDate: todayStr,
+        })
+      )
+    )
+    expect(res.status).toBe(201)
+  })
+
+  it('accepts a backdated saleDate with a reason, within the 30-day window', async () => {
+    const tenDaysAgo = new Date()
+    tenDaysAgo.setUTCDate(tenDaysAgo.getUTCDate() - 10)
+    const dateStr = tenDaysAgo.toISOString().slice(0, 10)
+
+    const res = await withSession(cashierCookie, () =>
+      postSale(
+        saleRequest({
+          lineItems: [{ type: 'product', itemId: productId, quantity: 1 }],
+          payments: [{ method: 'cash', amount: 1000 }],
+          saleDate: dateStr,
+          saleDateReason: 'Recorded late, customer paid in person on the day',
+        })
+      )
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    const saleDoc = await getAdminFirestore().collection('sales').doc(body.id).get()
+    const sale = saleDoc.data()!
+    expect(sale.saleDate.toDate().toISOString().slice(0, 10)).toBe(dateStr)
+    expect(sale.saleDateReason).toBe('Recorded late, customer paid in person on the day')
+
+    const auditSnap = await getAdminFirestore()
+      .collection('auditLogs')
+      .where('action', '==', 'sale_create')
+      .where('targetUid', '==', body.id)
+      .get()
+    expect(auditSnap.docs[0].data().details.backdated).toBe(true)
+  })
+
+  it('rejects a backdated saleDate with no reason', async () => {
+    const tenDaysAgo = new Date()
+    tenDaysAgo.setUTCDate(tenDaysAgo.getUTCDate() - 10)
+    const dateStr = tenDaysAgo.toISOString().slice(0, 10)
+
+    const res = await withSession(cashierCookie, () =>
+      postSale(
+        saleRequest({
+          lineItems: [{ type: 'product', itemId: productId, quantity: 1 }],
+          payments: [{ method: 'cash', amount: 1000 }],
+          saleDate: dateStr,
+        })
+      )
+    )
+    expect(res.status).toBe(400)
+  })
+
+  it('rejects a future saleDate', async () => {
+    const tomorrow = new Date()
+    tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
+    const dateStr = tomorrow.toISOString().slice(0, 10)
+
+    const res = await withSession(cashierCookie, () =>
+      postSale(
+        saleRequest({
+          lineItems: [{ type: 'product', itemId: productId, quantity: 1 }],
+          payments: [{ method: 'cash', amount: 1000 }],
+          saleDate: dateStr,
+          saleDateReason: 'test',
+        })
+      )
+    )
+    expect(res.status).toBe(400)
+  })
+
+  it('rejects a saleDate more than 30 days in the past', async () => {
+    const tooOld = new Date()
+    tooOld.setUTCDate(tooOld.getUTCDate() - 31)
+    const dateStr = tooOld.toISOString().slice(0, 10)
+
+    const res = await withSession(cashierCookie, () =>
+      postSale(
+        saleRequest({
+          lineItems: [{ type: 'product', itemId: productId, quantity: 1 }],
+          payments: [{ method: 'cash', amount: 1000 }],
+          saleDate: dateStr,
+          saleDateReason: 'test',
+        })
+      )
+    )
+    expect(res.status).toBe(400)
+  })
+
+  it('a reason sent for a non-backdated sale is ignored and stored as null', async () => {
+    const res = await withSession(cashierCookie, () =>
+      postSale(
+        saleRequest({
+          lineItems: [{ type: 'product', itemId: productId, quantity: 1 }],
+          payments: [{ method: 'cash', amount: 1000 }],
+          saleDateReason: 'should be ignored',
+        })
+      )
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    const saleDoc = await getAdminFirestore().collection('sales').doc(body.id).get()
+    expect(saleDoc.data()!.saleDateReason).toBeNull()
+  })
 })
 
 describe('GET /api/sales — requires pos.sale.view', () => {
