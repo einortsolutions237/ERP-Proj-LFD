@@ -124,6 +124,18 @@ describe('GET /api/treatment-plans — list', () => {
     expect(body[0].installments).toHaveLength(3)
   })
 
+  it('writes a treatment_plan_view audit entry on a successful view', async () => {
+    await withSession(doctorCookie, () =>
+      getTreatmentPlans(new Request(`http://localhost?customerId=${customerId}`))
+    )
+    const auditSnap = await getAdminFirestore()
+      .collection('auditLogs')
+      .where('action', '==', 'treatment_plan_view')
+      .where('targetUid', '==', customerId)
+      .get()
+    expect(auditSnap.empty).toBe(false)
+  })
+
   it('rejects a role without clinical.treatmentPlan.view (branch_manager)', async () => {
     const res = await withSession(branchManagerCookie, () =>
       getTreatmentPlans(new Request(`http://localhost?customerId=${customerId}`))
