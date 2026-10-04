@@ -61,7 +61,7 @@ export async function buildSalesReport(
   let query: FirebaseFirestore.Query = isBranchLocked(user.role)
     ? db.collection('sales').where('branchId', '==', user.branchId)
     : db.collection('sales')
-  query = query.where('createdAt', '>=', start).where('createdAt', '<=', end)
+  query = query.where('saleDate', '>=', start).where('saleDate', '<=', end)
   const snap = await query.get()
 
   let revenueTotal = 0
