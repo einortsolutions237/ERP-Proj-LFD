@@ -1,6 +1,7 @@
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability } from '@/lib/auth/permissions'
 import { AuthError, type SessionUser } from '@/lib/auth/server-guard'
+import { writeAuditLog } from '@/lib/audit/log'
 import { getTreatmentPlanStatus, type InstallmentStatus } from './treatmentPlanStatus'
 import type { TreatmentPlan, TreatmentPayment } from '@/lib/types/treatmentPlan'
 
@@ -84,6 +85,15 @@ export async function getTreatmentPlans(customerId: string, viewer: SessionUser)
       }
     })
   )
+
+  await writeAuditLog({
+    action: 'treatment_plan_view',
+    actorUid: viewer.uid,
+    actorEmail: viewer.email,
+    targetUid: customerId,
+    branchId: null,
+    details: null,
+  })
 
   return rows
 }
