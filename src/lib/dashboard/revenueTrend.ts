@@ -31,7 +31,7 @@ export async function buildRevenueTrend(user: SessionUser, days = 30): Promise<R
   let query: FirebaseFirestore.Query = isBranchLocked(user.role)
     ? db.collection('sales').where('branchId', '==', user.branchId)
     : db.collection('sales')
-  query = query.where('createdAt', '>=', start).where('createdAt', '<=', end)
+  query = query.where('saleDate', '>=', start).where('saleDate', '<=', end)
   const snap = await query.get()
 
   const byDay = new Map<string, number>()
@@ -42,7 +42,7 @@ export async function buildRevenueTrend(user: SessionUser, days = 30): Promise<R
   for (const doc of snap.docs) {
     const sale = doc.data() as Sale
     if (sale.voidedAt) continue // voided sales never contribute to revenue, matching buildSalesReport
-    const key = dayKey(sale.createdAt.toDate())
+    const key = dayKey(sale.saleDate.toDate())
     byDay.set(key, (byDay.get(key) ?? 0) + sale.total)
   }
 
