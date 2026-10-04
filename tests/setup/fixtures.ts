@@ -162,6 +162,8 @@ export async function seedSale(input: {
   branchId: string
   total: number
   createdAt: Date
+  saleDate?: Date
+  saleDateReason?: string | null
   voidedAt?: Date | null
   voidedBy?: string
   lineItems?: SaleLineItem[]
@@ -186,6 +188,8 @@ export async function seedSale(input: {
     voidedBy: input.voidedAt ? (input.voidedBy ?? 'test-voider') : null,
     voidReason: input.voidedAt ? 'test void' : null,
     createdAt: input.createdAt,
+    saleDate: input.saleDate ?? input.createdAt,
+    saleDateReason: input.saleDateReason ?? null,
   })
   return { id: ref.id }
 }
