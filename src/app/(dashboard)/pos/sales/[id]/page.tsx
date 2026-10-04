@@ -44,7 +44,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
   if (!sale) notFound()
 
   const createdAtDisplay = new Date(sale.createdAt).toLocaleString()
-  const saleDateDisplay = new Date(sale.saleDate).toLocaleDateString()
+  const saleDateDisplay = new Date(sale.saleDate).toLocaleDateString(undefined, { timeZone: 'UTC' })
 
   return (
     <div className="space-y-8">

@@ -34,8 +34,8 @@ describe('branch-locked roles stay branch-filtered even when granted an org-wide
   it('buildSalesReport stays branch-filtered for a cashier holding reports.sales.view', async () => {
     const db = getAdminFirestore()
     const now = new Date()
-    await db.collection('sales').add({ branchId: BRANCH_A, total: 1000, createdAt: now, lineItems: [], payments: [] })
-    await db.collection('sales').add({ branchId: BRANCH_B, total: 5000, createdAt: now, lineItems: [], payments: [] })
+    await db.collection('sales').add({ branchId: BRANCH_A, total: 1000, createdAt: now, saleDate: now, lineItems: [], payments: [] })
+    await db.collection('sales').add({ branchId: BRANCH_B, total: 5000, createdAt: now, saleDate: now, lineItems: [], payments: [] })
 
     const user = cashierWithOverride(BRANCH_A, ['reports.sales.view'])
     const report = await buildSalesReport(user, null, null)
@@ -46,8 +46,8 @@ describe('branch-locked roles stay branch-filtered even when granted an org-wide
   it('buildRevenueTrend agrees with buildSalesReport for the same cashier+override (siblings must not drift)', async () => {
     const db = getAdminFirestore()
     const now = new Date()
-    await db.collection('sales').add({ branchId: BRANCH_A, total: 1000, createdAt: now, lineItems: [], payments: [] })
-    await db.collection('sales').add({ branchId: BRANCH_B, total: 5000, createdAt: now, lineItems: [], payments: [] })
+    await db.collection('sales').add({ branchId: BRANCH_A, total: 1000, createdAt: now, saleDate: now, lineItems: [], payments: [] })
+    await db.collection('sales').add({ branchId: BRANCH_B, total: 5000, createdAt: now, saleDate: now, lineItems: [], payments: [] })
 
     const user = cashierWithOverride(BRANCH_A, ['reports.sales.view'])
     const trend = await buildRevenueTrend(user, 1)

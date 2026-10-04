@@ -8,7 +8,9 @@ mockNextHeaders()
 // readability of intent.
 import { POST as postSale, GET as getSales } from '@/app/api/sales/route'
 import { getAdminFirestore } from '@/lib/firebase/admin'
-import { resetEmulator, seedBranch, seedStaff, seedProduct, seedProductStock, seedCustomer } from '../setup/fixtures'
+import { buildSalesReport } from '@/lib/reports/sales'
+import { resetEmulator, seedBranch, seedStaff, seedProduct, seedProductStock, seedCustomer, seedSale } from '../setup/fixtures'
+import type { SessionUser } from '@/lib/auth/server-guard'
 
 describe('POST /api/sales — full transaction behavior', () => {
   let branchId: string
@@ -320,6 +322,46 @@ describe('POST /api/sales — full transaction behavior', () => {
     const body = await res.json()
     const saleDoc = await getAdminFirestore().collection('sales').doc(body.id).get()
     expect(saleDoc.data()!.saleDateReason).toBeNull()
+  })
+})
+
+describe('buildSalesReport — attributes a sale to its saleDate, not its createdAt', () => {
+  it('includes a sale dated inside the range even though it was entered today, and excludes a sale dated today', async () => {
+    // A dedicated branch + a branch-locked viewer isolate this test from the
+    // sales the POST tests above create (one of which is itself backdated 10
+    // days into another branch).
+    const branch = await seedBranch('Sale Date Report Branch')
+    const user: SessionUser = {
+      uid: 'sale-date-report-viewer',
+      email: 'sale-date-report@test.local',
+      role: 'cashier',
+      branchId: branch.id,
+      effectiveCapabilities: null,
+    }
+
+    const today = new Date()
+    const tenDaysAgo = new Date()
+    tenDaysAgo.setUTCDate(tenDaysAgo.getUTCDate() - 10)
+    tenDaysAgo.setUTCHours(0, 0, 0, 0)
+
+    // Entered today, dated 10 days ago — must appear in a range covering 10 days ago.
+    await seedSale({ branchId: branch.id, total: 4321, createdAt: today, saleDate: tenDaysAgo, saleDateReason: 'Recorded late' })
+    // Entered today, dated today — must NOT appear in a range that excludes today.
+    await seedSale({ branchId: branch.id, total: 8765, createdAt: today, saleDate: today })
+
+    const fifteenDaysAgo = new Date()
+    fifteenDaysAgo.setUTCDate(fifteenDaysAgo.getUTCDate() - 15)
+    const fiveDaysAgo = new Date()
+    fiveDaysAgo.setUTCDate(fiveDaysAgo.getUTCDate() - 5)
+
+    const report = await buildSalesReport(user, fifteenDaysAgo.toISOString().slice(0, 10), fiveDaysAgo.toISOString().slice(0, 10))
+
+    // Only passes if the query filters on saleDate: by createdAt, the 4321
+    // sale (entered today) would fall outside a days-5-to-15-ago range.
+    expect(report.revenueTotal).toBe(4321)
+    expect(report.nonVoidedCount).toBe(1)
+    // The today-dated sale is excluded — the query is not matching on createdAt as a fallback.
+    expect(report.revenueTotal).not.toBe(4321 + 8765)
   })
 })
 

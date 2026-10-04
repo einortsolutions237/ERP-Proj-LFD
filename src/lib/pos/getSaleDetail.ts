@@ -91,8 +91,8 @@ export async function getSaleDetail(saleId: string, viewer: SessionUser): Promis
     staffNames[uid] = (staffDocs[i].data()?.name as string | undefined) ?? uid
   })
 
-  const saleDateJs = sale.saleDate.toDate()
   const createdAtJs = sale.createdAt.toDate()
+  const saleDateJs = sale.saleDate?.toDate?.() ?? createdAtJs
   const backdated = isBackdatedSale(saleDateJs, createdAtJs)
 
   return {
@@ -103,7 +103,7 @@ export async function getSaleDetail(saleId: string, viewer: SessionUser): Promis
     createdAt: sale.createdAt.toDate().toISOString(),
     saleDate: saleDateJs.toISOString(),
     backdated,
-    saleDateReason: sale.saleDateReason,
+    saleDateReason: sale.saleDateReason ?? null,
     cashierUid: sale.cashierUid,
     cashierName: staffNames[sale.cashierUid] ?? sale.cashierUid,
     customerId: sale.customerId,

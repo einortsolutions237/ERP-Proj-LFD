@@ -423,6 +423,9 @@ export default function CheckoutForm({ products, services, customers, branchId }
             { method: 'mtn_momo', amount: '', reference: '' },
             { method: 'orange_money', amount: '', reference: '' },
           ])
+          setBackdatePanelOpen(false)
+          setSaleDateInput('')
+          setSaleDateReason('')
         }}
       />
     )
@@ -619,7 +622,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                 id="pos-backdate-trigger"
                 type="button"
                 variant="secondary"
-                size="sm"
+                size="touch"
                 onClick={() => setBackdatePanelOpen(true)}
               >
                 <CalendarClock size={16} aria-hidden className="mr-1" />
@@ -661,6 +664,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
                   <textarea
                     id="pos-sale-date-reason"
                     required
+                    maxLength={500}
                     value={saleDateReason}
                     onChange={(e) => setSaleDateReason(e.target.value)}
                     className="min-h-11 w-full rounded-lg border border-mist bg-paper px-3 py-2 text-ink placeholder:text-slate focus:border-marine"
@@ -670,7 +674,7 @@ export default function CheckoutForm({ products, services, customers, branchId }
               <Button
                 type="button"
                 variant="secondary"
-                size="sm"
+                size="touch"
                 onClick={() => setBackdatePanelOpen(false)}
               >
                 Done

@@ -148,7 +148,7 @@ async function main() {
       cashierUid: CASHIER[branch], customerId, clientIdempotencyKey: null,
       voidedAt: voided ? daysAgo(58 - Math.floor(i * 1.9) - 1) : null,
       voidedBy: voided ? miladVoider(branch) : null, voidReason: voided ? 'Customer changed mind' : null,
-      createdAt: when, _demo: true,
+      createdAt: when, saleDate: when, saleDateReason: null, _demo: true,
     }); saleCount++; w()
     // stock movements for product lines
     for (const l of lineItems) {

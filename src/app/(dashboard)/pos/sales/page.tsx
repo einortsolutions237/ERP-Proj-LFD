@@ -55,7 +55,25 @@ export default async function SalesLogPage() {
   })
 
   const today = new Date()
-  const todaySales = sales.filter((s) => s.createdAt && isSameDay(new Date(s.createdAt), today))
+  // "Today" is computed from each sale's saleDate (the business date, same
+  // field buildSalesReport/revenueTrend now filter on), not createdAt (the
+  // entry timestamp) — matching this feature's core decision that a day's
+  // revenue means sales dated that day. Falls back to createdAt when
+  // saleDate is absent (pre-feature sales, before the backfill script
+  // runs), so no sale is silently dropped from this count either. Computed
+  // from the raw docs, not the already-built `sales` array, so the raw
+  // saleDate Timestamp never has to cross into the SalesTable Client
+  // Component.
+  const todaySaleIds = new Set(
+    snap.docs
+      .filter((d) => {
+        const data = d.data()
+        const effectiveSaleDate = data.saleDate?.toDate?.() ?? data.createdAt?.toDate?.()
+        return effectiveSaleDate ? isSameDay(effectiveSaleDate, today) : false
+      })
+      .map((d) => d.id)
+  )
+  const todaySales = sales.filter((s) => todaySaleIds.has(s.id))
   const todayRevenue = todaySales.filter((s) => !s.voided).reduce((sum, s) => sum + s.total, 0)
   const todayVoidedCount = todaySales.filter((s) => s.voided).length
 

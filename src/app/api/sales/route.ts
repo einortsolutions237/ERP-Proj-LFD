@@ -133,7 +133,7 @@ export async function POST(request: Request) {
     const isBackdatedRequest = saleDate !== null && saleDate.getTime() < todayUtc.getTime()
     if (isBackdatedRequest) {
       if (!isBoundedString(body.saleDateReason)) {
-        return NextResponse.json({ error: 'saleDateReason is required when saleDate is not today' }, { status: 400 })
+        return NextResponse.json({ error: `saleDateReason is required when saleDate is not today, and must be at most ${MAX_STRING} characters` }, { status: 400 })
       }
       saleDateReason = body.saleDateReason.trim()
     }
@@ -296,7 +296,7 @@ export async function POST(request: Request) {
           voidedBy: null,
           voidReason: null,
           createdAt: now,
-          saleDate: saleDate ?? now,
+          saleDate: isBackdatedRequest ? saleDate! : now,
           saleDateReason,
         })
 
