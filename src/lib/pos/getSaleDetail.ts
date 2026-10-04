@@ -3,6 +3,7 @@ import { hasEffectiveCapability, isBranchLocked } from '@/lib/auth/permissions'
 import { AuthError, type SessionUser } from '@/lib/auth/server-guard'
 import type { Sale, SaleLineItem, SalePayment } from '@/lib/types/sale'
 import type { PendingDelivery, PendingDeliveryStatus } from '@/lib/types/pendingDelivery'
+import { isBackdatedSale } from './isBackdatedSale'
 
 export interface SaleDetailPendingDelivery {
   id: string
@@ -20,6 +21,9 @@ export interface SaleDetail {
   branchId: string
   branchName: string
   createdAt: string
+  saleDate: string
+  backdated: boolean
+  saleDateReason: string | null
   cashierUid: string
   cashierName: string
   customerId: string | null
@@ -87,12 +91,19 @@ export async function getSaleDetail(saleId: string, viewer: SessionUser): Promis
     staffNames[uid] = (staffDocs[i].data()?.name as string | undefined) ?? uid
   })
 
+  const saleDateJs = sale.saleDate.toDate()
+  const createdAtJs = sale.createdAt.toDate()
+  const backdated = isBackdatedSale(saleDateJs, createdAtJs)
+
   return {
     id: saleId,
     receiptNumber: sale.receiptNumber ?? null,
     branchId: sale.branchId,
     branchName: (branchDoc.data()?.name as string | undefined) ?? sale.branchId,
     createdAt: sale.createdAt.toDate().toISOString(),
+    saleDate: saleDateJs.toISOString(),
+    backdated,
+    saleDateReason: sale.saleDateReason,
     cashierUid: sale.cashierUid,
     cashierName: staffNames[sale.cashierUid] ?? sale.cashierUid,
     customerId: sale.customerId,

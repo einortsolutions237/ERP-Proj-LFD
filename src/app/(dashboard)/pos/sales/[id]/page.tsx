@@ -44,6 +44,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
   if (!sale) notFound()
 
   const createdAtDisplay = new Date(sale.createdAt).toLocaleString()
+  const saleDateDisplay = new Date(sale.saleDate).toLocaleDateString()
 
   return (
     <div className="space-y-8">
@@ -56,6 +57,14 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
               {createdAtDisplay} &middot; {sale.branchName} &middot; Cashier {sale.cashierName}
             </p>
             {sale.customerName && <p className="text-sm text-slate">Customer: {sale.customerName}</p>}
+            {sale.backdated && (
+              <div className="mt-2 space-y-1">
+                <Badge tone="warning">Backdated</Badge>
+                <p className="text-sm text-slate">
+                  Dated {saleDateDisplay}, entered {createdAtDisplay} — {sale.saleDateReason}
+                </p>
+              </div>
+            )}
             {sale.voided ? (
               <div className="mt-2 space-y-1">
                 <Badge tone="error">Voided</Badge>
@@ -225,7 +234,7 @@ export default async function SaleDetailPage({ params }: { params: Promise<{ id:
 
           <div className="flex items-baseline justify-between gap-4 border-b border-black pb-1 text-xs">
             <span>NOM DU BÉNÉFICIAIRE: {sale.customerName ?? 'Client de passage'}</span>
-            <span className="shrink-0">Date: {createdAtDisplay}</span>
+            <span className="shrink-0">Date: {saleDateDisplay}</span>
           </div>
 
           {sale.voided && <p className="text-center text-sm font-semibold">*** ANNULÉ ***</p>}
