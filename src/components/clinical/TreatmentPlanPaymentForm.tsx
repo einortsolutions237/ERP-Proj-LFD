@@ -48,10 +48,10 @@ export default function TreatmentPlanPaymentForm({ planId, onDone }: TreatmentPl
       }
       // Collapse the form (as before) and additionally navigate to the
       // printable receipt — mirrors CheckoutForm's post-sale
-      // router.push(`/pos/sales/${id}`). onDone() still runs first so
-      // that if the cashier navigates back from the receipt, they land on
-      // a clean, collapsed, refreshed payment history rather than a
-      // stale open form.
+      // router.push(`/pos/sales/${id}`). onDone() still runs first (it no
+      // longer refreshes, only closes the form — see TreatmentPlanSection)
+      // so that if the cashier navigates back from the receipt, they land
+      // on a collapsed form rather than a stale open one.
       onDone()
       router.push(`/treatment-payments/${body.id}`)
     } catch {
