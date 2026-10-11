@@ -128,7 +128,7 @@ service cloud.firestore {
       allow read, write: if false; // Admin SDK only — POS idempotency ledger, written inside the sale transaction
     }
     match /counters/{counterId} {
-      allow read, write: if false; // Admin SDK only — sequential receipt-number counter, written inside the sale transaction
+      allow read, write: if false; // Admin SDK only — sequential receipt-number counters, written inside the sale and treatment-payment transactions (one counter doc per sequence)
     }
     match /config/{docId} {
       allow read, write: if false; // Admin SDK only — demo-view target-account map (config/demoAccounts), see docs/superpowers/specs/2026-08-13-demo-access-design.md

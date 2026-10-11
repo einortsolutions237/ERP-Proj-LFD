@@ -140,7 +140,8 @@ export default function TreatmentPlanSection({
                           <span className="font-mono">{formatCurrency(payment.amount)}</span>
                           <Link
                             href={`/treatment-payments/${payment.id}`}
-                            className="text-xs text-marine underline-offset-2 hover:underline"
+                            aria-label={`Receipt for the ${formatCurrency(payment.amount)} payment on ${new Date(payment.createdAt).toLocaleDateString()}`}
+                            className="inline-flex min-h-11 items-center text-xs text-marine underline-offset-2 hover:underline"
                           >
                             Receipt
                           </Link>
@@ -207,10 +208,15 @@ export default function TreatmentPlanSection({
               {recordingPaymentForPlanId === plan.id && (
                 <TreatmentPlanPaymentForm
                   planId={plan.id}
-                  onDone={() => {
-                    setRecordingPaymentForPlanId(null)
-                    refresh()
-                  }}
+                  // Deliberately does NOT call refresh() — the form
+                  // immediately router.push()es to the new receipt page
+                  // right after this, so a server refresh of THIS page
+                  // would be a wasted request (discarded by the
+                  // navigation) and would also fire an extra round of
+                  // clinical-read audit entries for a page the user is
+                  // about to leave anyway. Only collapses the form, so a
+                  // later browser-back doesn't land on a stale open one.
+                  onDone={() => setRecordingPaymentForPlanId(null)}
                 />
               )}
             </div>

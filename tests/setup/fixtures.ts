@@ -143,6 +143,15 @@ export async function seedTreatmentPayment(input: {
   createdAt?: Date
   recordedBy?: string
   receiptNumber?: number | null
+  // Omit all three (the default) to simulate a genuinely pre-snapshot
+  // legacy payment doc — getTreatmentPaymentDetail falls back to
+  // recomputing from the plan's current totalCost + other payments for
+  // exactly that case. Provide all three together to simulate a payment
+  // written by the current route (which always snapshots all three in
+  // the same transaction).
+  totalCostAtPayment?: number
+  amountPaidBeforeThisPayment?: number
+  amountPaidAfterThisPayment?: number
 }): Promise<{ id: string }> {
   const db = getAdminFirestore()
   const ref = db.collection('treatmentPayments').doc()
@@ -156,6 +165,9 @@ export async function seedTreatmentPayment(input: {
     recordedBy: input.recordedBy ?? 'test-cashier',
     createdAt: input.createdAt ?? new Date(),
     receiptNumber: input.receiptNumber === undefined ? 1 : input.receiptNumber,
+    ...(input.totalCostAtPayment !== undefined ? { totalCostAtPayment: input.totalCostAtPayment } : {}),
+    ...(input.amountPaidBeforeThisPayment !== undefined ? { amountPaidBeforeThisPayment: input.amountPaidBeforeThisPayment } : {}),
+    ...(input.amountPaidAfterThisPayment !== undefined ? { amountPaidAfterThisPayment: input.amountPaidAfterThisPayment } : {}),
   })
   return { id: ref.id }
 }

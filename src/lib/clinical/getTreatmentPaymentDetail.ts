@@ -18,22 +18,26 @@ export interface TreatmentPaymentDetail {
   reference: string | null
   recordedByName: string
   createdAt: string
+  // totalCost, amountPaidThroughThisPayment, and balanceRemainingAfterThisPayment
+  // are all AS OF THIS PAYMENT, immutably — never the plan's current live
+  // state. Preferentially read from this payment doc's own snapshot fields
+  // (totalCostAtPayment/amountPaidBeforeThisPayment/amountPaidAfterThisPayment,
+  // written inside the same transaction that created the payment); only
+  // recomputed from the plan's current totalCost and its other payments for
+  // a payment recorded before those snapshot fields existed.
   totalCost: number
-  // Both computed as of THIS payment (by creation order among the plan's
-  // payments), not the plan's live/current amountPaid — a reprinted
-  // receipt for an old payment must still read correctly even if later
-  // payments (or a totalCost edit) have since changed the plan's current
-  // state. totalCost itself is NOT snapshotted (it's editable with its own
-  // audit trail, same as the live plan view), so a cost edit after this
-  // payment was recorded does change what a reprint shows for totalCost/
-  // balanceRemaining — consistent with this project's existing choice to
-  // never snapshot totalCost anywhere.
   amountPaidThroughThisPayment: number
   balanceRemainingAfterThisPayment: number
   // Installment indices (1/2/3) that became newly met strictly because of
   // this payment (cumulative-before < target <= cumulative-after) — empty
   // when this payment didn't cross any threshold on its own.
   installmentsNewlyMet: (1 | 2 | 3)[]
+}
+
+function installmentsCrossedBy(totalCost: number, amountPaidBefore: number, amountPaidAfter: number): (1 | 2 | 3)[] {
+  const { installments: before } = getTreatmentPlanStatus({ totalCost, amountPaid: amountPaidBefore, firstPaymentAt: null })
+  const { installments: after } = getTreatmentPlanStatus({ totalCost, amountPaid: amountPaidAfter, firstPaymentAt: null })
+  return after.filter((a, i) => a.met && !before[i].met).map((a) => a.index)
 }
 
 // Org-wide, same reasoning as getTreatmentPlans — a receipt belongs to the
@@ -54,39 +58,48 @@ export async function getTreatmentPaymentDetail(
   if (!paymentSnap.exists) return null
   const payment = paymentSnap.data() as TreatmentPayment
 
+  const hasSnapshot =
+    typeof payment.totalCostAtPayment === 'number' &&
+    typeof payment.amountPaidBeforeThisPayment === 'number' &&
+    typeof payment.amountPaidAfterThisPayment === 'number'
+
   const [planSnap, customerDoc, branchDoc, recordedByDoc, planPaymentsSnap] = await Promise.all([
     db.collection('treatmentPlans').doc(payment.planId).get(),
     db.collection('customers').doc(payment.customerId).get(),
     db.collection('branches').doc(payment.branchId).get(),
     db.collection('staff').doc(payment.recordedBy).get(),
-    db.collection('treatmentPayments').where('planId', '==', payment.planId).get(),
+    // Only needed for the legacy (no-snapshot) fallback path below — still
+    // fetched unconditionally alongside the other reads rather than adding
+    // a second network round-trip for the rare pre-snapshot payment case.
+    hasSnapshot
+      ? Promise.resolve(null)
+      : db.collection('treatmentPayments').where('planId', '==', payment.planId).get(),
   ])
   if (!planSnap.exists) return null
   const plan = planSnap.data() as TreatmentPlan
 
-  // Cumulative amount paid through (and including) this payment, by
-  // creation order among the plan's payments — not the plan's current
-  // amountPaid, which may include payments recorded after this one.
-  const orderedPayments = planPaymentsSnap.docs
-    .map((d) => ({ id: d.id, data: d.data() as TreatmentPayment }))
-    .sort((a, b) => a.data.createdAt.toMillis() - b.data.createdAt.toMillis())
-  const thisIndex = orderedPayments.findIndex((p) => p.id === paymentId)
-  const amountPaidBefore = orderedPayments.slice(0, thisIndex).reduce((sum, p) => sum + p.data.amount, 0)
-  const amountPaidThroughThisPayment = amountPaidBefore + payment.amount
+  let totalCost: number
+  let amountPaidBefore: number
+  let amountPaidAfter: number
 
-  const { installments: installmentsBefore } = getTreatmentPlanStatus({
-    totalCost: plan.totalCost,
-    amountPaid: amountPaidBefore,
-    firstPaymentAt: null, // overdue/dueDate are irrelevant here — only `met` is compared
-  })
-  const { installments: installmentsAfter } = getTreatmentPlanStatus({
-    totalCost: plan.totalCost,
-    amountPaid: amountPaidThroughThisPayment,
-    firstPaymentAt: null,
-  })
-  const installmentsNewlyMet = installmentsAfter
-    .filter((after, i) => after.met && !installmentsBefore[i].met)
-    .map((after) => after.index)
+  if (hasSnapshot) {
+    totalCost = payment.totalCostAtPayment!
+    amountPaidBefore = payment.amountPaidBeforeThisPayment!
+    amountPaidAfter = payment.amountPaidAfterThisPayment!
+  } else {
+    // Legacy fallback: this payment predates the snapshot fields. Best
+    // effort only — reconstructs from the plan's CURRENT totalCost (which
+    // may have since been edited) and the cumulative sum of the plan's
+    // other payments ordered by createdAt, the same approach this
+    // function originally used before snapshotting was added.
+    totalCost = plan.totalCost
+    const orderedPayments = planPaymentsSnap!.docs
+      .map((d) => ({ id: d.id, data: d.data() as TreatmentPayment }))
+      .sort((a, b) => a.data.createdAt.toMillis() - b.data.createdAt.toMillis())
+    const thisIndex = orderedPayments.findIndex((p) => p.id === paymentId)
+    amountPaidBefore = orderedPayments.slice(0, thisIndex).reduce((sum, p) => sum + p.data.amount, 0)
+    amountPaidAfter = amountPaidBefore + payment.amount
+  }
 
   await writeAuditLog({
     action: 'treatment_payment_view',
@@ -94,7 +107,7 @@ export async function getTreatmentPaymentDetail(
     actorEmail: viewer.email,
     targetUid: payment.customerId,
     branchId: null,
-    details: null,
+    details: { paymentId, planId: payment.planId },
   })
 
   return {
@@ -110,9 +123,9 @@ export async function getTreatmentPaymentDetail(
     reference: payment.reference,
     recordedByName: (recordedByDoc.data()?.name as string | undefined) ?? payment.recordedBy,
     createdAt: payment.createdAt.toDate().toISOString(),
-    totalCost: plan.totalCost,
-    amountPaidThroughThisPayment,
-    balanceRemainingAfterThisPayment: Math.max(0, plan.totalCost - amountPaidThroughThisPayment),
-    installmentsNewlyMet,
+    totalCost,
+    amountPaidThroughThisPayment: amountPaidAfter,
+    balanceRemainingAfterThisPayment: Math.max(0, totalCost - amountPaidAfter),
+    installmentsNewlyMet: installmentsCrossedBy(totalCost, amountPaidBefore, amountPaidAfter),
   }
 }

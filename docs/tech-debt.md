@@ -394,6 +394,8 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 
 **Constraints for the fix (per project decision):** any change here touches `api/sales/route.ts`'s core transaction and needs the same Opus-tier review rigor as any other change to that file.
 
+**Also applies to (added during Phase 51, Treatment Payment Receipts):** `counters/treatmentPaymentReceiptNumber`, a second, independent counter of the identical shape, written inside `POST /api/treatment-plans/[planId]/payments`'s transaction. Lower-volume than sales (installment payments, not every transaction), so even less of a concern today — same reasoning, not a new risk.
+
 ## TD-29: Receipt numbers are a single global sequence, not per-branch
 
 **Deferred to:** Before a second branch goes live — flagged during Phase 48's final whole-branch review, 2026-09-15.
@@ -405,5 +407,7 @@ Tracked deviations, deferred hardening, and known limitations accepted during a 
 **Why not fixed now:** this project is architected for multi-branch growth but currently operates one location; per-branch numbering is a real product decision (does "gapless per branch" or "one global sequence across the company" matter more to the business?) that should be made deliberately, not as a side effect of whichever phase happens to add the second branch.
 
 **Proposed enhancement:** if per-branch gapless numbering turns out to matter, switch to `counters/salesReceiptNumber_{branchId}` (one counter doc per branch) — a small, contained change to the same transaction code this phase already added.
+
+**Also applies to (added during Phase 51, Treatment Payment Receipts):** `counters/treatmentPaymentReceiptNumber` is the same single-global-sequence shape. Unlike the sales counter, this one starts at 1 with no pre-existing physical paper booklet to reconcile against (confirm with Maxim before go-live if that assumption is wrong) — no counter-seeding action needed, unlike `counters/salesReceiptNumber`'s one-time 696 seed.
 
 **Constraints for the fix (per project decision):** decide explicitly with the user before implementing either direction — this is a business-records question (what a printed receipt number means to the company), not a technical one.

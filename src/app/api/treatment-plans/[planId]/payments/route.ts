@@ -76,6 +76,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ pla
           recordedBy: user.uid,
           createdAt: now,
           receiptNumber,
+          // Snapshotted from values already computed above — zero extra
+          // reads. A reprinted receipt must show what was true at the time
+          // of THIS payment, immutably, even if totalCost is edited or
+          // more payments are recorded afterward.
+          totalCostAtPayment: plan.totalCost,
+          amountPaidBeforeThisPayment: plan.amountPaid,
+          amountPaidAfterThisPayment: newAmountPaid,
         })
 
         tx.set(counterRef, { current: receiptNumber }, { merge: true })
