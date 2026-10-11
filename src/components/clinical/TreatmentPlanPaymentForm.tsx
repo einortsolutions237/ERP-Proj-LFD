@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import Button from '@/components/ui/Button'
 import Alert from '@/components/ui/Alert'
 
@@ -15,6 +16,7 @@ const PAYMENT_METHOD_OPTIONS: Array<{ value: 'cash' | 'mtn_momo' | 'orange_money
 ]
 
 export default function TreatmentPlanPaymentForm({ planId, onDone }: TreatmentPlanPaymentFormProps) {
+  const router = useRouter()
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState<'cash' | 'mtn_momo' | 'orange_money'>('cash')
   const [reference, setReference] = useState('')
@@ -44,7 +46,14 @@ export default function TreatmentPlanPaymentForm({ planId, onDone }: TreatmentPl
         setSubmitting(false)
         return
       }
+      // Collapse the form (as before) and additionally navigate to the
+      // printable receipt — mirrors CheckoutForm's post-sale
+      // router.push(`/pos/sales/${id}`). onDone() still runs first so
+      // that if the cashier navigates back from the receipt, they land on
+      // a clean, collapsed, refreshed payment history rather than a
+      // stale open form.
       onDone()
+      router.push(`/treatment-payments/${body.id}`)
     } catch {
       setError('Could not save — check your connection and try again.')
       setSubmitting(false)

@@ -142,6 +142,7 @@ export async function seedTreatmentPayment(input: {
   method?: 'cash' | 'mtn_momo' | 'orange_money'
   createdAt?: Date
   recordedBy?: string
+  receiptNumber?: number | null
 }): Promise<{ id: string }> {
   const db = getAdminFirestore()
   const ref = db.collection('treatmentPayments').doc()
@@ -154,6 +155,7 @@ export async function seedTreatmentPayment(input: {
     reference: null,
     recordedBy: input.recordedBy ?? 'test-cashier',
     createdAt: input.createdAt ?? new Date(),
+    receiptNumber: input.receiptNumber === undefined ? 1 : input.receiptNumber,
   })
   return { id: ref.id }
 }

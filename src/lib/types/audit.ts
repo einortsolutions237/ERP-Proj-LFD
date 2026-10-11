@@ -28,6 +28,7 @@ export type AuditAction =
   | 'treatment_plan_cost_change'
   | 'treatment_plan_view'
   | 'treatment_payment_record'
+  | 'treatment_payment_view'
   | 'role_capability_override_change'
   | 'demo_view_start' | 'demo_view_end'
 

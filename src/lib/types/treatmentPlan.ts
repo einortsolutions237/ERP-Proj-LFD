@@ -22,4 +22,11 @@ export interface TreatmentPayment {
   reference: string | null
   recordedBy: string
   createdAt: FirebaseFirestore.Timestamp
+  // Sequential, own counter (counters/treatmentPaymentReceiptNumber) — a
+  // separate sequence from the sales receipt counter (Phase 48), since a
+  // treatment-plan installment is not a sale. `number | null` (not just
+  // `number`) because any payment recorded before this field existed has
+  // none — same honest typing Sale.receiptNumber already uses for the
+  // identical reason.
+  receiptNumber: number | null
 }

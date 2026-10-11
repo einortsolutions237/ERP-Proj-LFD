@@ -1,6 +1,7 @@
 'use client'
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import Button from '@/components/ui/Button'
 import Badge from '@/components/ui/Badge'
 import Alert from '@/components/ui/Alert'
@@ -135,7 +136,15 @@ export default function TreatmentPlanSection({
                           {new Date(payment.createdAt).toLocaleString()} — {payment.method}
                           {payment.reference ? ` (${payment.reference})` : ''}
                         </span>
-                        <span className="font-mono">{formatCurrency(payment.amount)}</span>
+                        <span className="flex items-center gap-3">
+                          <span className="font-mono">{formatCurrency(payment.amount)}</span>
+                          <Link
+                            href={`/treatment-payments/${payment.id}`}
+                            className="text-xs text-marine underline-offset-2 hover:underline"
+                          >
+                            Receipt
+                          </Link>
+                        </span>
                       </li>
                     ))}
                   </ul>

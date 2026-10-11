@@ -35,11 +35,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ pla
     const db = getAdminFirestore()
     const planRef = db.collection('treatmentPlans').doc(planId)
     const paymentRef = db.collection('treatmentPayments').doc()
+    // Own sequential counter, separate from the sales receipt counter
+    // (Phase 48) — a treatment-plan installment is not a sale, so it gets
+    // its own independent sequence rather than sharing one.
+    const counterRef = db.collection('counters').doc('treatmentPaymentReceiptNumber')
     let planCustomerId = ''
+    let receiptNumber = 0
 
     try {
       await db.runTransaction(async (tx) => {
-        // Read before any write, per this project's standing transaction rule.
+        // Reads before any write, per this project's standing transaction
+        // rule. The counter read is last, same ordering api/sales/route.ts
+        // already uses for its own receipt counter.
         const planSnap = await tx.get(planRef)
         if (!planSnap.exists) {
           throw new AuthError('Treatment plan not found', 404)
@@ -54,6 +61,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ pla
         const isFirstPayment = plan.firstPaymentAt === null
         const now = new Date()
 
+        const counterSnap = await tx.get(counterRef)
+        const currentReceiptNumber = counterSnap.data()?.current
+        receiptNumber =
+          (typeof currentReceiptNumber === 'number' && Number.isFinite(currentReceiptNumber) ? currentReceiptNumber : 0) + 1
+
         tx.set(paymentRef, {
           planId,
           customerId: plan.customerId,
@@ -63,7 +75,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ pla
           reference,
           recordedBy: user.uid,
           createdAt: now,
+          receiptNumber,
         })
+
+        tx.set(counterRef, { current: receiptNumber }, { merge: true })
 
         tx.update(planRef, {
           amountPaid: newAmountPaid,
@@ -88,7 +103,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ pla
       details: { planId, amount: body.amount, method: body.method },
     })
 
-    return NextResponse.json({ id: paymentRef.id }, { status: 201 })
+    return NextResponse.json({ id: paymentRef.id, receiptNumber }, { status: 201 })
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
     throw err
