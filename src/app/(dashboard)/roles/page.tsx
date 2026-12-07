@@ -3,7 +3,7 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { hasEffectiveCapability, isBranchLocked } from '@/lib/auth/permissions'
 import { getAllRoleOverrides } from '@/lib/auth/roleOverrides'
-import RoleMatrix from '@/components/roles/RoleMatrix'
+import RoleBrowser from '@/components/roles/RoleBrowser'
 import RoleReassignmentTable from '@/components/roles/RoleReassignmentTable'
 import PageHeader from '@/components/ui/PageHeader'
 import type { StaffRow } from '@/components/staff/StaffTable'
@@ -58,8 +58,8 @@ export default async function RolesPage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-medium text-ink">Capability matrix</h2>
-        <RoleMatrix overrides={overrides} canEdit={canManageOverrides} />
+        <h2 className="text-lg font-medium text-ink">Capabilities by role</h2>
+        <RoleBrowser overrides={overrides} canEdit={canManageOverrides} />
       </section>
 
       <section className="max-w-4xl space-y-3">
