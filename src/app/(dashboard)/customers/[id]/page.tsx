@@ -63,8 +63,18 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     // clinical.lab.view added here (Phase 19.2) for the same reason
     // seminars.attendance.view was added in Phase 16: lab_staff can hold
     // every capability it needs and still never reach this page if the
-    // top-level guard doesn't independently admit it.
-    user = await requireAnyCapability(['crm.customer.view', 'clinical.record.view', 'seminars.attendance.view', 'clinical.intake.view', 'clinical.lab.view'])
+    // top-level guard doesn't independently admit it. clinical.record.createOnBehalf
+    // added the same way in Phase 53 — cashier (its default holder) already
+    // passes via crm.customer.view today, but a future override could grant
+    // it to some other role with none of the capabilities already listed here.
+    user = await requireAnyCapability([
+      'crm.customer.view',
+      'clinical.record.view',
+      'clinical.record.createOnBehalf',
+      'seminars.attendance.view',
+      'clinical.intake.view',
+      'clinical.lab.view',
+    ])
   } catch (err) {
     if (err instanceof AuthError) redirect('/dashboard?error=not-authorized')
     throw err
@@ -110,7 +120,22 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
   const canManage = hasEffectiveCapability(user, 'crm.customer.manage')
   const canViewCommercial = hasEffectiveCapability(user, 'crm.customer.view')
   const canViewClinical = hasEffectiveCapability(user, 'clinical.record.view')
-  const canCreateTreatment = hasEffectiveCapability(user, 'clinical.record.create')
+  const canAuthorTreatmentDirectly = hasEffectiveCapability(user, 'clinical.record.create')
+  const canRecordTreatmentOnBehalf = hasEffectiveCapability(user, 'clinical.record.createOnBehalf')
+  const canCreateTreatment = canAuthorTreatmentDirectly || canRecordTreatmentOnBehalf
+  // Only needed for the on-behalf form's doctor-picker — scoped to the
+  // actor's own branch when they're branch-locked (cashier), since the
+  // doctor dictating to them is physically on-site; org-wide otherwise.
+  // Single equality filter on 'role', same no-new-index pattern the
+  // appointments page's own doctor list already uses — branch narrowing
+  // happens in memory, not a second Firestore filter.
+  const treatmentDoctors =
+    canCreateTreatment && !canAuthorTreatmentDirectly
+      ? (await db.collection('staff').where('role', '==', 'doctor').get()).docs
+          .map((d) => ({ id: d.id, name: (d.data().name as string | undefined) ?? d.id, branchId: d.data().branchId as string | null }))
+          .filter((d) => !isBranchLocked(user.role) || d.branchId === user.branchId)
+          .map(({ id, name }) => ({ id, name }))
+      : []
   const canManageAppointments = hasEffectiveCapability(user, 'clinical.appointments.manage')
   const upcomingAppointments = canManageAppointments
     ? await getAppointments({ customerId: id, upcomingOnly: true }, user)
@@ -228,6 +253,8 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             customerId={id}
             treatments={treatments}
             canCreate={canCreateTreatment}
+            canAuthorDirectly={canAuthorTreatmentDirectly}
+            doctors={treatmentDoctors}
             canViewClinical={canViewClinical}
             canOrderLab={canOrderLab}
             seminarAttendance={seminarAttendance}

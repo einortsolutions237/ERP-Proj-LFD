@@ -78,6 +78,11 @@ export const CAPABILITY_INFO: Record<Capability, CapabilityInfo> = {
   'clinical.questionnaire.manage': { module: 'clinical', label: 'Manage intake questionnaire', description: 'Edit the shared intake question template.' },
   'clinical.record.create': { module: 'clinical', label: 'Create clinical records', description: 'Write a diagnosis or treatment record for a patient.' },
   'clinical.record.view': { module: 'clinical', label: 'View clinical records', description: "See a patient's diagnosis and treatment history." },
+  'clinical.record.createOnBehalf': {
+    module: 'clinical',
+    label: 'Record a treatment on a doctor\'s behalf',
+    description: "Enter a diagnosis/treatment a doctor dictated, attributed to that doctor (not the person entering it).",
+  },
   'clinical.treatmentPayment.record': { module: 'clinical', label: 'Record treatment payments', description: 'Record an installment payment on a treatment plan.' },
   'clinical.treatmentPlan.manage': { module: 'clinical', label: 'Manage treatment plans', description: 'Create a treatment plan or edit its total cost.' },
   'clinical.treatmentPlan.view': { module: 'clinical', label: 'View treatment plans', description: "See a patient's treatment plan and payment history." },

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
-import { requireCapability, AuthError } from '@/lib/auth/server-guard'
+import { requireCapability, requireAnyCapability, AuthError } from '@/lib/auth/server-guard'
+import { hasEffectiveCapability, isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
 import { getPatientTreatments } from '@/lib/clinical/getPatientTreatments'
 import { isNonEmptyString, isBoundedString, MAX_STRING, MAX_TEXT } from '@/lib/validation'
@@ -23,7 +24,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const user = await requireCapability('clinical.record.create')
+    const user = await requireAnyCapability(['clinical.record.create', 'clinical.record.createOnBehalf'])
+    // Direct authoring (a real doctor, or super_admin) keeps today's exact
+    // behavior below (doctorUid defaults to the actor). Anyone holding ONLY
+    // the on-behalf capability (e.g. cashier, or any role a super_admin
+    // later grants it to) must name a real doctor instead — see the
+    // doctorUid resolution after validation, below.
+    const canAuthorDirectly = hasEffectiveCapability(user, 'clinical.record.create')
     const body = await request.json()
 
     if (!isBoundedString(body.customerId)) {
@@ -53,6 +60,27 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'customerId does not reference an existing customer' }, { status: 400 })
     }
 
+    // On-behalf path only: the actor cannot self-attribute (that's exactly
+    // what clinical.record.create is for), so a real doctor must be named
+    // explicitly and validated — never trusted from the client beyond the
+    // uid itself. Branch-matched when the actor is branch-locked (cashier)
+    // since the doctor dictating to them is physically on-site.
+    let doctorUid = user.uid
+    if (!canAuthorDirectly) {
+      if (!isBoundedString(body.doctorUid)) {
+        return NextResponse.json({ error: 'doctorUid is required and must be at most 500 characters' }, { status: 400 })
+      }
+      const requestedDoctorUid = body.doctorUid.trim()
+      const doctorSnap = await db.collection('staff').doc(requestedDoctorUid).get()
+      if (!doctorSnap.exists || doctorSnap.data()?.role !== 'doctor') {
+        return NextResponse.json({ error: 'doctorUid does not reference an existing doctor' }, { status: 400 })
+      }
+      if (isBranchLocked(user.role) && doctorSnap.data()?.branchId !== user.branchId) {
+        return NextResponse.json({ error: 'doctorUid must belong to your own branch' }, { status: 400 })
+      }
+      doctorUid = requestedDoctorUid
+    }
+
     let linkedSaleId: string | null = null
     if ('linkedSaleId' in body && body.linkedSaleId !== undefined && body.linkedSaleId !== null && body.linkedSaleId !== '') {
       if (!isNonEmptyString(body.linkedSaleId) || body.linkedSaleId.trim().length > MAX_STRING) {
@@ -71,7 +99,7 @@ export async function POST(request: Request) {
 
     const treatmentData = {
       customerId,
-      doctorUid: user.uid,
+      doctorUid,
       branchId: user.branchId,
       date: parsedDate,
       diagnosis: body.diagnosis.trim(),
@@ -80,6 +108,7 @@ export async function POST(request: Request) {
       linkedSaleId,
       createdAt: new Date(),
       updatedAt: new Date(),
+      recordedBy: user.uid,
     }
     const docRef = await db.collection('treatments').add(treatmentData)
 
@@ -89,7 +118,7 @@ export async function POST(request: Request) {
       actorEmail: user.email,
       targetUid: customerId,
       branchId: user.branchId,
-      details: null,
+      details: canAuthorDirectly ? null : { recordedBy: user.uid, doctorUid },
     })
 
     return NextResponse.json({ id: docRef.id }, { status: 201 })

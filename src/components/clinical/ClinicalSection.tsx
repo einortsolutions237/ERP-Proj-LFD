@@ -23,6 +23,11 @@ export interface ClinicalSectionProps {
   customerId: string
   treatments: TreatmentRow[]
   canCreate: boolean
+  // Whether the signed-in user holds clinical.record.create itself (a real
+  // doctor, or super_admin) vs. only clinical.record.createOnBehalf — decides
+  // whether TreatmentForm needs to ask which doctor dictated the entry.
+  canAuthorDirectly: boolean
+  doctors: { id: string; name: string }[]
   canViewClinical: boolean
   canOrderLab: boolean
   seminarAttendance: SeminarAttendanceRow[]
@@ -45,6 +50,8 @@ export default function ClinicalSection({
   customerId,
   treatments,
   canCreate,
+  canAuthorDirectly,
+  doctors,
   canViewClinical,
   canOrderLab,
   seminarAttendance,
@@ -82,7 +89,12 @@ export default function ClinicalSection({
                     {treatments.map((row) => (
                       <DataTableRow key={row.id}>
                         <DataTableCell>{row.date}</DataTableCell>
-                        <DataTableCell>{row.doctorName}</DataTableCell>
+                        <DataTableCell>
+                          {row.doctorName}
+                          {row.recordedByName && (
+                            <span className="block text-xs text-slate">Entered by {row.recordedByName}</span>
+                          )}
+                        </DataTableCell>
                         <DataTableCell>{row.diagnosis}</DataTableCell>
                         {canOrderLab && (
                           <DataTableCell align="right">
@@ -136,6 +148,8 @@ export default function ClinicalSection({
               {showForm && (
                 <TreatmentForm
                   customerId={customerId}
+                  canAuthorDirectly={canAuthorDirectly}
+                  doctors={doctors}
                   onDone={() => {
                     setShowForm(false)
                     setTreatmentSaved(true)

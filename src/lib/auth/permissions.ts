@@ -42,6 +42,14 @@ export type Capability =
   | 'reports.sales.view'
   | 'reports.inventory.view'
   | 'clinical.record.create' | 'clinical.record.view'
+  // Phase 53 — a cashier (or any role a super_admin later grants this to via
+  // the Roles page's override mechanism) can record a treatment a doctor
+  // dictated to them, WITHOUT joining CLINICAL_ROLES/clinical.record.create
+  // itself: the route requires an explicit, validated doctorUid in this case
+  // (never the actor's own uid), so the record is still attributed to the
+  // real doctor, not whoever typed it in. See CLINICAL_RECORD_ON_BEHALF_ROLES
+  // below.
+  | 'clinical.record.createOnBehalf'
   | 'clinical.appointments.manage'
   // Phase 19.2 — split Phase 15's combined lab-management capability.
   // Two standalone lists, not composed from CLINICAL_ROLES, for the same
@@ -134,6 +142,7 @@ export const CAPABILITY_MODULE: Record<Capability, ModuleId> = {
   'reports.inventory.view': 'reporting',
   'clinical.record.create': 'clinical',
   'clinical.record.view': 'clinical',
+  'clinical.record.createOnBehalf': 'clinical',
   'clinical.appointments.manage': 'clinical',
   'clinical.lab.order': 'clinical',
   'clinical.lab.results.enter': 'clinical',
@@ -242,14 +251,26 @@ const CLINICAL_ROLES: RoleId[] = ['super_admin', 'doctor']
 // was not named as needing commercial customer-record access the way
 // medical_secretary's dual-wall-spanning job requires).
 const CRM_VIEW_ROLES: RoleId[] = ['super_admin', 'branch_manager', 'cashier', 'medical_secretary']
-// Backs both clinical.record.view and clinical.appointments.manage (Phase
-// 14) and clinical.lab.view (Phase 15). general_manager added here in
-// Phase 17 (full clinical read, no authoring — CLINICAL_ROLES above is
-// untouched) — one change flows to all three capabilities
-// simultaneously, the same structural guarantee that's held since
-// Phase 14.
-// admin is deliberately absent — see CLINICAL_ROLES' comment above.
+// Backs clinical.appointments.manage only — clinical.lab.view split off onto
+// its own LAB_VIEW_ROLES in Phase 19.2, and clinical.record.view split off
+// onto its own CLINICAL_RECORD_VIEW_ROLES in Phase 53 below (both for the
+// same reason: a role needing a slightly different slice of clinical access
+// than this exact membership). general_manager added here in Phase 17 (full
+// appointment-schedule read, no authoring — CLINICAL_ROLES above is
+// untouched). admin is deliberately absent — see CLINICAL_ROLES' comment
+// above.
 const CLINICAL_VIEW_ROLES: RoleId[] = ['super_admin', 'doctor', 'medical_secretary', 'general_manager']
+// Phase 53 — decoupled from CLINICAL_VIEW_ROLES specifically so cashier
+// could be added here (to view a patient's clinical record after recording
+// one on a doctor's behalf — see clinical.record.createOnBehalf) without
+// also silently granting cashier clinical.appointments.manage, which still
+// backs on CLINICAL_VIEW_ROLES above, unchanged.
+const CLINICAL_RECORD_VIEW_ROLES: RoleId[] = ['super_admin', 'doctor', 'medical_secretary', 'general_manager', 'cashier']
+// Phase 53 — see the Capability union's own comment above. Deliberately not
+// composed from CLINICAL_ROLES: this never grants direct, self-attributed
+// authoring (clinical.record.create's doctorUid: user.uid default), only
+// the separate on-behalf path that requires a validated, real doctor's uid.
+const CLINICAL_RECORD_ON_BEHALF_ROLES: RoleId[] = ['super_admin', 'cashier']
 
 // Phase 19.2 — clinical.lab.manage (Phase 15) splits into ordering vs.
 // results-entry. clinical.lab.order is a standalone list, not a reference
@@ -392,7 +413,8 @@ export const ROLE_CAPABILITIES: Record<Capability, RoleId[]> = {
   'reports.sales.view': REPORTS_ROLES,
   'reports.inventory.view': REPORTS_ROLES,
   'clinical.record.create': CLINICAL_ROLES,
-  'clinical.record.view': CLINICAL_VIEW_ROLES,
+  'clinical.record.view': CLINICAL_RECORD_VIEW_ROLES,
+  'clinical.record.createOnBehalf': CLINICAL_RECORD_ON_BEHALF_ROLES,
   'clinical.appointments.manage': CLINICAL_VIEW_ROLES,
   'clinical.lab.order': LAB_ORDER_ROLES,
   'clinical.lab.results.enter': LAB_RESULTS_ENTER_ROLES,

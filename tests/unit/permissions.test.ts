@@ -29,8 +29,25 @@ describe('role x capability matrix', () => {
     }
   })
 
-  it('clinical.record.create is exactly [super_admin, doctor]', () => {
+  it('clinical.record.create is exactly [super_admin, doctor] — Phase 53 never touches this list', () => {
     expect(ROLE_CAPABILITIES['clinical.record.create'].slice().sort()).toEqual(['doctor', 'super_admin'])
+  })
+
+  it('Phase 53: cashier gains clinical.record.view and clinical.record.createOnBehalf, but NOT clinical.appointments.manage', () => {
+    // The real risk this phase's own design had to avoid: clinical.record.view
+    // and clinical.appointments.manage used to share one role-list constant
+    // by reference, so a naive "just add cashier" edit would have silently
+    // also granted cashier appointment-schedule management.
+    expect(hasCapability('cashier', 'clinical.record.view')).toBe(true)
+    expect(hasCapability('cashier', 'clinical.record.createOnBehalf')).toBe(true)
+    expect(hasCapability('cashier', 'clinical.record.create')).toBe(false)
+    expect(hasCapability('cashier', 'clinical.appointments.manage')).toBe(false)
+  })
+
+  it("Phase 53 split didn't change clinical.appointments.manage's own role list", () => {
+    expect(ROLE_CAPABILITIES['clinical.appointments.manage'].slice().sort()).toEqual(
+      ['doctor', 'general_manager', 'medical_secretary', 'super_admin'].sort()
+    )
   })
 
   it('general_manager does not hold crm.customer.view (no commercial view)', () => {
@@ -71,6 +88,7 @@ describe('role x capability matrix', () => {
     const deepClinicalCapabilities: Capability[] = [
       'clinical.record.create',
       'clinical.record.view',
+      'clinical.record.createOnBehalf',
       'clinical.appointments.manage',
       'clinical.lab.order',
       'clinical.lab.results.enter',
