@@ -6,6 +6,7 @@ import PrintReceiptButton from '@/components/pos/PrintReceiptButton'
 import Badge from '@/components/ui/Badge'
 import Link from 'next/link'
 import { MessageCircle, Mail, Globe } from 'lucide-react'
+import { cn } from '@/lib/cn'
 
 const PAYMENT_METHOD_LABELS: Record<'cash' | 'mtn_momo' | 'orange_money', string> = {
   cash: 'Cash',
@@ -142,7 +143,12 @@ export default async function TreatmentPaymentDetailPage({ params }: { params: P
               </tr>
               <tr>
                 <td className="border border-black px-2 py-1 font-bold">Reste à payer</td>
-                <td className="border border-black px-2 py-1 text-right font-mono font-bold">
+                <td
+                  className={cn(
+                    'border border-black px-2 py-1 text-right font-mono font-bold',
+                    payment.balanceRemainingAfterThisPayment > 0 && 'text-[#c0392b]'
+                  )}
+                >
                   {formatCurrency(payment.balanceRemainingAfterThisPayment)}
                 </td>
               </tr>
