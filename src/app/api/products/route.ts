@@ -4,6 +4,9 @@ import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isBranchLocked } from '@/lib/auth/permissions'
 import { writeAuditLog } from '@/lib/audit/log'
 import { isNonEmptyString, isNonNegativeNumber, isNonNegativeInteger, isBoundedString } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { mapProductToRow } from '@/lib/db/mappers'
+import { products } from '@/lib/db/schema'
 
 export async function GET() {
   try {
@@ -69,6 +72,18 @@ export async function POST(request: Request) {
     const newProductRef = db.collection('products').doc()
     const stockRef = db.collection('productStock').doc(`${branchId}_${newProductRef.id}`)
     const movementRef = db.collection('stockMovements').doc()
+    const productData = {
+      name: body.name.trim(),
+      sku,
+      category: body.category.trim(),
+      unitCost: body.unitCost,
+      price: body.price,
+      supplierId: isNonEmptyString(body.supplierId) ? body.supplierId : null,
+      reorderThreshold: body.reorderThreshold,
+      active: true,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    }
 
     try {
       await db.runTransaction(async (tx) => {
@@ -83,18 +98,7 @@ export async function POST(request: Request) {
           throw new AuthError('branchId does not reference an existing branch', 400)
         }
 
-        tx.set(newProductRef, {
-          name: body.name.trim(),
-          sku,
-          category: body.category.trim(),
-          unitCost: body.unitCost,
-          price: body.price,
-          supplierId: isNonEmptyString(body.supplierId) ? body.supplierId : null,
-          reorderThreshold: body.reorderThreshold,
-          active: true,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
+        tx.set(newProductRef, productData)
         tx.set(stockRef, { branchId, productId: newProductRef.id, quantity, updatedAt: new Date() })
         // A zero-quantity creation still gets its productStock row (so the
         // product shows up in Stock at 0, not invisible until someone
@@ -119,6 +123,13 @@ export async function POST(request: Request) {
       if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
       throw err
     }
+
+    await mirrorToNeon({
+      collection: 'products',
+      recordId: newProductRef.id,
+      op: 'insert',
+      write: (dbNeon) => dbNeon.insert(products).values(mapProductToRow(newProductRef.id, productData as never)).then(() => {}),
+    })
 
     await writeAuditLog({ action: 'product_create', actorUid: user.uid, actorEmail: user.email, targetUid: newProductRef.id, branchId: null })
     if (quantity > 0) {
