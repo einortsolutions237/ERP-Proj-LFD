@@ -9,6 +9,14 @@ export function toNumericString(value: number): string {
   return String(value)
 }
 
+// Mapper inputs come from two different shapes: a document just READ from
+// Firestore (timestamps are real FirebaseFirestore.Timestamp, with .toDate())
+// and the in-memory object a route is about to WRITE (timestamps are plain
+// JS Date, from `new Date()`). Both are valid inputs to every mapper below.
+function toJsDate(value: Date | FirebaseFirestore.Timestamp): Date {
+  return value instanceof Date ? value : value.toDate()
+}
+
 export function mapBranchToRow(id: string, data: Branch): typeof branches.$inferInsert {
   return {
     id,
@@ -16,8 +24,8 @@ export function mapBranchToRow(id: string, data: Branch): typeof branches.$infer
     address: data.address,
     phone: data.phone,
     active: data.active,
-    createdAt: data.createdAt.toDate(),
-    updatedAt: data.updatedAt.toDate(),
+    createdAt: toJsDate(data.createdAt),
+    updatedAt: toJsDate(data.updatedAt),
   }
 }
 
@@ -27,8 +35,8 @@ export function mapSupplierToRow(id: string, data: Supplier): typeof suppliers.$
     name: data.name,
     contact: data.contact,
     notes: data.notes,
-    createdAt: data.createdAt.toDate(),
-    updatedAt: data.updatedAt.toDate(),
+    createdAt: toJsDate(data.createdAt),
+    updatedAt: toJsDate(data.updatedAt),
   }
 }
 
@@ -43,8 +51,8 @@ export function mapProductToRow(id: string, data: Product): typeof products.$inf
     supplierId: data.supplierId,
     reorderThreshold: toNumericString(data.reorderThreshold),
     active: data.active,
-    createdAt: data.createdAt.toDate(),
-    updatedAt: data.updatedAt.toDate(),
+    createdAt: toJsDate(data.createdAt),
+    updatedAt: toJsDate(data.updatedAt),
   }
 }
 
@@ -57,8 +65,8 @@ export function mapServiceToRow(id: string, data: Service): typeof services.$inf
     durationMinutes: data.durationMinutes,
     description: data.description,
     active: data.active,
-    createdAt: data.createdAt.toDate(),
-    updatedAt: data.updatedAt.toDate(),
+    createdAt: toJsDate(data.createdAt),
+    updatedAt: toJsDate(data.updatedAt),
   }
 }
 
@@ -67,7 +75,7 @@ export function mapSettingToRow(data: SystemSetting): typeof settings.$inferInse
     key: data.key,
     value: data.value,
     branchId: data.branchId,
-    updatedAt: data.updatedAt.toDate(),
+    updatedAt: toJsDate(data.updatedAt),
     updatedBy: data.updatedBy,
   }
 }
