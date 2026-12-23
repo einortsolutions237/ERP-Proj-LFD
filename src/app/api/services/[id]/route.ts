@@ -62,17 +62,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     await docRef.update(updates)
 
-    const neonUpdates: Record<string, unknown> = {}
-    for (const [field, value] of Object.entries(updates)) {
-      neonUpdates[field] = field === 'price' ? toNumericString(value as number) : value
-    }
-    await mirrorToNeon({
-      collection: 'services',
-      recordId: id,
-      op: 'update',
-      write: (db) => db.update(services).set(neonUpdates as never).where(eq(services.id, id)).then(() => {}),
-    })
-
     await writeAuditLog({
       action: 'service_edit',
       actorUid: user.uid,
@@ -81,6 +70,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       branchId: null,
       details: { before, after },
     })
+
+    const neonUpdates: Record<string, unknown> = {}
+    for (const [field, value] of Object.entries(updates)) {
+      neonUpdates[field] = field === 'price' ? toNumericString(value as number) : value
+    }
+    try {
+      await mirrorToNeon({
+        collection: 'services',
+        recordId: id,
+        op: 'update',
+        write: (db) => db.update(services).set(neonUpdates as never).where(eq(services.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (err) {
@@ -100,14 +104,18 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
     await docRef.delete()
 
-    await mirrorToNeon({
-      collection: 'services',
-      recordId: id,
-      op: 'delete',
-      write: (db) => db.delete(services).where(eq(services.id, id)).then(() => {}),
-    })
-
     await writeAuditLog({ action: 'service_delete', actorUid: user.uid, actorEmail: user.email, targetUid: id, branchId: null })
+
+    try {
+      await mirrorToNeon({
+        collection: 'services',
+        recordId: id,
+        op: 'delete',
+        write: (db) => db.delete(services).where(eq(services.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (err) {

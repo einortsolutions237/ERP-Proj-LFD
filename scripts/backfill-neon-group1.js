@@ -57,7 +57,13 @@ function mapService(doc) {
 }
 function mapSetting(doc) {
   const d = doc.data()
-  return [d.key, d.value, d.branchId ?? null, toJsDate(d.updatedAt), d.updatedBy]
+  // settings.value is jsonb but can hold a bare string/number/boolean, not
+  // always an object — pg only auto-encodes plain objects/arrays as JSON
+  // for a parameterized query, so a bare string like "hello" would be sent
+  // unquoted and rejected by Postgres as invalid JSON (and a numeric
+  // string would silently lose its quotes, becoming the number instead).
+  // Explicit JSON.stringify makes every value shape correct.
+  return [d.key, JSON.stringify(d.value), d.branchId ?? null, toJsDate(d.updatedAt), d.updatedBy]
 }
 
 async function bulkInsert(client, table, columns, conflictTarget, rows) {
@@ -87,6 +93,21 @@ async function main() {
   console.log('services:', servicesSnap.size)
   console.log('settings:', settingsSnap.size)
 
+  // A product referencing a supplierId with no matching supplier doc would
+  // violate products' FK constraint and abort the ENTIRE multi-row insert
+  // (Postgres rejects the whole statement, not just the bad row) — report
+  // it up front so it's visible in the dry run, not discovered as a fully
+  // failed --execute.
+  const supplierIds = new Set(suppliersSnap.docs.map((d) => d.id))
+  const danglingSupplierRefs = productsSnap.docs.filter((d) => {
+    const supplierId = d.data().supplierId
+    return supplierId != null && !supplierIds.has(supplierId)
+  })
+  if (danglingSupplierRefs.length > 0) {
+    console.log(`WARNING: ${danglingSupplierRefs.length} product(s) reference a supplierId with no matching supplier doc — these will be skipped on --execute, not inserted with a broken reference:`)
+    for (const d of danglingSupplierRefs) console.log(`  product ${d.id} -> supplierId ${d.data().supplierId}`)
+  }
+
   if (DRY_RUN) {
     console.log('Dry run only — nothing was written. Re-run with --execute to apply.')
     return
@@ -102,11 +123,12 @@ async function main() {
       client, 'suppliers', ['id', 'name', 'contact', 'notes', 'created_at', 'updated_at'], 'id',
       suppliersSnap.docs.map(mapSupplier)
     )
+    const insertableProducts = productsSnap.docs.filter((d) => !danglingSupplierRefs.includes(d))
     const productCount = await bulkInsert(
       client, 'products',
       ['id', 'name', 'sku', 'category', 'unit_cost', 'price', 'supplier_id', 'reorder_threshold', 'active', 'created_at', 'updated_at'],
       'id',
-      productsSnap.docs.map(mapProduct)
+      insertableProducts.map(mapProduct)
     )
     const serviceCount = await bulkInsert(
       client, 'services',
@@ -121,7 +143,7 @@ async function main() {
     console.log('--- Done ---')
     console.log('branches inserted:', branchCount)
     console.log('suppliers inserted:', supplierCount)
-    console.log('products inserted:', productCount)
+    console.log('products inserted:', productCount, danglingSupplierRefs.length > 0 ? `(${danglingSupplierRefs.length} skipped — dangling supplierId)` : '')
     console.log('services inserted:', serviceCount)
     console.log('settings inserted:', settingCount)
   } finally {

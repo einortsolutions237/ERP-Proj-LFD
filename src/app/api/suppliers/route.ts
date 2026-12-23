@@ -74,14 +74,18 @@ export async function POST(request: Request) {
     }
     const docRef = await getAdminFirestore().collection('suppliers').add(supplierData)
 
-    await mirrorToNeon({
-      collection: 'suppliers',
-      recordId: docRef.id,
-      op: 'insert',
-      write: (db) => db.insert(suppliers).values(mapSupplierToRow(docRef.id, supplierData as never)).then(() => {}),
-    })
-
     await writeAuditLog({ action: 'supplier_create', actorUid: user.uid, actorEmail: user.email, targetUid: docRef.id, branchId: null })
+
+    try {
+      await mirrorToNeon({
+        collection: 'suppliers',
+        recordId: docRef.id,
+        op: 'insert',
+        write: (db) => db.insert(suppliers).values(mapSupplierToRow(docRef.id, supplierData as never)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ id: docRef.id }, { status: 201 })
   } catch (err) {

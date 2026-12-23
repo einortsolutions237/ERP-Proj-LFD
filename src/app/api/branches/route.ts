@@ -45,12 +45,19 @@ export async function POST(request: Request) {
     }
     const docRef = await getAdminFirestore().collection('branches').add(branchData)
 
-    await mirrorToNeon({
-      collection: 'branches',
-      recordId: docRef.id,
-      op: 'insert',
-      write: (db) => db.insert(branches).values(mapBranchToRow(docRef.id, branchData as never)).then(() => {}),
-    })
+    try {
+      await mirrorToNeon({
+        collection: 'branches',
+        recordId: docRef.id,
+        op: 'insert',
+        write: (db) => db.insert(branches).values(mapBranchToRow(docRef.id, branchData as never)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      // mirrorToNeon's own contract is to never throw — this is defense in
+      // depth only, so a regression there can never turn a successful
+      // Firestore write into a failed response.
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ id: docRef.id }, { status: 201 })
   } catch (err) {

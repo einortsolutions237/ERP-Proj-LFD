@@ -56,17 +56,21 @@ async function upsert(user: SessionUser, request: Request) {
   }
   await getAdminFirestore().collection('settings').doc(body.key).set(settingData)
 
-  await mirrorToNeon({
-    collection: 'settings',
-    recordId: body.key,
-    op: 'update',
-    write: (db) =>
-      db
-        .insert(settings)
-        .values(mapSettingToRow(settingData as never))
-        .onConflictDoUpdate({ target: settings.key, set: mapSettingToRow(settingData as never) })
-        .then(() => {}),
-  })
+  try {
+    await mirrorToNeon({
+      collection: 'settings',
+      recordId: body.key,
+      op: 'update',
+      write: (db) =>
+        db
+          .insert(settings)
+          .values(mapSettingToRow(settingData as never))
+          .onConflictDoUpdate({ target: settings.key, set: mapSettingToRow(settingData as never) })
+          .then(() => {}),
+    })
+  } catch (mirrorErr) {
+    console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+  }
 
   return NextResponse.json({ key: body.key }, { status: 200 })
 }

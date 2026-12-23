@@ -86,17 +86,6 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     await docRef.update(updates)
 
-    const neonUpdates: Record<string, unknown> = {}
-    for (const [field, value] of Object.entries(updates)) {
-      neonUpdates[field] = NUMERIC_FIELDS.has(field) ? toNumericString(value as number) : value
-    }
-    await mirrorToNeon({
-      collection: 'products',
-      recordId: id,
-      op: 'update',
-      write: (db) => db.update(products).set(neonUpdates as never).where(eq(products.id, id)).then(() => {}),
-    })
-
     await writeAuditLog({
       action: 'product_edit',
       actorUid: user.uid,
@@ -105,6 +94,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       branchId: null,
       details: { before, after },
     })
+
+    const neonUpdates: Record<string, unknown> = {}
+    for (const [field, value] of Object.entries(updates)) {
+      neonUpdates[field] = NUMERIC_FIELDS.has(field) ? toNumericString(value as number) : value
+    }
+    try {
+      await mirrorToNeon({
+        collection: 'products',
+        recordId: id,
+        op: 'update',
+        write: (db) => db.update(products).set(neonUpdates as never).where(eq(products.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (err) {
@@ -131,14 +135,18 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
     await docRef.delete()
 
-    await mirrorToNeon({
-      collection: 'products',
-      recordId: id,
-      op: 'delete',
-      write: (db) => db.delete(products).where(eq(products.id, id)).then(() => {}),
-    })
-
     await writeAuditLog({ action: 'product_delete', actorUid: user.uid, actorEmail: user.email, targetUid: id, branchId: null })
+
+    try {
+      await mirrorToNeon({
+        collection: 'products',
+        recordId: id,
+        op: 'delete',
+        write: (db) => db.delete(products).where(eq(products.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (err) {

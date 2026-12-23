@@ -124,13 +124,6 @@ export async function POST(request: Request) {
       throw err
     }
 
-    await mirrorToNeon({
-      collection: 'products',
-      recordId: newProductRef.id,
-      op: 'insert',
-      write: (dbNeon) => dbNeon.insert(products).values(mapProductToRow(newProductRef.id, productData as never)).then(() => {}),
-    })
-
     await writeAuditLog({ action: 'product_create', actorUid: user.uid, actorEmail: user.email, targetUid: newProductRef.id, branchId: null })
     if (quantity > 0) {
       await writeAuditLog({
@@ -141,6 +134,17 @@ export async function POST(request: Request) {
         branchId,
         details: { type: 'restock', quantityDelta: quantity, reason: 'Initial stock at product creation' },
       })
+    }
+
+    try {
+      await mirrorToNeon({
+        collection: 'products',
+        recordId: newProductRef.id,
+        op: 'insert',
+        write: (dbNeon) => dbNeon.insert(products).values(mapProductToRow(newProductRef.id, productData as never)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
     }
 
     return NextResponse.json({ id: newProductRef.id }, { status: 201 })

@@ -1,4 +1,11 @@
 import { describe, it, expect, vi } from 'vitest'
+
+vi.mock('@/lib/db/neon', () => ({
+  getDb: vi.fn(() => {
+    throw new Error('DATABASE_URL environment variable is not set')
+  }),
+}))
+
 import { mirrorToNeon } from '@/lib/db/dualWrite'
 
 function makeStubDb(insertImpl: () => Promise<unknown>) {
@@ -29,5 +36,26 @@ describe('mirrorToNeon', () => {
     await expect(
       mirrorToNeon({ collection: 'branches', recordId: 'b1', op: 'delete', write, db: stubDb as never })
     ).resolves.toBeUndefined()
+  })
+
+  it('still resolves without throwing when no db is injected and getDb() itself throws (DATABASE_URL unset)', async () => {
+    const write = vi.fn(() => Promise.resolve())
+    await expect(
+      mirrorToNeon({ collection: 'branches', recordId: 'b1', op: 'insert', write })
+    ).resolves.toBeUndefined()
+    // write() must never even be attempted — there was no db to pass it.
+    expect(write).not.toHaveBeenCalled()
+  })
+
+  it('logs the underlying cause, not the full wrapped error message with bound params', async () => {
+    const stubDb = makeStubDb(() => Promise.resolve())
+    const causeErr = new Error('ECONNREFUSED 127.0.0.1:5432')
+    const wrappedErr = new Error('Failed query: insert into "settings" ... params: k,secretval')
+    ;(wrappedErr as Error & { cause?: unknown }).cause = causeErr
+    const write = vi.fn(() => Promise.reject(wrappedErr))
+    await mirrorToNeon({ collection: 'settings', recordId: 'k', op: 'update', write, db: stubDb as never })
+    const insertedValues = stubDb.insert.mock.results[0].value.values.mock.calls[0][0]
+    expect(insertedValues.errorMessage).toBe('ECONNREFUSED 127.0.0.1:5432')
+    expect(insertedValues.errorMessage).not.toContain('secretval')
   })
 })

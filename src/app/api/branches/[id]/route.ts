@@ -50,12 +50,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     await docRef.update(updates)
 
-    await mirrorToNeon({
-      collection: 'branches',
-      recordId: id,
-      op: 'update',
-      write: (db) => db.update(branches).set(updates as never).where(eq(branches.id, id)).then(() => {}),
-    })
+    try {
+      await mirrorToNeon({
+        collection: 'branches',
+        recordId: id,
+        op: 'update',
+        write: (db) => db.update(branches).set(updates as never).where(eq(branches.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (err) {
@@ -83,12 +87,16 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
 
     await docRef.delete()
 
-    await mirrorToNeon({
-      collection: 'branches',
-      recordId: id,
-      op: 'delete',
-      write: (db) => db.delete(branches).where(eq(branches.id, id)).then(() => {}),
-    })
+    try {
+      await mirrorToNeon({
+        collection: 'branches',
+        recordId: id,
+        op: 'delete',
+        write: (db) => db.delete(branches).where(eq(branches.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (err) {

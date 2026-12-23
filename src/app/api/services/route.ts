@@ -57,14 +57,18 @@ export async function POST(request: Request) {
     }
     const docRef = await db.collection('services').add(serviceData)
 
-    await mirrorToNeon({
-      collection: 'services',
-      recordId: docRef.id,
-      op: 'insert',
-      write: (dbNeon) => dbNeon.insert(services).values(mapServiceToRow(docRef.id, serviceData as never)).then(() => {}),
-    })
-
     await writeAuditLog({ action: 'service_create', actorUid: user.uid, actorEmail: user.email, targetUid: docRef.id, branchId: null })
+
+    try {
+      await mirrorToNeon({
+        collection: 'services',
+        recordId: docRef.id,
+        op: 'insert',
+        write: (dbNeon) => dbNeon.insert(services).values(mapServiceToRow(docRef.id, serviceData as never)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ id: docRef.id }, { status: 201 })
   } catch (err) {
