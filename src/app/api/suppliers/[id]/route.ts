@@ -1,8 +1,11 @@
 import { NextResponse } from 'next/server'
+import { eq } from 'drizzle-orm'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { suppliers } from '@/lib/db/schema'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -73,6 +76,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     await docRef.update(updates)
 
+    await mirrorToNeon({
+      collection: 'suppliers',
+      recordId: id,
+      op: 'update',
+      write: (db) => db.update(suppliers).set(updates as never).where(eq(suppliers.id, id)).then(() => {}),
+    })
+
     await writeAuditLog({
       action: 'supplier_edit',
       actorUid: user.uid,
@@ -106,6 +116,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     }
 
     await docRef.delete()
+
+    await mirrorToNeon({
+      collection: 'suppliers',
+      recordId: id,
+      op: 'delete',
+      write: (db) => db.delete(suppliers).where(eq(suppliers.id, id)).then(() => {}),
+    })
 
     await writeAuditLog({ action: 'supplier_delete', actorUid: user.uid, actorEmail: user.email, targetUid: id, branchId: null })
 
