@@ -1,7 +1,10 @@
 import { NextResponse } from 'next/server'
+import { eq } from 'drizzle-orm'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isNonEmptyString, isBoundedString, MAX_STRING } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { branches } from '@/lib/db/schema'
 
 // Fields a caller is ever allowed to change via this endpoint. createdAt is
 // immutable/derived server-side and must never be settable from the request
@@ -47,6 +50,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     await docRef.update(updates)
 
+    await mirrorToNeon({
+      collection: 'branches',
+      recordId: id,
+      op: 'update',
+      write: (db) => db.update(branches).set(updates as never).where(eq(branches.id, id)).then(() => {}),
+    })
+
     return NextResponse.json({ ok: true })
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
@@ -72,6 +82,13 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     }
 
     await docRef.delete()
+
+    await mirrorToNeon({
+      collection: 'branches',
+      recordId: id,
+      op: 'delete',
+      write: (db) => db.delete(branches).where(eq(branches.id, id)).then(() => {}),
+    })
 
     return NextResponse.json({ ok: true })
   } catch (err) {

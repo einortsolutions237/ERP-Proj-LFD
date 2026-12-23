@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { isNonEmptyString, isBoundedString, MAX_STRING } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { mapBranchToRow } from '@/lib/db/mappers'
+import { branches } from '@/lib/db/schema'
 
 export async function GET() {
   try {
@@ -41,6 +44,13 @@ export async function POST(request: Request) {
       updatedAt: new Date(),
     }
     const docRef = await getAdminFirestore().collection('branches').add(branchData)
+
+    await mirrorToNeon({
+      collection: 'branches',
+      recordId: docRef.id,
+      op: 'insert',
+      write: (db) => db.insert(branches).values(mapBranchToRow(docRef.id, branchData as never)).then(() => {}),
+    })
 
     return NextResponse.json({ id: docRef.id }, { status: 201 })
   } catch (err) {
