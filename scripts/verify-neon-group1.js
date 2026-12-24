@@ -45,6 +45,17 @@ function neonContent(row, fields, numericFields = []) {
   return out
 }
 
+// A plain JSON.stringify is key-order-sensitive, so a nested object like
+// contact built with different field orders on the Firestore side vs the
+// Neon side (e.g. {phone, email} vs {email, phone}) would compare as a
+// false mismatch despite identical content. Recursively sorting object
+// keys before stringifying makes the comparison order-independent.
+function stableStringify(value) {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value)
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`
+  return `{${Object.keys(value).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(value[k])}`).join(',')}}`
+}
+
 const COLLECTIONS = [
   {
     name: 'branches', table: 'branches', pk: 'id',
@@ -94,8 +105,8 @@ async function verifyCollection(client, { name, table, pk, contentFields, numeri
     // Neon's jsonb column but comes back already parsed — compare both
     // sides as their JSON string form so a string/number/boolean/object
     // value all compare correctly regardless of shape.
-    const fsJson = JSON.stringify(fsContent)
-    const neonJson = JSON.stringify(neonRow)
+    const fsJson = stableStringify(fsContent)
+    const neonJson = stableStringify(neonRow)
     if (fsJson !== neonJson) contentMismatches.push({ id: doc.id, firestore: fsContent, neon: neonRow })
   }
 
