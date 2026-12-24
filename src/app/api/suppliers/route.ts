@@ -3,6 +3,9 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { isNonEmptyString, isBoundedString, MAX_TEXT } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { mapSupplierToRow } from '@/lib/db/mappers'
+import { suppliers } from '@/lib/db/schema'
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -72,6 +75,17 @@ export async function POST(request: Request) {
     const docRef = await getAdminFirestore().collection('suppliers').add(supplierData)
 
     await writeAuditLog({ action: 'supplier_create', actorUid: user.uid, actorEmail: user.email, targetUid: docRef.id, branchId: null })
+
+    try {
+      await mirrorToNeon({
+        collection: 'suppliers',
+        recordId: docRef.id,
+        op: 'insert',
+        write: (db) => db.insert(suppliers).values(mapSupplierToRow(docRef.id, supplierData as never)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ id: docRef.id }, { status: 201 })
   } catch (err) {

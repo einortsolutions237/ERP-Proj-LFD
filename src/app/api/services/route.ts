@@ -3,6 +3,9 @@ import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { isNonEmptyString, isNonNegativeNumber, isPositiveInteger, isBoundedString, MAX_TEXT } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { mapServiceToRow } from '@/lib/db/mappers'
+import { services } from '@/lib/db/schema'
 
 export async function GET() {
   try {
@@ -55,6 +58,17 @@ export async function POST(request: Request) {
     const docRef = await db.collection('services').add(serviceData)
 
     await writeAuditLog({ action: 'service_create', actorUid: user.uid, actorEmail: user.email, targetUid: docRef.id, branchId: null })
+
+    try {
+      await mirrorToNeon({
+        collection: 'services',
+        recordId: docRef.id,
+        op: 'insert',
+        write: (dbNeon) => dbNeon.insert(services).values(mapServiceToRow(docRef.id, serviceData as never)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ id: docRef.id }, { status: 201 })
   } catch (err) {

@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError, type SessionUser } from '@/lib/auth/server-guard'
 import { isBoundedString } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { mapSettingToRow } from '@/lib/db/mappers'
+import { settings } from '@/lib/db/schema'
 
 // Doc ID IS the key, so this also guards against path-injection-style
 // weirdness in Firestore doc IDs (e.g. keys containing '/').
@@ -52,6 +55,22 @@ async function upsert(user: SessionUser, request: Request) {
     updatedBy: user.uid,
   }
   await getAdminFirestore().collection('settings').doc(body.key).set(settingData)
+
+  try {
+    await mirrorToNeon({
+      collection: 'settings',
+      recordId: body.key,
+      op: 'update',
+      write: (db) =>
+        db
+          .insert(settings)
+          .values(mapSettingToRow(settingData as never))
+          .onConflictDoUpdate({ target: settings.key, set: mapSettingToRow(settingData as never) })
+          .then(() => {}),
+    })
+  } catch (mirrorErr) {
+    console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+  }
 
   return NextResponse.json({ key: body.key }, { status: 200 })
 }

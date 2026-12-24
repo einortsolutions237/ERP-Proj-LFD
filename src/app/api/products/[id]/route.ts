@@ -1,8 +1,14 @@
 import { NextResponse } from 'next/server'
+import { eq } from 'drizzle-orm'
 import { getAdminFirestore } from '@/lib/firebase/admin'
 import { requireCapability, AuthError } from '@/lib/auth/server-guard'
 import { writeAuditLog } from '@/lib/audit/log'
 import { isNonEmptyString, isNonNegativeNumber, isBoundedString } from '@/lib/validation'
+import { mirrorToNeon } from '@/lib/db/dualWrite'
+import { toNumericString } from '@/lib/db/mappers'
+import { products } from '@/lib/db/schema'
+
+const NUMERIC_FIELDS = new Set(['unitCost', 'price', 'reorderThreshold'])
 
 // Fields a caller is ever allowed to change via this endpoint. createdAt is
 // immutable/derived server-side and must never be settable from the request
@@ -89,6 +95,21 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       details: { before, after },
     })
 
+    const neonUpdates: Record<string, unknown> = {}
+    for (const [field, value] of Object.entries(updates)) {
+      neonUpdates[field] = NUMERIC_FIELDS.has(field) ? toNumericString(value as number) : value
+    }
+    try {
+      await mirrorToNeon({
+        collection: 'products',
+        recordId: id,
+        op: 'update',
+        write: (db) => db.update(products).set(neonUpdates as never).where(eq(products.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
+
     return NextResponse.json({ ok: true })
   } catch (err) {
     if (err instanceof AuthError) return NextResponse.json({ error: err.message }, { status: err.status })
@@ -115,6 +136,17 @@ export async function DELETE(_request: Request, { params }: { params: Promise<{ 
     await docRef.delete()
 
     await writeAuditLog({ action: 'product_delete', actorUid: user.uid, actorEmail: user.email, targetUid: id, branchId: null })
+
+    try {
+      await mirrorToNeon({
+        collection: 'products',
+        recordId: id,
+        op: 'delete',
+        write: (db) => db.delete(products).where(eq(products.id, id)).then(() => {}),
+      })
+    } catch (mirrorErr) {
+      console.error('mirrorToNeon threw unexpectedly', mirrorErr)
+    }
 
     return NextResponse.json({ ok: true })
   } catch (err) {
